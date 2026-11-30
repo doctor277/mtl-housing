@@ -111,6 +111,21 @@ def test_describe_itinerary_names_lines_and_stops():
     )
 
 
+def test_out_of_sample_routes_are_well_formed():
+    # M6a: committed alone before any R5 run; every route is transit, to a known building,
+    # with no exo trip (owner: exo is tested in M6b, the pinned exo feed is older).
+    routes = validation.load_routes(validation.OUT_OF_SAMPLE_ROUTES)
+    assert list(routes["route"]) == ["O1", "O2", "O3", "O4"]
+    assert set(routes["kind"]) == {"transit"}
+    assert routes[["lat", "lon", "google_min", "google_alt_min"]].notna().all().all()
+    assert not routes["google_route"].str.contains("exo|train", case=False).any()
+    assert {validation.campus_of(d) for d in routes["destination_id"]} == {
+        "udem",
+        "mcgill",
+        "concordia_sgw",
+    }
+
+
 def test_results_go_to_the_committed_csv_or_to_the_given_path(tmp_path, monkeypatch):
     # M5.5 pr-reviewer: `validate` crashed when the results were written (both cases).
     monkeypatch.setattr(validation, "VALIDATION_DIR", tmp_path / "validation")

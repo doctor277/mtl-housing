@@ -208,6 +208,31 @@ def step_validate(campus: str, out: str | None = None) -> None:
     print(f"\n{n_pass}/{len(res)} pass -> {out or validation.results_csv(campus)}")
 
 
+def step_validate_out_of_sample() -> None:
+    import pandas as pd
+
+    from mtlhousing import validation
+
+    res = validation.run_out_of_sample()
+    cols = [
+        "route",
+        "campus",
+        "destination_id",
+        "google_min",
+        "r5_median_min",
+        "r5_p10_min",
+        "diff_min",
+        "tolerance_min",
+        "verdict",
+        "google_alt_min",
+        "alt_verdict",
+    ]
+    with pd.option_context("display.width", 200):
+        print(res[cols].to_string(index=False))
+    n_pass = (res["verdict"] == "pass").sum()
+    print(f"\n{n_pass}/{len(res)} pass -> {validation.OUT_OF_SAMPLE_RESULTS}")
+
+
 def step_access_check(campus: str) -> None:
     import pandas as pd
 
@@ -376,6 +401,7 @@ STEPS = {
     "aggregate": step_aggregate,
     "export": step_export,
     "validate": step_validate,
+    "validate-out-of-sample": step_validate_out_of_sample,
     "access-check": step_access_check,
     "statcan-rent": step_statcan_rent,
     "cmhc-rent": step_cmhc_rent,

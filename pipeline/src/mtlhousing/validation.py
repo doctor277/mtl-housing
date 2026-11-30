@@ -48,6 +48,12 @@ def results_csv(campus_id: str) -> Path:
     return VALIDATION_DIR / f"{campus_id}_results.csv"
 
 
+# M6a out-of-sample check: Google numbers committed first (alone), then compared with every
+# setting frozen. Failures are reported, never tuned away.
+OUT_OF_SAMPLE_ROUTES = VALIDATION_DIR / "out_of_sample_routes.csv"
+OUT_OF_SAMPLE_RESULTS = VALIDATION_DIR / "out_of_sample_results.csv"
+
+
 # --- pass rule ----------------------------------------------------------------------
 
 
@@ -283,7 +289,41 @@ def run(campus_id: str, out_csv: Path | None = None) -> pd.DataFrame:
     routes = load_routes(routes_csv(campus_id))
     r5py = import_r5py()
     network = travel_times.build_network(r5py)
+    result = compare(campus_id, routes, network, r5py, gtfs_names())
+    write_results(result, campus_id, out_csv)
+    return result
+
+
+def campus_of(destination_id: str) -> str:
+    return {d.id: c for c, d in config.all_destinations()}[destination_id]
+
+
+def run_out_of_sample(
+    routes_path: Path = OUT_OF_SAMPLE_ROUTES, out_csv: Path = OUT_OF_SAMPLE_RESULTS
+) -> pd.DataFrame:
+    """M6a: the out-of-sample routes (every campus, one file), compared exactly like the
+    in-sample ones, with every setting as committed. Their Google numbers were committed
+    before this ever ran on them."""
+    from mtlhousing import travel_times
+    from mtlhousing.r5py_setup import import_r5py
+
+    routes = load_routes(routes_path)
+    campus = routes["destination_id"].map(campus_of)
+    r5py = import_r5py()
+    network = travel_times.build_network(r5py)
     names = gtfs_names()
+    parts = [compare(c, routes[campus == c], network, r5py, names) for c in dict.fromkeys(campus)]
+    result = pd.concat(parts, ignore_index=True)
+    result.insert(0, "campus", result["destination_id"].map(campus_of))
+    order = {r: i for i, r in enumerate(routes["route"])}
+    result = result.sort_values("route", key=lambda s: s.map(order), kind="stable")
+    out_csv.parent.mkdir(parents=True, exist_ok=True)
+    result.to_csv(out_csv, index=False, lineterminator="\n")
+    return result
+
+
+def compare(campus_id: str, routes: pd.DataFrame, network, r5py, names) -> pd.DataFrame:
+    """R5 vs Google for one campus's routes (transit and platform walks)."""
     campus_dest_ids = [d.id for d in config.CAMPUSES[campus_id].destinations]
 
     transit = routes[routes["kind"] == "transit"]
@@ -346,6 +386,4 @@ def run(campus_id: str, out_csv: Path | None = None) -> pd.DataFrame:
         "tolerance_min", "verdict", "google_alt_min", "google_alt_note", "alt_diff_min",
         "alt_verdict", "other_buildings", "r5_route_0745",
     ]  # fmt: skip
-    result = pd.DataFrame(rows).reindex(columns=columns)
-    write_results(result, campus_id, out_csv)
-    return result
+    return pd.DataFrame(rows).reindex(columns=columns)
