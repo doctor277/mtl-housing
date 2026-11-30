@@ -86,6 +86,7 @@ def test_build_commute_shape_and_values():
     [
         ({"departure": "2027-01-13T07:30:00"}, "z: routed on 2027-01-13"),
         ({"gtfs_feeds": [{"name": "stm", "version": "y"}]}, "z: other GTFS feeds"),
+        ({"gtfs_stop_corrections": ["f:S"]}, "z: other GTFS feeds or stop corrections"),
     ],
 )
 def test_export_refuses_campuses_routed_on_another_day_or_feeds(other, message):

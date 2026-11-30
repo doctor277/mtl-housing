@@ -71,8 +71,12 @@ def complete_matrix(ttm: pd.DataFrame, origin_ids, destination_ids) -> pd.DataFr
 
 
 def build_network(r5py):
-    """Street network (clipped OSM) + all GTFS feeds. r5py caches the built network."""
-    gtfs = [str(p) for p in config.GTFS_FEEDS.values()]
+    """Street network (clipped OSM) + all GTFS feeds, with the stop corrections of
+    pipeline/gtfs_corrections/ applied (M6a). r5py caches the built network by file content,
+    so a corrected feed builds a new network."""
+    from mtlhousing import gtfs_corrections
+
+    gtfs = [str(p) for p in gtfs_corrections.prepared_feeds().values()]
     return r5py.TransportNetwork(str(config.OSM_CLIPPED_PBF), gtfs)
 
 
@@ -145,7 +149,7 @@ def run_campus(campus_id: str, repair_only: bool = False) -> tuple[pd.DataFrame,
 
 
 def _base_meta(campus_id, r5py, origins, destinations) -> dict:
-    from mtlhousing import gtfs_check
+    from mtlhousing import gtfs_check, gtfs_corrections
 
     feeds = []
     for name, path in config.GTFS_FEEDS.items():
@@ -164,6 +168,10 @@ def _base_meta(campus_id, r5py, origins, destinations) -> dict:
         "speed_walking_kmh": config.WALK_SPEED_KMH,
         "transport_modes": ["TRANSIT", "WALK"],
         "gtfs_feeds": feeds,
+        # Stops moved to their OSM position before routing (M6a, pipeline/gtfs_corrections/).
+        "gtfs_stop_corrections": [
+            f"{c['feed']}:{c['stop_id']}" for c in gtfs_corrections.load_corrections()
+        ],
         "osm_timestamp": osm_meta.get("osm_timestamp"),
         "r5py_version": r5py.__version__,
         "computed_at": datetime.now().isoformat(timespec="seconds"),

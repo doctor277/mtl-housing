@@ -82,9 +82,12 @@ def load_routes(path: Path) -> pd.DataFrame:
 
 
 def gtfs_names() -> dict[str, tuple[dict, dict]]:
-    """feed -> (route_id -> short name, stop_id -> (name, lat, lon))."""
+    """feed -> (route_id -> short name, stop_id -> (name, lat, lon)), from the feeds R5 reads
+    (stop corrections applied, M6a)."""
+    from mtlhousing import gtfs_corrections
+
     out = {}
-    for feed, path in config.GTFS_FEEDS.items():
+    for feed, path in gtfs_corrections.prepared_feeds().items():
         with zipfile.ZipFile(path) as z:
             r = pd.read_csv(io.BytesIO(z.read("routes.txt")), dtype=str)
             s = pd.read_csv(io.BytesIO(z.read("stops.txt")), dtype=str)
