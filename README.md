@@ -61,9 +61,10 @@ larger.
 - **Out of sample (M6a):** new routes, their Google times committed before any R5 run, checked
   with every setting frozen and published as computed.
   - **Batch 1: 2 of 4 pass.** In one failure, Google's first suggestion is slower than the
-    fastest trip Google lists itself. The other revealed that one REM platform (Des Sources,
-    downtown-bound) was about 100 m off in the REM data, adding 12 min of walking. It was moved
-    to its OpenStreetMap position. That made Pointe-Claire, Dorval and Dollard-Des Ormeaux up to
+    fastest trip Google lists itself. In the other, one REM platform's position (Des Sources,
+    downtown-bound) in the REM's schedule data differs by about 100 m from its OpenStreetMap
+    position, which connected it to a dead-end road in our walking network and added 12 min of
+    walking. We now use the OpenStreetMap position. That made Pointe-Claire, Dorval and Dollard-Des Ormeaux up to
     4 min faster and changed nothing else.
   - **Batch 2, chosen and committed before the corrected run: 4 of 4 pass**, two near the limit.
 

@@ -4,7 +4,7 @@
 - **Route 4 fails** against Google's first suggestion (60 min), a different, slower trip. Against Google's like-for-like trip (green line + REM, 52 min) it passes with room to spare: −5.1 min against a 7.8-min tolerance. At 4.8 km/h it passed only at the limit.
 - **On average R5 now matches Google:** the mean difference is +0.0 min without route 4, against −1.5 min at 4.8 km/h.
 - **This is an in-sample result.** The walking speed and both access adjustments were tuned on these same routes (see [In-sample, not independent](#in-sample-not-independent)).
-- **Out of sample (M6a, below):** batch 1, 2 of 4 pass; it found a stop position error in the REM data, now corrected. Batch 2, chosen and committed before the corrected run, 4 of 4 pass. See [Out-of-sample check](#out-of-sample-check-batch-1-m6a).
+- **Out of sample (M6a, below):** batch 1, 2 of 4 pass; one failure came from a Des Sources platform whose position in the REM's schedule data differs from its OpenStreetMap position, and we now use the OpenStreetMap position. Batch 2, chosen and committed before the corrected run, 4 of 4 pass. See [Out-of-sample check](#out-of-sample-check-batch-1-m6a).
 
 | File | Purpose |
 |---|---|
@@ -273,14 +273,16 @@ Angrignon, then the green, orange and blue lines to Côte-des-Neiges. Google's f
 (57 min), and R5 is within 4.4 min of that one. This is the same pattern as UdeM route 4. The
 pass rule judges against the first suggestion, and it was not changed after seeing the results.
 
-**O3 fails because of a stop position in the REM data, found and corrected.** Google walks
+**O3 fails because of where one platform sits in the REM's schedule data; we now use its
+OpenStreetMap position.** Google walks
 15 min to the REM's Des Sources station; R5 took bus 208 to Sunnybrooke instead. The diagnosis
 (walk-only R5 checks and the OSM data, nothing changed):
 - R5 walks from O3's origin to Des Sources platform 1 in 12 min, but to platform 2 (the
   downtown-bound side: all its trips run toward Brossard via McGill) in 24 min.
-- In the REM GTFS, platform 2 (`STA_ZCD_BT_QUAI_02_DSO`) sits about 100 m from the station. R5
-  links it to the nearest walkable way, a dead-end driveway (OSM way 1254197166) whose only
-  connection is about 430 m west, on the Highway 40 service road. That adds 12–14 min of walking.
+- Platform 2's position in the REM's schedule data (`STA_ZCD_BT_QUAI_02_DSO`) differs by about
+  100 m from its OpenStreetMap position. From there, our walking network links it to the nearest
+  walkable way, a dead-end driveway (OSM way 1254197166) whose only connection is about 430 m
+  west, on the Highway 40 service road. That adds 12–14 min of walking.
   Platform 1 is linked to the station's footways 8 m away.
 - Of the 48 REM platforms, it is the only one much slower to reach on foot than its twin: from
   four points 500 m around each station, 25 min against 10.5 min. Every other platform is within
@@ -289,7 +291,7 @@ pass rule judges against the first suggestion, and it was not changed after seei
   platform 1: in Dollard-Des Ormeaux, 6 of 77 home points (12% of its dwellings) within a 30-min
   walk; in Pointe-Claire, 2 of 50 (5%).
 
-**The correction** (owner: a data correction, not tuning). Platform 2 is moved to its position in
+**The correction** (owner: a data correction, not tuning). We now use platform 2's position in
 OpenStreetMap: node 13325791812, the A1-direction stop of route relation 19668926 ("REM A1 :
 Anse-à-l'Orme → Brossard"). OSM's A3-direction stop agrees with the GTFS platform 1 within 5 m.
 The correction is in `pipeline/gtfs_corrections/stop_corrections.csv`, applied whenever the feeds
@@ -351,7 +353,7 @@ P2 and P4 pass near the limit, in opposite directions: R5 is 5.0 min slower than
 5.4 min faster on P4. The launch went ahead on this result (owner, 2026-12-01).
 
 **Out of sample, in total:** batch 1, 2 of 4 (O2 against Google's own slower first suggestion;
-O3 from the REM stop error, since corrected); batch 2, 4 of 4.
+O3 from a Des Sources platform's position, now taken from OpenStreetMap); batch 2, 4 of 4.
 
 Re-run (each batch's results are written once; a second run into a committed file is refused):
 - `python -m mtlhousing validate-out-of-sample --batch 2` (writes `out_of_sample_results_batch2.csv`
