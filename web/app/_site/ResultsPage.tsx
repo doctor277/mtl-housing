@@ -296,11 +296,12 @@ async function ResultsBody({ lang, searchParams }: { lang: Lang; searchParams: P
 
       {/* The map's popups don't badge plain estimates either (decision 16); in the map view this
           line sits under the legend instead (DR5-3). */}
+      {/* One paragraph, so the short first sentence shares a line with the second: no more
+          space above the first card than needed (DESIGN.md, DR5-1; Impeccable, M6a). */}
       {view === "list" && hasRents && (
-        <div className="mt-4 flex flex-col gap-1 text-sm text-ink-muted">
-          <p>{t.allEstimates}</p>
-          <p>{t.sameAreaRent}</p>
-        </div>
+        <p className="mt-4 text-sm text-ink-muted">
+          {t.allEstimates} {t.sameAreaRent}
+        </p>
       )}
 
       {view === "list" &&
@@ -337,7 +338,7 @@ async function ResultsBody({ lang, searchParams }: { lang: Lang; searchParams: P
           excluded={list.excluded}
           detailsBase={`${resultsPath}?${searchQuery(search, sort)}`}
           rentDataLine={search.size === "room" ? null : s.rent.dataLine(rent.meta)}
-          estimatesNote={hasRents ? [t.allEstimates, t.sameAreaRent] : null}
+          estimatesNote={hasRents ? `${t.allEstimates} ${t.sameAreaRent}` : null}
         />
       )}
 

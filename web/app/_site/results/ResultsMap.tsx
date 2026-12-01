@@ -85,8 +85,8 @@ export default function ResultsMap({
   /** The rent data dates ("Data: CMHC (…) and Statistics Canada's experimental …"), rent mode. */
   rentDataLine: string | null;
   /** "All rents are estimates.", under the legend (design review DR5-3); null for rooms. */
-  /** "All rents are estimates." and the line under it (M6a). */
-  estimatesNote: string[] | null;
+  /** "All rents are estimates." and the sentence after it (M6a), as in the list view. */
+  estimatesNote: string | null;
 }) {
   const strings = getStrings(lang);
   const t = strings.resultsMap;
@@ -216,13 +216,7 @@ export default function ResultsMap({
             label={t.noResidents}
           />
         </ul>
-        {estimatesNote && (
-          <div className="mt-3 flex flex-col gap-1 text-sm text-ink-muted">
-            {estimatesNote.map((line) => (
-              <p key={line}>{line}</p>
-            ))}
-          </div>
-        )}
+        {estimatesNote && <p className="mt-3 text-sm text-ink-muted">{estimatesNote}</p>}
         {mode === "rent" && size && rentDataLine && <p className="mt-3 text-xs text-ink-muted">{rentDataLine}</p>}
         <p className="mt-3 text-xs text-ink-muted">{strings.map.attribution(mode === "rent")}</p>
       </div>

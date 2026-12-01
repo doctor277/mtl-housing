@@ -87,7 +87,10 @@ def render(
     ax = fig.add_axes((0.02, 0.03, 0.96, 0.94))
     ax.set_facecolor(PAPER)
     gdf.plot(ax=ax, color=gdf["colour"], edgecolor=PAPER, linewidth=0.8)
-    ax.scatter(pin.x, pin.y, s=160, color=INK, edgecolor=PAPER, linewidth=2.5, zorder=3)
+    # A pin about 46 px across, so it still reads at the ~300 px of a chat preview (about
+    # 12 px there; Impeccable, M6a) while the campus's own green still shows around it.
+    # s is the marker area in points² (1 pt = 100/72 px at 100 dpi).
+    ax.scatter(pin.x, pin.y, s=1000, color=INK, edgecolor=PAPER, linewidth=4, zorder=3)
     ax.set_aspect("equal")
     ax.set_axis_off()
     out.parent.mkdir(parents=True, exist_ok=True)

@@ -16,7 +16,7 @@ import {
   VALIDATION_URL,
 } from "@/lib/sources";
 import { getStrings } from "@/lib/strings";
-import { hitAreaLink } from "./linkStyles";
+import { hitAreaLink, hitAreaLinkSmall } from "./linkStyles";
 import Section from "./Section";
 
 function Limitation({ heading, children }: { heading: string; children: React.ReactNode }) {
@@ -104,22 +104,28 @@ export default async function SourcesPage({ lang }: { lang: Lang }) {
         <p>{t.validation.udemRoute3(v.udemRoute3.googleFirst, v.udemRoute3.googleFastest, v.udemRoute3.ours)}</p>
         <p>{t.validation.mcgillRoute5}</p>
         <p>{t.validation.inSample}</p>
-        <h3 className="font-semibold">{t.validation.outOfSampleHeading}</h3>
-        <p>{t.validation.outOfSample(s.format.longDate(oos.googleDate))}</p>
-        <p>{t.validation.batch1(oos.batch1.pass, oos.batch1.total)}</p>
-        <p>
-          {t.validation.desSources(
-            oos.desSources.offMetres,
-            oos.desSources.extraWalkMin,
-            [...oos.changed],
-            oos.fasterByMax,
-          )}
-        </p>
-        <p>{t.validation.o3After(oos.o3After.ours, oos.o3After.google)}</p>
-        <p>{t.validation.batch2(oos.batch2.pass, oos.batch2.total, oos.batch2.nearLimit)}</p>
+        {/* The new-trips subsection, its heading tied to its text like a Limitation (Impeccable,
+            M6a); the citation below closes the whole section. */}
+        <div className="mt-3 flex flex-col gap-3">
+          <div>
+            <h3 className="font-semibold">{t.validation.outOfSampleHeading}</h3>
+            <p className="mt-1">{t.validation.outOfSample(s.format.longDate(oos.googleDate))}</p>
+          </div>
+          <p>{t.validation.batch1(oos.batch1.pass, oos.batch1.total)}</p>
+          <p>
+            {t.validation.desSources(
+              oos.desSources.offMetres,
+              oos.desSources.extraWalkMin,
+              [...oos.changed],
+              oos.fasterByMax,
+            )}
+          </p>
+          <p>{t.validation.o3After(oos.o3After.ours, oos.o3After.google)}</p>
+          <p>{t.validation.batch2(oos.batch2.pass, oos.batch2.total, oos.batch2.nearLimit)}</p>
+        </div>
         <p className="text-sm text-ink-muted">
           {t.validation.citeLead(date(v.googleCollected.udem), date(v.googleCollected.others), date(oos.collected))}
-          <a href={VALIDATION_URL} className={hitAreaLink}>
+          <a href={VALIDATION_URL} className={hitAreaLinkSmall}>
             {t.validation.citeLink}
           </a>
         </p>
