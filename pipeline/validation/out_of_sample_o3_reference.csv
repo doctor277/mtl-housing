@@ -1,0 +1,2 @@
+campus,route,kind,origin,quartier,destination_id,google_min,r5_median_min,r5_raw_median_min,adjustment_min,r5_p10_min,diff_min,tolerance_min,verdict,google_alt_min,google_alt_note,alt_diff_min,alt_verdict,other_buildings,r5_route_0745
+mcgill,O3,transit,"Brunswick / des Sources, Dollard-des-Ormeaux",Dollard-Des Ormeaux,mcgill_roddick_gates,40,48.0,48.0,0.0,42.0,8.0,6.0,fail,37,fastest trip listed: bus 209 -> REM A3-A1,11.0,fail,,walk 13 ; REM A3-A1 Station Des Sources quai 2 -> Station McGill - Quai 2 (wait 2) ; walk 4
