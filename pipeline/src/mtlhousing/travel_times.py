@@ -11,6 +11,7 @@ the pure helpers here can be tested without starting Java.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import time
@@ -74,10 +75,51 @@ def build_network(r5py):
     """Street network (clipped OSM) + all GTFS feeds, with the stop corrections of
     pipeline/gtfs_corrections/ applied (M6a). r5py caches the built network by file content,
     so a corrected feed builds a new network."""
+    from r5py.util import Config
+
     from mtlhousing import gtfs_corrections
 
-    gtfs = [str(p) for p in gtfs_corrections.prepared_feeds().values()]
-    return r5py.TransportNetwork(str(config.OSM_CLIPPED_PBF), gtfs)
+    osm = config.OSM_CLIPPED_PBF
+    gtfs = list(gtfs_corrections.prepared_feeds().values())
+    replaced = sync_r5_working_copies([osm, *gtfs], Config().CACHE_DIR)
+    if replaced:
+        print(f"network inputs changed ({', '.join(replaced)}): the network is rebuilt", flush=True)
+    return r5py.TransportNetwork(str(osm), [str(p) for p in gtfs])
+
+
+def _same_file(a: Path, b: Path) -> bool:
+    if a.stat().st_size != b.stat().st_size:
+        return False
+    digests = []
+    for p in (a, b):
+        h = hashlib.sha256()
+        with p.open("rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+        digests.append(h.digest())
+    return digests[0] == digests[1]
+
+
+def sync_r5_working_copies(inputs: list[Path], cache_dir: Path) -> list[str]:
+    """Remove r5py's stale working copies (M6a). r5py copies each input into its cache folder
+    under the file's own name (on Windows a copy, not a link) and reuses an existing copy
+    without checking it; its network cache key is a digest of those copies. So a changed feed,
+    OSM extract or stop correction was silently ignored and the old network reused. A copy that
+    differs from its input is deleted here, so r5py copies the current file, the key changes and
+    the network is rebuilt. Returns the names replaced. (The names are kept: R5 derives feed ids
+    such as "rem" from them.)"""
+    replaced = []
+    for src in inputs:
+        copy = cache_dir / src.name
+        if copy.is_symlink():
+            if copy.resolve() == src.resolve():
+                continue
+            copy.unlink()
+            replaced.append(src.name)
+        elif copy.exists() and not _same_file(copy, src):
+            copy.unlink()
+            replaced.append(src.name)
+    return replaced
 
 
 def routing_kwargs(r5py) -> dict:

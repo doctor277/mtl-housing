@@ -214,6 +214,8 @@ def build_commute(
             "within the limit). Any other null means no data."
         ),
         "gtfs_feeds": any_meta["gtfs_feeds"],
+        # Stops moved to their OpenStreetMap position before routing (M6a; methodology.md).
+        "gtfs_stop_corrections": any_meta.get("gtfs_stop_corrections", []),
         "osm_date": any_meta["osm_timestamp"],
         "router": f"r5py {any_meta['r5py_version']}",
         "out_of_scope": [

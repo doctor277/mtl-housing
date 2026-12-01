@@ -144,6 +144,12 @@ def current_inputs() -> dict:
     return {
         "analysis_date": c["analysis_date"],
         "gtfs_feeds": c["gtfs_feeds"],
+        # M6a: a stop correction changes the routing inputs too (absent before M6a).
+        **(
+            {"gtfs_stop_corrections": c["gtfs_stop_corrections"]}
+            if "gtfs_stop_corrections" in c
+            else {}
+        ),
         "osm_date": c["osm_date"],
         "cmhc_period": r["cmhc"]["period"],
         "statcan_quarter": r["statcan"]["quarter"],

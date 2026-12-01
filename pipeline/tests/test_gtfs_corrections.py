@@ -98,6 +98,44 @@ def test_the_committed_corrections_cite_osm_and_stay_close():
         assert (dlat**2 + dlon**2) ** 0.5 < 150
 
 
+def test_stale_r5_working_copies_are_removed(tmp_path):
+    # M6a: r5py reused its cached copy of rem.zip, so the corrected feed never reached R5.
+    from mtlhousing import travel_times
+
+    inputs, cache = tmp_path / "in", tmp_path / "cache"
+    inputs.mkdir()
+    cache.mkdir()
+    (inputs / "rem.zip").write_bytes(b"corrected feed")
+    (inputs / "stm.zip").write_bytes(b"same feed")
+    (inputs / "new.zip").write_bytes(b"never copied yet")
+    (cache / "rem.zip").write_bytes(b"original feed!")  # same size, other content
+    (cache / "stm.zip").write_bytes(b"same feed")
+    replaced = travel_times.sync_r5_working_copies(
+        [inputs / "rem.zip", inputs / "stm.zip", inputs / "new.zip"], cache
+    )
+    assert replaced == ["rem.zip"]
+    assert not (cache / "rem.zip").exists()  # r5py copies the current file again
+    assert (cache / "stm.zip").read_bytes() == b"same feed"  # identical copy kept
+
+
+@pytest.mark.java
+@pytest.mark.skipif(not config.GTFS_FEEDS["rem"].exists(), reason="GTFS feeds not downloaded")
+def test_the_network_r5_builds_has_the_corrected_des_sources_platform_2():
+    # The proof the owner asked for (M6a): read the platform's position out of the built network.
+    from mtlhousing import travel_times
+    from mtlhousing.r5py_setup import import_r5py
+
+    network = travel_times.build_network(import_r5py())
+    transit = network._transport_network.transitLayer
+    ids = [str(s) for s in transit.stopIdForIndex]
+    (index,) = [i for i, s in enumerate(ids) if s.endswith(":STA_ZCD_BT_QUAI_02_DSO")]
+    vertex = network._transport_network.streetLayer.vertexStore.getCursor(
+        transit.streetVertexForStop.get(index)
+    )
+    assert vertex.getLat() == pytest.approx(45.4771008, abs=1e-6)
+    assert vertex.getLon() == pytest.approx(-73.791099, abs=1e-6)
+
+
 @pytest.mark.skipif(not config.GTFS_FEEDS["rem"].exists(), reason="GTFS feeds not downloaded")
 def test_the_real_rem_feed_gets_only_des_sources_platform_2_moved(tmp_path):
     out = gtfs_corrections.prepared_feeds(out_dir=tmp_path)["rem"]

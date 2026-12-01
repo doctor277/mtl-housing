@@ -105,6 +105,7 @@ def test_meta_records_method_and_adjustments():
     assert dests[RG]["access_adjustment_min"] == config.ACCESS_ADJUSTMENT_MIN[RG]
     assert dests[JB]["access_adjustment_min"] == config.ACCESS_ADJUSTMENT_MIN[JB]
     assert m["walk_speed_kmh"] == config.WALK_SPEED_KMH
+    assert m["gtfs_stop_corrections"] == []  # the fake routing meta has none
     assert m["out_of_scope"][0]["area"] == "L'Île-Dorval"
 
 
