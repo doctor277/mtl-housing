@@ -43,10 +43,21 @@ def test_report_lists_moves_and_unreachable_changes():
     assert text.startswith("# Commute refresh: 2026-12-01 → 2027-01-13")
     assert "| stm | V1 (s–e) | V2 (s–e) |" in text
     assert "median change +1.0 min" in text
-    assert "Faster: 1, slower: 2, unchanged: 0" in text
     assert "- Quartier A: 20.0 → 27.5 (+7.5)" in text
     assert "Quartier B: 0% → 20%" in text
     assert "Quartier C: 40.0" not in text  # moved by less than 5 min
+    # Every changed neighbourhood by name (owner, M6a), not just counts:
+    assert "- Faster (1): Quartier C (40.0 → 38.0, -2.0)" in text
+    assert "- Slower (2): Quartier A (20.0 → 27.5, +7.5), Quartier B (30.0 → 31.0, +1.0)" in text
+    assert "- Same median (0); of these, other values changed: none" in text
+
+
+def test_report_names_a_neighbourhood_whose_median_held_but_whose_spread_moved():
+    before = {"A": {"udem": {**r(20.0), "p90": 30.0}}, "B": {"udem": r(25.0)}}
+    after = {"A": {"udem": {**r(20.0), "p90": 28.0}}, "B": {"udem": r(25.0)}}
+    text = refresh.change_report(commute("d1", before), commute("d2", after), NAMES)
+    assert "- Same median (2); of these, other values changed: Quartier A" in text
+    assert "- Faster (0): none" in text and "- Slower (0): none" in text
 
 
 @pytest.fixture

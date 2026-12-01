@@ -87,6 +87,7 @@ def change_report(old: dict, new: dict, names: dict[str, str]) -> str:
         return "\n".join(lines)
     for campus in nm["campuses"]:
         moved, unreach, deltas, gone, added = [], [], [], [], []
+        faster, slower, other = [], [], []  # every changed neighbourhood, by name (owner, M6a)
         for qid in sorted(set(old["results"]) | set(new["results"])):
             o = old["results"].get(qid, {}).get(campus)
             n = new["results"].get(qid, {}).get(campus)
@@ -104,8 +105,18 @@ def change_report(old: dict, new: dict, names: dict[str, str]) -> str:
                 deltas.append(d)
                 if abs(d) >= MOVE_MIN:
                     moved.append((d, name, o["median"], n["median"]))
+                change = f"{name} ({o['median']} → {n['median']}, {d:+.1f})"
+                if d < 0:
+                    faster.append((d, change))
+                elif d > 0:
+                    slower.append((d, change))
+                elif o != n:
+                    other.append(name)
             elif o["median"] != n["median"]:
                 moved.append((0.0, name, o["median"], n["median"]))
+                other.append(f"{name} ({o['median']} → {n['median']})")
+            elif o != n:
+                other.append(name)
             ou, nu = o.get("unreachable_share"), n.get("unreachable_share")
             if (
                 ou is not None
@@ -121,8 +132,11 @@ def change_report(old: dict, new: dict, names: dict[str, str]) -> str:
             f"- Neighbourhoods compared: {len(deltas)}; median change {med:+.1f} min"
             if med is not None
             else "- No neighbourhood to compare.",
-            f"- Faster: {sum(d < 0 for d in deltas)}, slower: {sum(d > 0 for d in deltas)}, "
-            f"unchanged: {sum(d == 0 for d in deltas)}",
+            f"- Faster ({len(faster)}): " + (", ".join(c for _, c in sorted(faster)) or "none"),
+            f"- Slower ({len(slower)}): "
+            + (", ".join(c for _, c in sorted(slower, reverse=True)) or "none"),
+            f"- Same median ({sum(d == 0 for d in deltas)}); of these, other values changed: "
+            + (", ".join(other) or "none"),
         ]
         if moved:
             lines += ["", f"Moved by {MOVE_MIN} min or more (median, before → after):", ""]
