@@ -6,6 +6,14 @@ import type { Lang } from "./localized";
 
 export type PageKey = "home" | "results" | "howItWorks" | "sources";
 
+/** The live site (owner, M6a: the Vercel project). `metadataBase` turns every canonical,
+ * hreflang and og:image path into an absolute URL on it; the sitemap and robots.txt use it too. */
+export const SITE_URL = "https://habitermtl.vercel.app";
+
+/** Pages listed in the sitemap: the results page needs a search, so it is reached from the
+ * form, not listed on its own. */
+export const SITEMAP_PAGES: readonly PageKey[] = ["home", "howItWorks", "sources"];
+
 export const PATHS: Record<Lang, Record<PageKey, string>> = {
   fr: { home: "/", results: "/resultats", howItWorks: "/comment-ca-marche", sources: "/sources" },
   en: { home: "/en", results: "/en/results", howItWorks: "/en/how-it-works", sources: "/en/sources" },

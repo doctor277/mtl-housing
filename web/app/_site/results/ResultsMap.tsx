@@ -85,6 +85,7 @@ export default function ResultsMap({
   /** The rent data dates ("Data: CMHC (…) and Statistics Canada's experimental …"), rent mode. */
   rentDataLine: string | null;
   /** "All rents are estimates.", under the legend (design review DR5-3); null for rooms. */
+  /** "All rents are estimates." and the sentence after it (M6a), as in the list view. */
   estimatesNote: string | null;
 }) {
   const strings = getStrings(lang);

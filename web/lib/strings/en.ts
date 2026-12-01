@@ -142,12 +142,12 @@ function commuteClassLabels(uppers: number[], maxTripMin: number): string[] {
 
 export const en = {
   lang: "en" as Lang,
-  /** Placeholder until the name is chosen (M6). */
-  siteName: "[NAME]",
-  /** Placeholder until the owner fills in the contact address before launch (M5 decision 11). */
-  contactEmail: "[EMAIL]",
+  /** Owner, M6a: two words, capital H, MTL in caps, the same in both languages. */
+  siteName: "Habiter MTL",
+  /** Owner, M6a: shown on /sources as a plain mailto link. */
+  contactEmail: "mtlhabiter@gmail.com",
   meta: {
-    title: "[NAME]: where to live in Montréal without a car",
+    title: "Habiter MTL: where to live in Montréal without a car",
     description:
       "Pick your campus, apartment size, budget and longest commute, and see which Montréal neighbourhoods fit.",
     /** Link previews' locale (og:locale) and the page's language (<html lang>). */
@@ -237,6 +237,10 @@ export const en = {
     view: { label: "View", list: "List", map: "Map" },
     /** Above the list: the cards only badge real caveats (owner, M4.2). */
     allEstimates: "All rents are estimates.",
+    /** The line under it (owner, M6a). True in rent.json: every neighbourhood in a single CMHC
+     * area shows that area's estimate; the few split between areas get a blend. */
+    sameAreaRent:
+      "Neighbourhoods in the same CMHC area share one rent estimate, so several can show the same rent.",
     /** Group headings ("all": no budget, or rooms; read by screen readers only). Owner's words for "over" and "noData". */
     groups: {
       /** Screen-reader heading for the one list (no budget, or rooms). */
@@ -440,9 +444,22 @@ export const en = {
         `The reverse happens from Sault-au-Récollet: the time here (${ours} min) passes against Google’s first suggestion (${first} min) but not against the fastest trip Google lists (${fastest} min), a well-timed bus connection.`,
       mcgillRoute5: "The McGill comparison that fails is the one under “Waiting for the first train or bus” above.",
       inSample:
-        "The walking speed was tuned on the UdeM trips, so the UdeM results show a fit, not an independent test. Each building’s walk correction was set on its own walk from the metro platform (UdeM’s two buildings and Concordia’s). The McGill and Concordia trips start from the same places as the UdeM ones and were checked afterwards with the walking speed unchanged. Before launch, a few new trips will be checked with the settings frozen, and the result published whether they pass or not.",
-      cite: (file: string, udemDate: string, othersDate: string) =>
-        `Google Maps times collected on ${udemDate} (UdeM) and ${othersDate} (McGill, Concordia). Full results: ${file}, in the project’s code.`,
+        "The walking speed was tuned on the UdeM trips, so the UdeM results show a fit, not an independent test. Each building’s walk correction was set on its own walk from the metro platform (UdeM’s two buildings and Concordia’s). The McGill and Concordia trips start from the same places as the UdeM ones and were checked afterwards with the walking speed unchanged.",
+      /** M6a out-of-sample check (owner: publish everything as computed). */
+      outOfSampleHeading: "New trips, checked with every setting frozen",
+      outOfSample: (day: string) =>
+        `Then new trips were compared with Google Maps (“arrive by 8:30” on ${day}). Their Google times were recorded and published before any check, and nothing was adjusted afterwards.`,
+      batch1: (pass: number, total: number) =>
+        `First batch: ${pass} of ${total} pass. In one failure, Google’s first suggestion is slower than the fastest trip Google lists itself.`,
+      desSources: (offMetres: number, extraMin: number, names: string[], maxMin: number) =>
+        `In the other failure, one Des Sources platform’s position in the REM’s schedule data differs by about ${offMetres} m from its OpenStreetMap position, which connected it to a dead-end road in our walking network and added ${extraMin} minutes of walking on that test trip. We now use the OpenStreetMap position, and a software bug that at first kept it from being used was repaired. This made ${andList(names)} up to ${maxMin} minutes faster and changed nothing else.`,
+      o3After: (ours: number, google: number) =>
+        `After the fix, that trip takes ${ours} minutes here against Google’s ${google}, still outside the limit, most likely because the time here includes waiting for the REM. It no longer counts as an independent test.`,
+      batch2: (pass: number, total: number, nearLimit: number) =>
+        `Second batch, chosen and published before the fix was used: ${pass} of ${total} pass, ${nearLimit} of them close to the limit.`,
+      citeLead: (udemDate: string, othersDate: string, newDate: string) =>
+        `Google Maps times collected on ${udemDate} (UdeM), ${othersDate} (McGill, Concordia) and ${newDate} (new trips). Full results: `,
+      citeLink: "VALIDATION.md, in the project’s code on GitHub",
     },
     commute: {
       heading: "Commute times: limits",
@@ -526,7 +543,11 @@ export const en = {
     about: {
       heading: "About",
       notAffiliated: "Not affiliated with UdeM, McGill, Concordia, STM, REM, exo, CMHC or Statistics Canada.",
-      contact: (email: string) => `Questions or corrections: ${email}`,
+      /** Owner, M6a. Facts from Vercel's Web Analytics privacy page (checked 2026-11-30). */
+      analytics:
+        "Visits are counted with Vercel Web Analytics: no cookies, and no data that identifies you. Visitors are told apart by a code that resets every 24 hours, and only totals are kept.",
+      /** Followed by the address as a mailto link (owner, M6a). */
+      contactLead: "Questions or corrections: ",
     },
   },
   /** The results' map view (M4.3): the same neighbourhoods as the list, on the map. */

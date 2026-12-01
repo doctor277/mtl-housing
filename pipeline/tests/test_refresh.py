@@ -43,10 +43,31 @@ def test_report_lists_moves_and_unreachable_changes():
     assert text.startswith("# Commute refresh: 2026-12-01 → 2027-01-13")
     assert "| stm | V1 (s–e) | V2 (s–e) |" in text
     assert "median change +1.0 min" in text
-    assert "Faster: 1, slower: 2, unchanged: 0" in text
     assert "- Quartier A: 20.0 → 27.5 (+7.5)" in text
     assert "Quartier B: 0% → 20%" in text
     assert "Quartier C: 40.0" not in text  # moved by less than 5 min
+    # Every changed neighbourhood by name (owner, M6a), not just counts:
+    assert "- Faster (1): Quartier C (40.0 → 38.0, -2.0)" in text
+    assert "- Slower (2): Quartier A (20.0 → 27.5, +7.5), Quartier B (30.0 → 31.0, +1.0)" in text
+    assert "- Same median (0); of these, other values changed: none" in text
+
+
+def test_report_names_a_neighbourhood_whose_median_held_but_whose_spread_moved():
+    before = {"A": {"udem": {**r(20.0), "p90": 30.0}}, "B": {"udem": r(25.0)}}
+    after = {"A": {"udem": {**r(20.0), "p90": 28.0}}, "B": {"udem": r(25.0)}}
+    text = refresh.change_report(commute("d1", before), commute("d2", after), NAMES)
+    assert "- Same median (2); of these, other values changed: Quartier A" in text
+    assert "- Faster (0): none" in text and "- Slower (0): none" in text
+    assert "- Median appeared or disappeared (0): none" in text
+
+
+def test_report_lists_a_median_that_went_over_the_max_on_its_own_line():
+    # pr-reviewer (M6a): it was filed under "same median" though it changed.
+    before = {"A": {"udem": r(85.0)}, "B": {"udem": r(25.0)}}
+    after = {"A": {"udem": {**r(None), "over_max": ["median"]}}, "B": {"udem": r(25.0)}}
+    text = refresh.change_report(commute("d1", before), commute("d2", after), NAMES)
+    assert "- Median appeared or disappeared (1): Quartier A (85.0 → None)" in text
+    assert "- Same median (1); of these, other values changed: none" in text
 
 
 @pytest.fixture
@@ -109,7 +130,7 @@ def test_refresh_runs_every_step_in_order_and_writes_the_report(files):
     expected = [["refresh-feeds"]]
     for c in config.CAMPUSES:
         expected += [["travel-times", "--campus", c], ["aggregate", "--campus", c]]
-    expected += [["export"]]
+    expected += [["export"], ["og-image"]]
     for c in config.CAMPUSES:
         validate_csv = out / f"validate_{c}_2026-12-01.csv"
         expected += [["validate", "--campus", c, "--out", str(validate_csv)]]

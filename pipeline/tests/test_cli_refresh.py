@@ -33,6 +33,15 @@ def test_check_report_is_empty_only_when_nothing_needs_a_refresh(
         (["refresh", "--date", "2026-12-01", "--no-download"], ("refresh", ("2026-12-01", True))),
         (["validate", "--campus", "z", "--out", "o.csv"], ("validate", ("z", "o.csv"))),
         (["validate", "--campus", "z"], ("validate", ("z", None))),
+        (["validate-out-of-sample"], ("validate-out-of-sample", (1, None, None))),
+        (
+            ["validate-out-of-sample", "--batch", "2"],
+            ("validate-out-of-sample", (2, None, None)),
+        ),
+        (
+            ["validate-out-of-sample", "--route", "O3", "--out", "r.csv"],
+            ("validate-out-of-sample", (1, "O3", "r.csv")),
+        ),
     ],
 )
 def test_options_reach_their_step(monkeypatch, argv, expected):

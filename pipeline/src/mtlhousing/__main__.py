@@ -208,6 +208,36 @@ def step_validate(campus: str, out: str | None = None) -> None:
     print(f"\n{n_pass}/{len(res)} pass -> {out or validation.results_csv(campus)}")
 
 
+def step_validate_out_of_sample(
+    batch: int = 1, route: str | None = None, out: str | None = None
+) -> None:
+    from pathlib import Path
+
+    import pandas as pd
+
+    from mtlhousing import validation
+
+    routes_path, target = validation.out_of_sample_target(batch, route, Path(out) if out else None)
+    res = validation.run_out_of_sample(routes_path, target, only=route)
+    cols = [
+        "route",
+        "campus",
+        "destination_id",
+        "google_min",
+        "r5_median_min",
+        "r5_p10_min",
+        "diff_min",
+        "tolerance_min",
+        "verdict",
+        "google_alt_min",
+        "alt_verdict",
+    ]
+    with pd.option_context("display.width", 200):
+        print(res[cols].to_string(index=False))
+    n_pass = (res["verdict"] == "pass").sum()
+    print(f"\n{n_pass}/{len(res)} pass -> {target}")
+
+
 def step_access_check(campus: str) -> None:
     import pandas as pd
 
@@ -343,6 +373,14 @@ def step_rent() -> None:
     print(split[cols].to_string(index=False, float_format=lambda x: f"{x:,.0f}"))
 
 
+def step_og_image() -> None:
+    """The link-preview image, from the committed commute data (M6a)."""
+    from mtlhousing import og_image
+
+    for path in og_image.run():
+        print(path)
+
+
 def step_rent_export() -> None:
     from collections import Counter
 
@@ -376,12 +414,14 @@ STEPS = {
     "aggregate": step_aggregate,
     "export": step_export,
     "validate": step_validate,
+    "validate-out-of-sample": step_validate_out_of_sample,
     "access-check": step_access_check,
     "statcan-rent": step_statcan_rent,
     "cmhc-rent": step_cmhc_rent,
     "crosswalk-check": step_crosswalk_check,
     "rent": step_rent,
     "rent-export": step_rent_export,
+    "og-image": step_og_image,
     "refresh-feeds": step_refresh_feeds,
     "refresh": step_refresh,
 }
@@ -402,7 +442,9 @@ def main() -> None:
         help="travel-times: reuse saved results, only re-route origins that reached nothing",
     )
     parser.add_argument(
-        "--out", help="validate: write the results here instead of pipeline/validation/"
+        "--out",
+        help="validate, validate-out-of-sample: write the results here instead of the "
+        "committed file",
     )
     parser.add_argument(
         "--check",
@@ -418,6 +460,12 @@ def main() -> None:
         action="store_true",
         help="refresh: use the feeds already in data/raw/gtfs (skip refresh-feeds)",
     )
+    parser.add_argument(
+        "--batch", type=int, default=1, help="validate-out-of-sample: which batch (1, 2)"
+    )
+    parser.add_argument(
+        "--route", help="validate-out-of-sample: one route only, a reference run (needs --out)"
+    )
     args = parser.parse_args()
     if args.step == "travel-times":
         STEPS[args.step](args.campus, args.repair_only)
@@ -429,6 +477,8 @@ def main() -> None:
         STEPS[args.step](args.check, args.report)
     elif args.step == "refresh":
         STEPS[args.step](args.date, args.no_download)
+    elif args.step == "validate-out-of-sample":
+        STEPS[args.step](args.batch, args.route, args.out)
     else:
         STEPS[args.step]()
 

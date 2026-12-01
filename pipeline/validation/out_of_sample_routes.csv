@@ -1,0 +1,5 @@
+route,kind,origin,lat,lon,coord_source,gtfs_stop_ids,destination_id,google_min,google_alt_min,google_alt_note,google_route,walk_target_min
+O1,transit,"Pie-IX / Henri-Bourassa E, Montréal-Nord",45.5959595,-73.6425667,Google Maps routing origin (looked up 2026-11-30 for Tue 2026-12-08),,udem_roger_gaudry,61,59,fastest trip listed: bus 48 -> orange -> blue,bus 49 -> orange -> blue,
+O2,transit,"Newman / Lapierre, LaSalle",45.439476,-73.6223156,Google Maps routing origin (looked up 2026-11-30 for Tue 2026-12-08),,udem_jean_brillant,65,57,fastest trip listed: bus 114 -> green -> bus 166,bus 106 -> green -> bus 165,
+O3,transit,"Brunswick / des Sources, Dollard-des-Ormeaux",45.4831849,-73.7958784,Google Maps routing origin (looked up 2026-11-30 for Tue 2026-12-08),,mcgill_roddick_gates,40,37,fastest trip listed: bus 209 -> REM A3-A1,walk 15 -> REM A3-A1,
+O4,transit,"Maurice-Duplessis / Rodolphe-Forget, Rivière-des-Prairies",45.6437917,-73.5731699,Google Maps routing origin (looked up 2026-11-30 for Tue 2026-12-08),,concordia_sgw_hall,62,61,fastest trip listed: bus 448 -> green,bus 448 -> green,

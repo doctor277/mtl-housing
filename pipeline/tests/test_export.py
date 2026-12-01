@@ -86,6 +86,7 @@ def test_build_commute_shape_and_values():
     [
         ({"departure": "2027-01-13T07:30:00"}, "z: routed on 2027-01-13"),
         ({"gtfs_feeds": [{"name": "stm", "version": "y"}]}, "z: other GTFS feeds"),
+        ({"gtfs_stop_corrections": ["f:S"]}, "z: other GTFS feeds or stop corrections"),
     ],
 )
 def test_export_refuses_campuses_routed_on_another_day_or_feeds(other, message):
@@ -104,6 +105,7 @@ def test_meta_records_method_and_adjustments():
     assert dests[RG]["access_adjustment_min"] == config.ACCESS_ADJUSTMENT_MIN[RG]
     assert dests[JB]["access_adjustment_min"] == config.ACCESS_ADJUSTMENT_MIN[JB]
     assert m["walk_speed_kmh"] == config.WALK_SPEED_KMH
+    assert m["gtfs_stop_corrections"] == []  # the fake routing meta has none
     assert m["out_of_scope"][0]["area"] == "L'Île-Dorval"
 
 

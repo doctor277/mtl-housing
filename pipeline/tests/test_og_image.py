@@ -1,0 +1,44 @@
+"""The link-preview image (M6a) uses the site's own commute classes and colours."""
+
+import re
+
+from mtlhousing import config, og_image
+
+WEB = config.REPO_ROOT / "web"
+
+
+def ts_const(text: str, name: str) -> str:
+    return re.search(rf"export const {name} = ([^;]+);", text).group(1)
+
+
+def test_classes_and_colours_are_the_sites():
+    legend = (WEB / "lib" / "legend.ts").read_text(encoding="utf-8")
+    assert ts_const(legend, "BIN_UPPER_MIN") == str(og_image.BIN_UPPER_MIN).replace("'", '"')
+    assert re.findall(r"#[0-9a-f]{6}", ts_const(legend, "COMMUTE_COLOURS")) == (
+        og_image.COMMUTE_COLOURS
+    )
+    for name in ("OVER_MAX_COLOUR", "NO_DATA_COLOUR", "NO_RESIDENTS_COLOUR"):
+        assert ts_const(legend, name) == f'"{getattr(og_image, name)}"'
+    css = (WEB / "app" / "globals.css").read_text(encoding="utf-8")
+    assert f"--color-paper: {og_image.PAPER};" in css
+    assert f'CAMPUS_MARKER_COLOUR = "{og_image.INK}"' in (
+        WEB / "app" / "QuartierMap.tsx"
+    ).read_text(encoding="utf-8")
+
+
+def test_class_edges_sit_at_half_minutes_like_the_map():
+    c = og_image.COMMUTE_COLOURS
+    assert og_image.commute_colour({"median": 20.4}) == c[0]
+    assert og_image.commute_colour({"median": 20.5}) == c[1]
+    assert og_image.commute_colour({"median": 90.6}) == c[5]
+    assert og_image.commute_colour({"median": None, "over_max": ["median"]}) == (
+        og_image.OVER_MAX_COLOUR
+    )
+    assert og_image.commute_colour({"median": None, "over_max": []}) == og_image.NO_DATA_COLOUR
+    assert og_image.commute_colour(None) == og_image.NO_DATA_COLOUR
+
+
+def test_every_language_has_the_image_and_its_alt_text():
+    for target in og_image.TARGETS:
+        assert target.exists()
+        assert target.with_suffix(".alt.txt").read_text(encoding="utf-8").strip()

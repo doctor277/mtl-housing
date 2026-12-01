@@ -13,10 +13,10 @@ import {
   type SourceId,
   sourceUrl,
   VALIDATION,
-  VALIDATION_FILE,
+  VALIDATION_URL,
 } from "@/lib/sources";
 import { getStrings } from "@/lib/strings";
-import { hitAreaLink } from "./linkStyles";
+import { hitAreaLink, hitAreaLinkSmall } from "./linkStyles";
 import Section from "./Section";
 
 function Limitation({ heading, children }: { heading: string; children: React.ReactNode }) {
@@ -76,6 +76,7 @@ export default async function SourcesPage({ lang }: { lang: Lang }) {
   const credits = [...new Set([...r.sources, ...meta.sources].map((c) => inLang(c, lang)))];
 
   const v = VALIDATION;
+  const oos = VALIDATION.outOfSample;
   return (
     <article className="max-w-prose leading-relaxed">
       <h1 className="text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">{t.title}</h1>
@@ -103,8 +104,30 @@ export default async function SourcesPage({ lang }: { lang: Lang }) {
         <p>{t.validation.udemRoute3(v.udemRoute3.googleFirst, v.udemRoute3.googleFastest, v.udemRoute3.ours)}</p>
         <p>{t.validation.mcgillRoute5}</p>
         <p>{t.validation.inSample}</p>
+        {/* The new-trips subsection, its heading tied to its text like a Limitation (Impeccable,
+            M6a); the citation below closes the whole section. */}
+        <div className="mt-3 flex flex-col gap-3">
+          <div>
+            <h3 className="font-semibold">{t.validation.outOfSampleHeading}</h3>
+            <p className="mt-1">{t.validation.outOfSample(s.format.longDate(oos.googleDate))}</p>
+          </div>
+          <p>{t.validation.batch1(oos.batch1.pass, oos.batch1.total)}</p>
+          <p>
+            {t.validation.desSources(
+              oos.desSources.offMetres,
+              oos.desSources.extraWalkMin,
+              [...oos.changed],
+              oos.fasterByMax,
+            )}
+          </p>
+          <p>{t.validation.o3After(oos.o3After.ours, oos.o3After.google)}</p>
+          <p>{t.validation.batch2(oos.batch2.pass, oos.batch2.total, oos.batch2.nearLimit)}</p>
+        </div>
         <p className="text-sm text-ink-muted">
-          {t.validation.cite(VALIDATION_FILE, date(v.googleCollected.udem), date(v.googleCollected.others))}
+          {t.validation.citeLead(date(v.googleCollected.udem), date(v.googleCollected.others), date(oos.collected))}
+          <a href={VALIDATION_URL} className={hitAreaLinkSmall}>
+            {t.validation.citeLink}
+          </a>
         </p>
       </Section>
 
@@ -187,7 +210,13 @@ export default async function SourcesPage({ lang }: { lang: Lang }) {
 
       <Section heading={t.about.heading} id="about">
         <p>{t.about.notAffiliated}</p>
-        <p>{t.about.contact(s.contactEmail)}</p>
+        <p>{t.about.analytics}</p>
+        <p>
+          {t.about.contactLead}
+          <a href={`mailto:${s.contactEmail}`} className={hitAreaLink}>
+            {s.contactEmail}
+          </a>
+        </p>
       </Section>
     </article>
   );

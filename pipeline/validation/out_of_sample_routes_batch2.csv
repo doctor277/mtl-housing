@@ -1,0 +1,5 @@
+route,kind,origin,lat,lon,coord_source,gtfs_stop_ids,destination_id,google_min,google_alt_min,google_alt_note,google_route,walk_target_min
+P1,transit,"Lacordaire / Jean-Talon E, Saint-Léonard",45.5830749,-73.5806855,Google Maps routing origin (looked up 2026-11-30 for Tue 2026-12-08),,concordia_sgw_hall,43,42,fastest trip listed: bus 432 -> green,bus 32 -> green,
+P2,transit,"Notre-Dame / 32e Avenue, Lachine",45.434427,-73.69203,Google Maps routing origin (looked up 2026-11-30 for Tue 2026-12-08),,mcgill_roddick_gates,45,45,fastest trip listed: the same trip,walk -> bus 496 -> green,
+P3,transit,"2e Avenue / Masson, Rosemont",45.5458951,-73.5762217,Google Maps routing origin (looked up 2026-11-30 for Tue 2026-12-08),,udem_roger_gaudry,48,44,fastest trip listed: walk -> bus 94 -> blue,walk -> bus 467 -> blue,
+P4,transit,"Côte-Vertu / Marcel-Laurin, Saint-Laurent",45.5100054,-73.6880296,Google Maps routing origin (looked up 2026-11-30 for Tue 2026-12-08),,udem_jean_brillant,39,37,"fastest trip listed: same lines, earlier departure",walk 20 -> orange -> blue,

@@ -1,10 +1,11 @@
-# Montréal Without a Car (working title)
+# Habiter MTL
 
 **Find where to live in Montréal without a car:** a bilingual web app that ranks Montréal
 neighbourhoods for students by transit commute to their campus and by estimated rent, built
 entirely from open data.
 
-**Status: launching January 2027.**
+**Status: soft launch, December 2026, at https://habitermtl.vercel.app. Schedules are refreshed
+in January 2027.**
 
 Built with Claude Code as a coding assistant; I set the rules, made the decisions, and reviewed
 and merged every PR.
@@ -57,8 +58,15 @@ larger.
 - **McGill: 4 of 5, Concordia: 5 of 5 transit trips**, with the walking speed frozen. The mean
   difference is +0.4 min for both. The McGill failure (+7 min on a REM trip) is explained in
   the report, not tuned away.
-- **Still to do before launch:** 3–4 new routes, collected before running R5, will be checked
-  with every setting frozen, and failures will be reported as they are.
+- **Out of sample (M6a):** new routes, their Google times committed before any R5 run, checked
+  with every setting frozen and published as computed.
+  - **Batch 1: 2 of 4 pass.** In one failure, Google's first suggestion is slower than the
+    fastest trip Google lists itself. In the other, one REM platform's position (Des Sources,
+    downtown-bound) in the REM's schedule data differs by about 100 m from its OpenStreetMap
+    position, which connected it to a dead-end road in our walking network and added 12 min of
+    walking. We now use the OpenStreetMap position. That made Pointe-Claire, Dorval and Dollard-Des Ormeaux up to
+    4 min faster and changed nothing else.
+  - **Batch 2, chosen and committed before the corrected run: 4 of 4 pass**, two near the limit.
 
 Full method and results: [pipeline/validation/VALIDATION.md](pipeline/validation/VALIDATION.md).
 
@@ -79,6 +87,7 @@ files the pipeline publishes in `web/public/data/` and the committed tables in
 | Street network | © OpenStreetMap contributors (Geofabrik extract) | ODbL 1.0 |
 | Census geography; citywide asking rent | Statistics Canada | Statistics Canada Open Licence |
 | Average rents and rental units by area | CMHC | CMHC Licence Agreement for the Use of Data |
+| Trip times used to check the routing (`pipeline/validation/`) | Google Maps, looked up by hand | Google Maps Terms of Service (not open data); only trip durations and lines are recorded |
 
 The site's basemap is served by OpenFreeMap (© OpenMapTiles, data © OpenStreetMap
 contributors), and its font is Public Sans (SIL Open Font License 1.1). The `/qa` and
@@ -148,6 +157,9 @@ python -m mtlhousing access-check --campus udem   :: R5 platform -> building wal
 python -m mtlhousing crosswalk-check  :: quartier -> CMHC neighbourhood -> zone, checked against CMHC unit counts (exit 1 on a problem)
 python -m mtlhousing rent             :: rent estimate per quartier and bedroom type -> data/interim/rent_by_quartier.csv
 python -m mtlhousing rent-export      :: re-checks the crosswalk, rounds to $25 -> web/public/data/rent.json (committed)
+python -m mtlhousing og-image         :: link-preview map (UdeM commute colours) -> web/app/(fr)/ and (en)/en/opengraph-image.png
+python -m mtlhousing validate-out-of-sample --batch 2   :: a committed out-of-sample batch -> its results file, written once
+python -m mtlhousing validate-out-of-sample --batch 1 --route O3 --out data\interim\o3.csv   :: one route, reference only
 ```
 
 Refreshing the schedules (M5.5). The weekly `GTFS feeds` workflow opens an Issue when a feed
@@ -156,7 +168,7 @@ has a new file or ends within 30 days. Then, at home with other apps closed:
 ```bat
 python -m mtlhousing refresh-feeds --check   :: what changed; downloads nothing into data/raw
 python -m mtlhousing refresh-feeds           :: download + check all three; archive the old ones (data/raw/gtfs/archive/) and update data/manifest.csv
-python -m mtlhousing refresh --date 2027-01-13   :: example date: checks it in every feed, writes pipeline/analysis.json, routes all campuses, export, validate (reference) + change report
+python -m mtlhousing refresh --date 2027-01-13   :: example date: checks it in every feed, writes pipeline/analysis.json, routes all campuses, export, og-image, validate (reference) + change report
 ```
 
 `refresh` runs `refresh-feeds` first; with `--no-download` it uses the feeds already in

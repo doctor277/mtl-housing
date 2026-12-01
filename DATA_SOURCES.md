@@ -1,6 +1,6 @@
 # Data sources
 
-All inputs are free and open. **No listing sites are scraped.**
+All inputs used to compute the site's numbers are free and open; Google Maps (row 11) is used only to check them. **No listing sites are scraped.**
 Raw files live in `data/raw/` (gitignored). Their exact versions are pinned in [`data/manifest.csv`](data/manifest.csv) (download date + SHA-256).
 
 | # | Dataset | Publisher | Used for | Phase | Licence | Status |
@@ -15,6 +15,7 @@ Raw files live in `data/raw/` (gitignored). Their exact versions are pinned in [
 | 8 | Rental Market Survey, average rent by bedroom type, October 2025, Row / Apartment, Montréal CMA, **Neighbourhood** level (110) + **Zone** level (39, fallback) | CMHC [Housing Market Information Portal](https://www03.cmhc-schl.gc.ca/hmip-pimh/en) (CSV export) | Relative rent level per area (ratio to the CMA average) | 2 | CMHC Licence Agreement for the Use of Data | downloaded |
 | 9 | Table 46-10-0092-01, Asking rent and paid rent prices, by rental unit type and number of bedrooms (experimental estimates), quarterly | Statistics Canada, [table page](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=4610009201) | Citywide asking rent, Montréal CMA | 2 | Statistics Canada Open Licence | downloaded |
 | 10 | Rental Market Survey, rental universe (number of units) by bedroom type, October 2025, Row / Apartment, Montréal CMA, by **Zone**, **Neighbourhood** and **Census Tract** (Primary Rental Market, table 2.2.11) | CMHC [Housing Market Information Portal](https://www03.cmhc-schl.gc.ca/hmip-pimh/en) (CSV export) | Checking the crosswalk quartier → CMHC neighbourhood → zone; splitting quartiers between neighbourhoods by rental units. Shown on the site only in the crosswalk notes on `/sources` (shares and counts of rental units) | 2 | CMHC Licence Agreement for the Use of Data | downloaded |
+| 11 | Google Maps transit directions, looked up by hand ("Arrive by 8:30", first suggested trip and fastest trip listed) | Google | Validation only: checking R5's trip times (`pipeline/validation/`). Never used to compute a number on the site. Dates: UdeM 2026-11-20, McGill and Concordia 2026-11-23 (for Tue 2026-12-01); out-of-sample batches 2026-11-30 (for Tue 2026-12-08) | 1, 3, M6a | Not open data: Google Maps Terms of Service. Only the trip durations and lines are recorded | looked up |
 
 ## Licences
 
@@ -82,5 +83,6 @@ This project only computes **door-to-door trip durations** (median and range per
 
   The analysis date must be a weekday inside **all three** windows and before the STM change on 2027-01-05. Tue 2026-11-24 / Wed 2026-11-25 / Tue 2026-12-01 / Wed 2026-12-02 all have full weekday service in every feed.
 - Refreshing (M5.5): `python -m mtlhousing refresh-feeds` downloads the three feeds from fixed addresses (`config.GTFS_URLS`) and records each new file in `data/manifest.csv`. The STM's is `https://www.stm.info/sites/default/files/gtfs/gtfs_stm.zip`. On 2026-11-25 it served the same file as the current link on the open-data page (same SHA-256 as the pinned `26N`); the page also lists the previous schedule (`26S`, 2026-06-15 → 2026-10-25), which is not used. REM and exo use the addresses already in the manifest. On 2026-11-25 exo had published a newer trains file (service from 2026-11-19 to 2027-01-03) than the pinned one; the published numbers still use the pinned file until the next refresh.
+- One REM stop is corrected before routing (M6a): Des Sources platform 2 (`STA_ZCD_BT_QUAI_02_DSO`) is moved from its REM GTFS position to its OpenStreetMap position (node 13325791812, stop of route relation 19668926). Its GTFS position differs from its OpenStreetMap position by about 100 m. See `pipeline/gtfs_corrections/stop_corrections.csv` and `docs/methodology.md`.
 - CMHC average rents include sitting tenants and so understate what a newcomer pays. They cover purpose-built rental row houses and apartments (privately initiated structures with at least 3 rental units), not condos rented out by their owners, and not rooms. The HMIP exports carry names only, no area codes, and no link between neighbourhoods, zones and census tracts. That link is the hand-made crosswalk in `pipeline/crosswalk/`, checked against CMHC's unit counts (source 10). See `docs/methodology.md` (Phase 2) for how rents are adjusted and labelled and how the crosswalk is checked.
 - Schedules are not reliability: GTFS does not capture delays, outages or detours.

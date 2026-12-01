@@ -111,6 +111,53 @@ def test_describe_itinerary_names_lines_and_stops():
     )
 
 
+def test_out_of_sample_routes_are_well_formed():
+    # M6a: committed alone before any R5 run; every route is transit, to a known building,
+    # with no exo trip (owner: exo is tested in M6b, the pinned exo feed is older).
+    routes = validation.load_routes(validation.OUT_OF_SAMPLE_ROUTES)
+    assert list(routes["route"]) == ["O1", "O2", "O3", "O4"]
+    assert set(routes["kind"]) == {"transit"}
+    assert routes[["lat", "lon", "google_min", "google_alt_min"]].notna().all().all()
+    assert not routes["google_route"].str.contains("exo|train", case=False).any()
+    assert {validation.campus_of(d) for d in routes["destination_id"]} == {
+        "udem",
+        "mcgill",
+        "concordia_sgw",
+    }
+
+
+def test_a_batch_is_computed_once_and_a_single_route_is_reference_only(tmp_path, monkeypatch):
+    # M6a: batch 1 stays as computed; O3's re-run after the stop correction is reference only.
+    committed, elsewhere = tmp_path / "validation", tmp_path / "interim"
+    committed.mkdir()
+    elsewhere.mkdir()
+    monkeypatch.setattr(validation, "VALIDATION_DIR", committed)
+    done, todo = committed / "b1_results.csv", committed / "b2_results.csv"
+    done.write_text("route\n")
+    monkeypatch.setitem(validation.OUT_OF_SAMPLE_BATCHES, 1, (committed / "b1.csv", done))
+    monkeypatch.setitem(validation.OUT_OF_SAMPLE_BATCHES, 2, (committed / "b2.csv", todo))
+    with pytest.raises(SystemExit, match="kept as computed"):
+        validation.out_of_sample_target(1)
+    # pr-reviewer: --out must not reach a committed result either (batch 2 into batch 1's file).
+    with pytest.raises(SystemExit, match="kept as computed"):
+        validation.out_of_sample_target(2, out=done)
+    assert validation.out_of_sample_target(2) == (committed / "b2.csv", todo)
+    with pytest.raises(SystemExit, match="reference only"):
+        validation.out_of_sample_target(1, route="O3")
+    ref = elsewhere / "o3_reference.csv"
+    assert validation.out_of_sample_target(1, "O3", ref) == (committed / "b1.csv", ref)
+    ref.write_text("route\n")  # a reference run elsewhere can be re-run
+    assert validation.out_of_sample_target(1, "O3", ref) == (committed / "b1.csv", ref)
+
+
+def test_batch_2_routes_are_well_formed():
+    routes = validation.load_routes(validation.OUT_OF_SAMPLE_BATCHES[2][0])
+    assert list(routes["route"]) == ["P1", "P2", "P3", "P4"]
+    assert set(routes["kind"]) == {"transit"}
+    assert routes[["lat", "lon", "google_min", "google_alt_min"]].notna().all().all()
+    assert not routes["google_route"].str.contains("exo|train", case=False).any()
+
+
 def test_results_go_to_the_committed_csv_or_to_the_given_path(tmp_path, monkeypatch):
     # M5.5 pr-reviewer: `validate` crashed when the results were written (both cases).
     monkeypatch.setattr(validation, "VALIDATION_DIR", tmp_path / "validation")

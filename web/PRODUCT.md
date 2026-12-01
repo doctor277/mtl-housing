@@ -39,9 +39,11 @@ second view the user switches to, never the first screen (owner, M4).
 - Sizes: Room, Studio, 3½, 4½. Room rent is one citywide figure, the same everywhere.
 - Budget is optional; with none, results are sorted by commute without budget groups.
 - Max commute: 20 / 30 / 45 / 60 min buttons, a hard filter.
-- No accounts, no sign-up, no analytics. English and French at launch (French in M5); every
+- No accounts, no sign-up. Visits are counted with Vercel Web Analytics (owner, M6a): no
+  cookies, totals only, disclosed on /sources. English and French at launch (French in M5); every
   UI string lives in `lib/strings/`.
-- The site name is a placeholder (`[NAME]`) until M6.
+- The site is **Habiter MTL** (owner, M6a): two words, capital H, MTL in caps, the same in
+  French and English. Live at https://habitermtl.vercel.app.
 
 ## Brand Commitments
 

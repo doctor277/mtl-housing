@@ -7,6 +7,7 @@
     analysis.json          the new date is written
     travel-times, aggregate   for every campus (heavy: about 50 min for the three campuses)
     export                 web/public/data/commute.json and neighbourhoods.geojson
+    og-image               the link-preview map, from the new commute times
     change report          data/interim/refresh/report-<date>.md, for the PR
     validate --out         reference only, to data/interim/refresh/ (the committed results in
                            pipeline/validation/ stay: their Google times are for their own day);
@@ -87,6 +88,8 @@ def change_report(old: dict, new: dict, names: dict[str, str]) -> str:
         return "\n".join(lines)
     for campus in nm["campuses"]:
         moved, unreach, deltas, gone, added = [], [], [], [], []
+        faster, slower, other = [], [], []  # every changed neighbourhood, by name (owner, M6a)
+        no_median = []  # a median that appeared or disappeared (e.g. → over the max)
         for qid in sorted(set(old["results"]) | set(new["results"])):
             o = old["results"].get(qid, {}).get(campus)
             n = new["results"].get(qid, {}).get(campus)
@@ -104,8 +107,18 @@ def change_report(old: dict, new: dict, names: dict[str, str]) -> str:
                 deltas.append(d)
                 if abs(d) >= MOVE_MIN:
                     moved.append((d, name, o["median"], n["median"]))
+                change = f"{name} ({o['median']} → {n['median']}, {d:+.1f})"
+                if d < 0:
+                    faster.append((d, change))
+                elif d > 0:
+                    slower.append((d, change))
+                elif o != n:
+                    other.append(name)
             elif o["median"] != n["median"]:
                 moved.append((0.0, name, o["median"], n["median"]))
+                no_median.append(f"{name} ({o['median']} → {n['median']})")
+            elif o != n:
+                other.append(name)
             ou, nu = o.get("unreachable_share"), n.get("unreachable_share")
             if (
                 ou is not None
@@ -121,8 +134,13 @@ def change_report(old: dict, new: dict, names: dict[str, str]) -> str:
             f"- Neighbourhoods compared: {len(deltas)}; median change {med:+.1f} min"
             if med is not None
             else "- No neighbourhood to compare.",
-            f"- Faster: {sum(d < 0 for d in deltas)}, slower: {sum(d > 0 for d in deltas)}, "
-            f"unchanged: {sum(d == 0 for d in deltas)}",
+            f"- Faster ({len(faster)}): " + (", ".join(c for _, c in sorted(faster)) or "none"),
+            f"- Slower ({len(slower)}): "
+            + (", ".join(c for _, c in sorted(slower, reverse=True)) or "none"),
+            f"- Same median ({sum(d == 0 for d in deltas)}); of these, other values changed: "
+            + (", ".join(other) or "none"),
+            f"- Median appeared or disappeared ({len(no_median)}): "
+            + (", ".join(no_median) or "none"),
         ]
         if moved:
             lines += ["", f"Moved by {MOVE_MIN} min or more (median, before → after):", ""]
@@ -183,6 +201,7 @@ def run(
         step(["travel-times", "--campus", campus])
         step(["aggregate", "--campus", campus])
     step(["export"])
+    step(["og-image"])  # the link-preview map follows the new commute times (M6a)
     out_dir.mkdir(parents=True, exist_ok=True)
     new = json.loads(commute_json.read_text(encoding="utf-8"))
     report = out_dir / f"report-{day}.md"

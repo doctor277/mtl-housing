@@ -165,15 +165,16 @@ def check_same_routing(routing_meta_by_campus: dict[str, dict]) -> None:
     must have been routed on config.ANALYSIS_DATE with the same feeds. Since M5.5, a `refresh`
     that stops partway leaves some campuses on the old date; export refuses that."""
     day = config.ANALYSIS_DATE.isoformat()
-    feeds = next(iter(routing_meta_by_campus.values()))["gtfs_feeds"]
+    first = next(iter(routing_meta_by_campus.values()))
+    feeds, corrections = first["gtfs_feeds"], first.get("gtfs_stop_corrections")
     bad = [
         f"{c}: routed on {m['departure'][:10]}"
         for c, m in routing_meta_by_campus.items()
         if m["departure"][:10] != day
     ] + [
-        f"{c}: other GTFS feeds"
+        f"{c}: other GTFS feeds or stop corrections"
         for c, m in routing_meta_by_campus.items()
-        if m["gtfs_feeds"] != feeds
+        if m["gtfs_feeds"] != feeds or m.get("gtfs_stop_corrections") != corrections
     ]
     if bad:
         raise SystemExit(
@@ -213,6 +214,8 @@ def build_commute(
             "within the limit). Any other null means no data."
         ),
         "gtfs_feeds": any_meta["gtfs_feeds"],
+        # Stops moved to their OpenStreetMap position before routing (M6a; methodology.md).
+        "gtfs_stop_corrections": any_meta.get("gtfs_stop_corrections", []),
         "osm_date": any_meta["osm_timestamp"],
         "router": f"r5py {any_meta['r5py_version']}",
         "out_of_scope": [
