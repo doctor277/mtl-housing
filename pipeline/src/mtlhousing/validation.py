@@ -52,6 +52,14 @@ def results_csv(campus_id: str) -> Path:
 # setting frozen. Failures are reported, never tuned away.
 OUT_OF_SAMPLE_ROUTES = VALIDATION_DIR / "out_of_sample_routes.csv"
 OUT_OF_SAMPLE_RESULTS = VALIDATION_DIR / "out_of_sample_results.csv"
+# Each batch: its routes (committed alone first) and its results (written once, as computed).
+OUT_OF_SAMPLE_BATCHES = {
+    1: (OUT_OF_SAMPLE_ROUTES, OUT_OF_SAMPLE_RESULTS),
+    2: (
+        VALIDATION_DIR / "out_of_sample_routes_batch2.csv",
+        VALIDATION_DIR / "out_of_sample_results_batch2.csv",
+    ),
+}
 
 
 # --- pass rule ----------------------------------------------------------------------
@@ -301,16 +309,40 @@ def campus_of(destination_id: str) -> str:
     return {d.id: c for c, d in config.all_destinations()}[destination_id]
 
 
+def out_of_sample_target(
+    batch: int, route: str | None = None, out: Path | None = None
+) -> tuple[Path, Path]:
+    """(routes file, results file) for a run. A batch's own results are written once, as
+    computed: a second run is refused. A single route (`route`) is a reference run and needs
+    its own `out` file, so it never replaces a batch's results."""
+    routes_path, results = OUT_OF_SAMPLE_BATCHES[batch]
+    if route is not None and out is None:
+        raise SystemExit("a single-route run is reference only: give it its own --out file")
+    target = out if out is not None else results
+    if out is None and target.exists():
+        raise SystemExit(
+            f"{target.name} already holds batch {batch}'s results, kept as computed; "
+            "write a reference run elsewhere with --out"
+        )
+    return routes_path, target
+
+
 def run_out_of_sample(
-    routes_path: Path = OUT_OF_SAMPLE_ROUTES, out_csv: Path = OUT_OF_SAMPLE_RESULTS
+    routes_path: Path = OUT_OF_SAMPLE_ROUTES,
+    out_csv: Path = OUT_OF_SAMPLE_RESULTS,
+    only: str | None = None,
 ) -> pd.DataFrame:
     """M6a: the out-of-sample routes (every campus, one file), compared exactly like the
     in-sample ones, with every setting as committed. Their Google numbers were committed
-    before this ever ran on them."""
+    before this ever ran on them. `only` runs one route (a reference run)."""
     from mtlhousing import travel_times
     from mtlhousing.r5py_setup import import_r5py
 
     routes = load_routes(routes_path)
+    if only is not None:
+        routes = routes[routes["route"] == only]
+        if routes.empty:
+            raise SystemExit(f"no route {only} in {routes_path.name}")
     campus = routes["destination_id"].map(campus_of)
     r5py = import_r5py()
     network = travel_times.build_network(r5py)
