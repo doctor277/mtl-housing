@@ -452,7 +452,7 @@ export const en = {
       batch1: (pass: number, total: number) =>
         `First batch: ${pass} of ${total} pass. In one failure, Google’s first suggestion is slower than the fastest trip Google lists itself.`,
       desSources: (offMetres: number, extraMin: number, names: string[], maxMin: number) =>
-        `The other failure revealed an error in the REM’s data: one platform of Des Sources station was placed about ${offMetres} m away, which made the walk to it ${extraMin} minutes too long. The platform was moved to its OpenStreetMap position, and a software bug that at first kept the fix from being used was repaired. This made ${andList(names)} up to ${maxMin} minutes faster and changed nothing else.`,
+        `The other failure revealed an error in the REM’s data: one platform of Des Sources station was placed about ${offMetres} m from where it really is, which made the walk to it ${extraMin} minutes too long. The platform was moved to its OpenStreetMap position, and a software bug that at first kept the fix from being used was repaired. This made ${andList(names)} up to ${maxMin} minutes faster and changed nothing else.`,
       o3After: (ours: number, google: number) =>
         `After the fix, that trip takes ${ours} minutes here against Google’s ${google}, still outside the limit, most likely because the time here includes waiting for the REM. It no longer counts as an independent test.`,
       batch2: (pass: number, total: number, nearLimit: number) =>
