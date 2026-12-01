@@ -17,6 +17,7 @@ dependencies:
   - osmium-tool         # `osmium extract` to clip the Québec PBF (step 1.4)
   - folium              # geopandas .explore() sanity maps (step 1.8)
   - mapclassify
+  - matplotlib-base     # og-image, the link-preview map (M6a); already pulled in by geopandas
   - pytest
   - ruff
   - pip

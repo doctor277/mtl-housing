@@ -319,19 +319,16 @@ def out_of_sample_target(
     if route is not None and out is None:
         raise SystemExit("a single-route run is reference only: give it its own --out file")
     target = out if out is not None else results
-    if out is None and target.exists():
+    # Committed results (every file in pipeline/validation/) are written once, as computed.
+    if target.exists() and target.resolve().parent == VALIDATION_DIR.resolve():
         raise SystemExit(
-            f"{target.name} already holds batch {batch}'s results, kept as computed; "
-            "write a reference run elsewhere with --out"
+            f"{target.name} is a committed result, kept as computed; "
+            "write a reference run elsewhere with --out (e.g. under data/interim/)"
         )
     return routes_path, target
 
 
-def run_out_of_sample(
-    routes_path: Path = OUT_OF_SAMPLE_ROUTES,
-    out_csv: Path = OUT_OF_SAMPLE_RESULTS,
-    only: str | None = None,
-) -> pd.DataFrame:
+def run_out_of_sample(routes_path: Path, out_csv: Path, only: str | None = None) -> pd.DataFrame:
     """M6a: the out-of-sample routes (every campus, one file), compared exactly like the
     in-sample ones, with every setting as committed. Their Google numbers were committed
     before this ever ran on them. `only` runs one route (a reference run)."""

@@ -156,6 +156,9 @@ python -m mtlhousing access-check --campus udem   :: R5 platform -> building wal
 python -m mtlhousing crosswalk-check  :: quartier -> CMHC neighbourhood -> zone, checked against CMHC unit counts (exit 1 on a problem)
 python -m mtlhousing rent             :: rent estimate per quartier and bedroom type -> data/interim/rent_by_quartier.csv
 python -m mtlhousing rent-export      :: re-checks the crosswalk, rounds to $25 -> web/public/data/rent.json (committed)
+python -m mtlhousing og-image         :: link-preview map (UdeM commute colours) -> web/app/(fr)/ and (en)/en/opengraph-image.png
+python -m mtlhousing validate-out-of-sample --batch 2   :: a committed out-of-sample batch -> its results file, written once
+python -m mtlhousing validate-out-of-sample --batch 1 --route O3 --out data\interim\o3.csv   :: one route, reference only
 ```
 
 Refreshing the schedules (M5.5). The weekly `GTFS feeds` workflow opens an Issue when a feed
@@ -164,7 +167,7 @@ has a new file or ends within 30 days. Then, at home with other apps closed:
 ```bat
 python -m mtlhousing refresh-feeds --check   :: what changed; downloads nothing into data/raw
 python -m mtlhousing refresh-feeds           :: download + check all three; archive the old ones (data/raw/gtfs/archive/) and update data/manifest.csv
-python -m mtlhousing refresh --date 2027-01-13   :: example date: checks it in every feed, writes pipeline/analysis.json, routes all campuses, export, validate (reference) + change report
+python -m mtlhousing refresh --date 2027-01-13   :: example date: checks it in every feed, writes pipeline/analysis.json, routes all campuses, export, og-image, validate (reference) + change report
 ```
 
 `refresh` runs `refresh-feeds` first; with `--no-download` it uses the feeds already in

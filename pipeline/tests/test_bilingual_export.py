@@ -160,10 +160,25 @@ def current_inputs() -> dict:
 have_files = all((config.WEB_DATA_DIR / f).exists() for f in FILES)
 pytestmark = pytest.mark.skipif(not have_files, reason="run export and rent-export first")
 
+# Which inputs each file depends on (pr-reviewer, M6a): a routing refresh retires only
+# commute.json's pins; rent.json and the boundaries keep being checked.
+ROUTING_INPUTS = ("analysis_date", "gtfs_feeds", "gtfs_stop_corrections", "osm_date")
+RENT_INPUTS = ("cmhc_period", "statcan_quarter", "statcan_released")
+INPUTS_BY_FILE = {
+    "commute.json": ROUTING_INPUTS,
+    "rent.json": RENT_INPUTS,
+    "neighbourhoods.geojson": (),  # boundaries and dwelling counts: none of the above
+}
+
+
+def inputs_changed(name: str) -> bool:
+    now = current_inputs()
+    return any(now.get(k) != PINNED_INPUTS.get(k) for k in INPUTS_BY_FILE[name])
+
 
 @pytest.mark.parametrize("name", FILES)
 def test_reexport_keeps_every_number(name):
-    if current_inputs() != PINNED_INPUTS:
+    if inputs_changed(name):
         pytest.skip("data refreshed since M5.3a: the pinned pre-M5.3a fingerprints no longer apply")
     got = numbers_fingerprint(load(name))
     assert got == PINNED[name][0], f"{name}: a number, key or null changed"
@@ -171,7 +186,7 @@ def test_reexport_keeps_every_number(name):
 
 @pytest.mark.parametrize("name", FILES)
 def test_reexport_keeps_every_english_text_but_the_two_credit_fixes(name):
-    if current_inputs() != PINNED_INPUTS:
+    if inputs_changed(name):
         pytest.skip("data refreshed since M5.3a: the pinned pre-M5.3a fingerprints no longer apply")
     got = english_text_fingerprint(load(name))
     assert got == PINNED[name][1], f"{name}: an English text changed"

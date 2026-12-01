@@ -128,17 +128,26 @@ def test_out_of_sample_routes_are_well_formed():
 
 def test_a_batch_is_computed_once_and_a_single_route_is_reference_only(tmp_path, monkeypatch):
     # M6a: batch 1 stays as computed; O3's re-run after the stop correction is reference only.
-    done, todo = tmp_path / "b1_results.csv", tmp_path / "b2_results.csv"
+    committed, elsewhere = tmp_path / "validation", tmp_path / "interim"
+    committed.mkdir()
+    elsewhere.mkdir()
+    monkeypatch.setattr(validation, "VALIDATION_DIR", committed)
+    done, todo = committed / "b1_results.csv", committed / "b2_results.csv"
     done.write_text("route\n")
-    monkeypatch.setitem(validation.OUT_OF_SAMPLE_BATCHES, 1, (tmp_path / "b1.csv", done))
-    monkeypatch.setitem(validation.OUT_OF_SAMPLE_BATCHES, 2, (tmp_path / "b2.csv", todo))
+    monkeypatch.setitem(validation.OUT_OF_SAMPLE_BATCHES, 1, (committed / "b1.csv", done))
+    monkeypatch.setitem(validation.OUT_OF_SAMPLE_BATCHES, 2, (committed / "b2.csv", todo))
     with pytest.raises(SystemExit, match="kept as computed"):
         validation.out_of_sample_target(1)
-    assert validation.out_of_sample_target(2) == (tmp_path / "b2.csv", todo)
+    # pr-reviewer: --out must not reach a committed result either (batch 2 into batch 1's file).
+    with pytest.raises(SystemExit, match="kept as computed"):
+        validation.out_of_sample_target(2, out=done)
+    assert validation.out_of_sample_target(2) == (committed / "b2.csv", todo)
     with pytest.raises(SystemExit, match="reference only"):
         validation.out_of_sample_target(1, route="O3")
-    ref = tmp_path / "o3_reference.csv"
-    assert validation.out_of_sample_target(1, "O3", ref) == (tmp_path / "b1.csv", ref)
+    ref = elsewhere / "o3_reference.csv"
+    assert validation.out_of_sample_target(1, "O3", ref) == (committed / "b1.csv", ref)
+    ref.write_text("route\n")  # a reference run elsewhere can be re-run
+    assert validation.out_of_sample_target(1, "O3", ref) == (committed / "b1.csv", ref)
 
 
 def test_batch_2_routes_are_well_formed():

@@ -169,7 +169,7 @@ Every setting that changed after the first run was tuned on these routes:
 
 So the +0.0 min mean difference shows that the settings fit these routes. It does not show how well they predict other trips. The pass count is likely optimistic.
 
-**Before launch:** add 3–4 out-of-sample routes, chosen and collected from Google before R5 is run on them, and check them with the settings frozen (no re-tuning on the result). They should cover areas the current set misses, for example the West Island, the far east (Rivière-des-Prairies / Pointe-aux-Trembles), a REM-only trip and a bus-only trip. If they fail, the failure is reported, not tuned away.
+**Out of sample (done in M6a):** routes chosen and collected from Google before R5 was run on them, checked with the settings frozen and reported as computed. See [Out-of-sample check, batch 1](#out-of-sample-check-batch-1-m6a) and [batch 2](#out-of-sample-check-batch-2-m6a).
 
 ## Status
 
@@ -309,13 +309,13 @@ deletes any cached copy that differs from its input, so the network is rebuilt w
 changes (`travel_times.sync_r5_working_copies`). A test reads platform 2's position out of the
 network R5 builds: before the fix it was the old GTFS position, now it is the OSM one.
 
-**What the correction changed** (owner's refresh run, 2026-12-01). Three neighbourhoods, all
+**What the correction changed** (owner's refresh run, 2026-11-30). Three neighbourhoods, all
 faster; every other neighbourhood is identical, and the in-sample results are unchanged (UdeM
 8/9, McGill 5/6, Concordia 6/6). Median, before → after:
 
 | Campus | Pointe-Claire | Dorval | Dollard-Des Ormeaux |
 |---|---|---|---|
-| UdeM | 69.6 → 65.6 | 65.6 → 62.6 | 65.6 → 65.6 (only the per-building times moved) |
+| UdeM | 69.6 → 65.6 | 65.6 → 62.6 | 65.6 → 65.6 (only which building is faster for some homes changed) |
 | McGill | 67.0 → 64.0 | 62.0 → 60.0 | 61.0 → 60.0 |
 | Concordia | 68.6 → 65.6 | unchanged | unchanged |
 
@@ -352,3 +352,14 @@ P2 and P4 pass near the limit, in opposite directions: R5 is 5.0 min slower than
 
 **Out of sample, in total:** batch 1, 2 of 4 (O2 against Google's own slower first suggestion;
 O3 from the REM stop error, since corrected); batch 2, 4 of 4.
+
+Re-run (each batch's results are written once; a second run into a committed file is refused):
+- `python -m mtlhousing validate-out-of-sample --batch 2` (writes `out_of_sample_results_batch2.csv`
+  if it doesn't exist yet);
+- a reference run of one route into its own file, e.g.
+  `python -m mtlhousing validate-out-of-sample --batch 1 --route O3 --out data/interim/o3.csv`.
+
+The Des Sources diagnosis above (walk-only R5 checks from O3's origin and around every REM
+station, and the homes near Des Sources) came from one-off scripts run on 2026-11-30; their
+outputs are not committed. The check that matters is committed: a test reads platform 2's
+position out of the network R5 builds.

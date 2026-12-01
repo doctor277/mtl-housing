@@ -495,7 +495,7 @@ export const fr: Strings = {
       batch1: (pass: number, total: number) =>
         `Premier lot${NB}: ${pass} trajets réussis sur ${total}. Dans un des échecs, la première suggestion de Google est plus lente que le trajet le plus rapide que Google propose lui-même.`,
       desSources: (offMetres: number, extraMin: number, names: string[], maxMin: number) =>
-        `L’autre échec a révélé une erreur dans les données du REM${NB}: un quai de la station Des Sources était placé à environ ${offMetres}${NB}m de sa position réelle, ce qui allongeait de ${extraMin} minutes la marche pour s’y rendre. Le quai a été replacé à sa position dans OpenStreetMap, et un bogue logiciel qui empêchait d’abord d’utiliser la correction a été réparé. Les trajets depuis ${andList(names)} sont ainsi devenus jusqu’à ${maxMin} minutes plus rapides, et rien d’autre n’a changé.`,
+        `L’autre échec a révélé une erreur dans les données du REM${NB}: un quai de la station Des Sources était placé à environ ${offMetres}${NB}m de sa position réelle, ce qui ajoutait ${extraMin} minutes de marche à ce trajet d’essai. Le quai a été replacé à sa position dans OpenStreetMap, et un bogue logiciel qui empêchait d’abord d’utiliser la correction a été réparé. Les trajets depuis ${andList(names)} sont ainsi devenus jusqu’à ${maxMin} minutes plus rapides, et rien d’autre n’a changé.`,
       o3After: (ours: number, google: number) =>
         `Après la correction, ce trajet prend ici ${ours} minutes contre ${google} selon Google, encore hors de la limite, très probablement parce que le temps affiché ici compte l’attente du REM. Il ne compte plus comme un test indépendant.`,
       batch2: (pass: number, total: number, nearLimit: number) =>
