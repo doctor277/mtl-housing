@@ -170,7 +170,7 @@ Seven hand-picked routes plus two platform walks were routed with the published 
 - **Transfers.** The feeds have no pathway or transfer times, so R5 treats a transfer as a flat street walk between stop coordinates. At Édouard-Montpetit (REM → blue line) that gives about 1 min, which agrees with Google's route 5 trip ("about 1 min").
 - **The building split is a near-tie.** Google and R5 disagree on the faster building for route 7 by about 1 min.
 - Routes 6 and 6b (platform → building walks) are the calibration of the access adjustments, not independent evidence.
-- **These results are in-sample.** The walking speed was chosen from routes 1–5 and 7, and the adjustments from routes 6 and 6b, so the agreement is a fit, not a prediction. Before launch, 3–4 out-of-sample routes will be checked with the settings frozen, and the result reported whether it passes or not.
+- **These results are in-sample.** The walking speed was chosen from routes 1–5 and 7, and the adjustments from routes 6 and 6b, so the agreement is a fit, not a prediction. The out-of-sample check (M6a) is in `VALIDATION.md`: batch 1, 2 of 4 pass (one failure from Google's own slower first suggestion, one from a REM stop position error, since corrected); batch 2, 4 of 4.
 
 ### McGill and Concordia (M3)
 Same settings, feeds and analysis date as UdeM; the walking speed was not re-tuned. One setting was added in M3: Concordia's +1.6 min access adjustment, calibrated on its own platform walk (below). There are five transit routes per campus plus one platform walk each. The origins are reused from the UdeM list. The Google times are dated 2026-11-23. Details are in `VALIDATION.md`.

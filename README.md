@@ -1,10 +1,11 @@
-# Montréal Without a Car (working title)
+# Habiter MTL
 
 **Find where to live in Montréal without a car:** a bilingual web app that ranks Montréal
 neighbourhoods for students by transit commute to their campus and by estimated rent, built
 entirely from open data.
 
-**Status: launching January 2027.**
+**Status: soft launch, December 2026, at https://habitermtl.vercel.app. Schedules are refreshed
+in January 2027.**
 
 Built with Claude Code as a coding assistant; I set the rules, made the decisions, and reviewed
 and merged every PR.
@@ -57,8 +58,14 @@ larger.
 - **McGill: 4 of 5, Concordia: 5 of 5 transit trips**, with the walking speed frozen. The mean
   difference is +0.4 min for both. The McGill failure (+7 min on a REM trip) is explained in
   the report, not tuned away.
-- **Still to do before launch:** 3–4 new routes, collected before running R5, will be checked
-  with every setting frozen, and failures will be reported as they are.
+- **Out of sample (M6a):** new routes, their Google times committed before any R5 run, checked
+  with every setting frozen and published as computed.
+  - **Batch 1: 2 of 4 pass.** In one failure, Google's first suggestion is slower than the
+    fastest trip Google lists itself. The other revealed that one REM platform (Des Sources,
+    downtown-bound) was about 100 m off in the REM data, adding 12 min of walking. It was moved
+    to its OpenStreetMap position. That made Pointe-Claire, Dorval and Dollard-Des Ormeaux up to
+    4 min faster and changed nothing else.
+  - **Batch 2, chosen and committed before the corrected run: 4 of 4 pass**, two near the limit.
 
 Full method and results: [pipeline/validation/VALIDATION.md](pipeline/validation/VALIDATION.md).
 
@@ -79,6 +86,7 @@ files the pipeline publishes in `web/public/data/` and the committed tables in
 | Street network | © OpenStreetMap contributors (Geofabrik extract) | ODbL 1.0 |
 | Census geography; citywide asking rent | Statistics Canada | Statistics Canada Open Licence |
 | Average rents and rental units by area | CMHC | CMHC Licence Agreement for the Use of Data |
+| Trip times used to check the routing (`pipeline/validation/`) | Google Maps, looked up by hand | Google Maps Terms of Service (not open data); only trip durations and lines are recorded |
 
 The site's basemap is served by OpenFreeMap (© OpenMapTiles, data © OpenStreetMap
 contributors), and its font is Public Sans (SIL Open Font License 1.1). The `/qa` and

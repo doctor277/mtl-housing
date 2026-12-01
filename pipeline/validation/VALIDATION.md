@@ -3,7 +3,8 @@
 **Result (second run, 2026-11-20, walking at 4.0 km/h): 8 of 9 comparisons pass.**
 - **Route 4 fails** against Google's first suggestion (60 min), a different, slower trip. Against Google's like-for-like trip (green line + REM, 52 min) it passes with room to spare: −5.1 min against a 7.8-min tolerance. At 4.8 km/h it passed only at the limit.
 - **On average R5 now matches Google:** the mean difference is +0.0 min without route 4, against −1.5 min at 4.8 km/h.
-- **This is an in-sample result.** The walking speed and both access adjustments were tuned on these same routes (see [In-sample, not independent](#in-sample-not-independent)). Before launch, 3–4 out-of-sample routes will be added and checked with the settings frozen.
+- **This is an in-sample result.** The walking speed and both access adjustments were tuned on these same routes (see [In-sample, not independent](#in-sample-not-independent)).
+- **Out of sample (M6a, below):** batch 1, 2 of 4 pass; it found a stop position error in the REM data, now corrected. Batch 2, chosen and committed before the corrected run, 4 of 4 pass. See [Out-of-sample check](#out-of-sample-check-batch-1-m6a).
 
 | File | Purpose |
 |---|---|
@@ -172,7 +173,7 @@ So the +0.0 min mean difference shows that the settings fit these routes. It doe
 
 ## Status
 
-**Phase 1 validation is closed (2026-11-20), in-sample.** Every first-suggestion comparison passes except route 4. Route 4 passes against Google's like-for-like trip and is explained (finding 2). The out-of-sample check above is still to do before launch.
+**Phase 1 validation is closed (2026-11-20), in-sample.** Every first-suggestion comparison passes except route 4. Route 4 passes against Google's like-for-like trip and is explained (finding 2). The out-of-sample check was done in M6a; see the last sections.
 
 Known limits, documented in `docs/methodology.md`:
 - **Flat walking.** There is no elevation model. Constant per-building adjustments stand in for the climb at UdeM.
@@ -296,4 +297,58 @@ are prepared for R5. It was chosen from the OSM data alone, not from Google's nu
 
 **O3 is no longer out of sample.** The correction was found through this route, so any later R5
 result for O3 is reference only. The out-of-sample result of batch 1 stays 2 of 4 as computed
-above. A new batch of four routes will be committed before it is validated.
+above.
+
+**The correction exposed a caching bug, also fixed.** The first refresh run after the correction
+reported "No commute number changed": R5 had reused its network from 2026-11-20. r5py copies each
+input file into its cache folder under the file's own name and, on Windows, reuses an existing
+copy without checking it; its network cache key is computed from those copies. The corrected
+`rem.zip` has the same name as the original, so R5 kept reading the old copy. A newly downloaded
+feed or OSM extract would have been ignored the same way. Before each build, the pipeline now
+deletes any cached copy that differs from its input, so the network is rebuilt whenever an input
+changes (`travel_times.sync_r5_working_copies`). A test reads platform 2's position out of the
+network R5 builds: before the fix it was the old GTFS position, now it is the OSM one.
+
+**What the correction changed** (owner's refresh run, 2026-12-01). Three neighbourhoods, all
+faster; every other neighbourhood is identical, and the in-sample results are unchanged (UdeM
+8/9, McGill 5/6, Concordia 6/6). Median, before → after:
+
+| Campus | Pointe-Claire | Dorval | Dollard-Des Ormeaux |
+|---|---|---|---|
+| UdeM | 69.6 → 65.6 | 65.6 → 62.6 | 65.6 → 65.6 (only the per-building times moved) |
+| McGill | 67.0 → 64.0 | 62.0 → 60.0 | 61.0 → 60.0 |
+| Concordia | 68.6 → 65.6 | unchanged | unchanged |
+
+Dorval was not in the walking estimate above: its homes reach the REM by bus, and the transfer
+from the Des Sources bus loop to platform 2 went through the same bad link.
+
+**O3 after the correction, reference only**
+([`out_of_sample_o3_reference.csv`](out_of_sample_o3_reference.csv)): R5 48.0 (p10 42.0)
+against Google's 40, +8.0 against a 6.0-min tolerance, still a fail. R5 now takes Google's trip:
+a 13-min walk, then the REM from Des Sources platform 2. Its p10 is within 2 min of Google, so
+the remaining gap is most likely the wait for the REM, which R5's median over 7:30–8:30 counts
+and Google's well-timed trip does not (as for McGill route 5). This is inferred, not shown.
+
+## Out-of-sample check, batch 2 (M6a)
+
+**Result: 4 of 4 pass against Google's first suggested trip.**
+
+Same protocol and pass rule as batch 1. The four routes were chosen, and looked up in Google Maps,
+before the corrected refresh run and with no look at any corrected numbers (transit, "Arrive by
+8:30", Tuesday 2026-12-08, looked up 2026-11-30). Their numbers were committed alone in
+[`out_of_sample_routes_batch2.csv`](out_of_sample_routes_batch2.csv) (`5658d2f`) and validated on
+the corrected network with every setting frozen
+([`out_of_sample_results_batch2.csv`](out_of_sample_results_batch2.csv), `1237ff5`). No exo route.
+
+| Route | To | Google first (fastest listed) | R5 median (p10) | Diff (tolerance) | Verdict |
+|---|---|---|---|---|---|
+| P1 Lacordaire / Jean-Talon E, Saint-Léonard | Hall Building | 43 (42) | 42.6 (40.6) | −0.4 (6.5) | pass |
+| P2 Notre-Dame / 32e Avenue, Lachine | Roddick Gates | 45 (45) | 50.0 (47.0) | +5.0 (6.8) | pass, near the limit |
+| P3 2e Avenue / Masson, Rosemont | Roger-Gaudry | 48 (44) | 47.9 (40.9) | −0.1 (7.2) | pass |
+| P4 Côte-Vertu / Marcel-Laurin, Saint-Laurent | Jean-Brillant | 39 (37) | 33.6 (31.6) | −5.4 (5.8) | pass, near the limit |
+
+P2 and P4 pass near the limit, in opposite directions: R5 is 5.0 min slower than Google on P2 and
+5.4 min faster on P4. The launch went ahead on this result (owner, 2026-12-01).
+
+**Out of sample, in total:** batch 1, 2 of 4 (O2 against Google's own slower first suggestion;
+O3 from the REM stop error, since corrected); batch 2, 4 of 4.
