@@ -1,7 +1,15 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { LICENCE_URLS, QUARTIERS_DOWNLOADED, type SourceId, SOURCES, VALIDATION, VALIDATION_FILE } from "./sources";
+import {
+  LICENCE_URLS,
+  NEAR_LIMIT_MIN,
+  QUARTIERS_DOWNLOADED,
+  type SourceId,
+  SOURCES,
+  VALIDATION,
+  VALIDATION_FILE,
+} from "./sources";
 import { fr, en as strings } from "./strings";
 
 // The /sources page's typed facts, checked against the files they cite (owner, M5 decision 12:
@@ -108,6 +116,66 @@ describe("/sources: validation facts match pipeline/validation", () => {
     expect(md).toContain(`collected the Google numbers on ${VALIDATION.googleCollected.udem}`);
     expect(md).toContain(`Collected on ${VALIDATION.googleCollected.others}`);
     expect(md).toContain(`"Arrive by 8:30", Tuesday ${VALIDATION.googleDate}`);
+  });
+});
+
+describe("/sources: the out-of-sample facts (M6a) match pipeline/validation", () => {
+  const oos = VALIDATION.outOfSample;
+  const file = (name: string) => csv(repo(`pipeline/validation/${name}`));
+  const passes = (rows: Record<string, string>[]) => rows.filter((r) => r.verdict === "pass").length;
+
+  it("batch 1: passes, as computed", () => {
+    const rows = file("out_of_sample_results.csv");
+    expect([passes(rows), rows.length]).toEqual([oos.batch1.pass, oos.batch1.total]);
+  });
+
+  it("batch 2: passes, and how many passed close to the limit", () => {
+    const rows = file("out_of_sample_results_batch2.csv");
+    expect([passes(rows), rows.length]).toEqual([oos.batch2.pass, oos.batch2.total]);
+    const near = rows.filter(
+      (r) => r.verdict === "pass" && Number(r.tolerance_min) - Math.abs(Number(r.diff_min)) < NEAR_LIMIT_MIN,
+    );
+    expect(near.map((r) => r.route)).toEqual(["P2", "P4"]);
+    expect(near.length).toBe(oos.batch2.nearLimit);
+  });
+
+  it("both batches asked Google about the day given", () => {
+    for (const name of ["out_of_sample_routes.csv", "out_of_sample_routes_batch2.csv"]) {
+      for (const r of file(name)) {
+        expect(r.coord_source).toContain(`looked up ${oos.collected} for Tue ${oos.googleDate}`);
+      }
+    }
+  });
+
+  it("O3 after the correction: the reference run", () => {
+    const [r] = file("out_of_sample_o3_reference.csv");
+    expect(r.route).toBe("O3");
+    expect(Number(r.google_min)).toBe(oos.o3After.google);
+    expect(Math.round(Number(r.r5_median_min))).toBe(oos.o3After.ours);
+    expect(r.verdict).toBe("fail");
+  });
+
+  it("Des Sources: how far the platform was off, and the walk it added", () => {
+    const [c] = file("../gtfs_corrections/stop_corrections.csv");
+    const k = Math.cos((Number(c.lat) * Math.PI) / 180);
+    const metres = Math.hypot(
+      (Number(c.lat) - Number(c.gtfs_lat)) * 111_320,
+      (Number(c.lon) - Number(c.gtfs_lon)) * 111_320 * k,
+    );
+    expect(Math.round(metres / 10) * 10).toBe(oos.desSources.offMetres);
+    const md = repo(VALIDATION_FILE);
+    expect(md).toContain("platform 1 in 12 min, but to platform 2");
+    expect(md).toContain(`in 24 min`);
+    expect(24 - 12).toBe(oos.desSources.extraWalkMin);
+  });
+
+  it("the neighbourhoods the correction changed, all faster, by at most the minutes given", () => {
+    const md = repo(VALIDATION_FILE);
+    const table = md.split("**What the correction changed**")[1].split("Dorval was not")[0];
+    for (const name of oos.changed) expect(table).toContain(name);
+    const moves = [...table.matchAll(/(\d+\.\d) → (\d+\.\d)/g)].map((m) => Number(m[1]) - Number(m[2]));
+    expect(moves.every((d) => d >= 0)).toBe(true);
+    expect(Math.max(...moves)).toBeCloseTo(oos.fasterByMax, 6);
   });
 });
 

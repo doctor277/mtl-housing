@@ -74,6 +74,8 @@ export const QUARTIERS_DOWNLOADED = "2026-11-20";
 
 /** The validation file every number below comes from. */
 export const VALIDATION_FILE = "pipeline/validation/VALIDATION.md";
+/** The same file in the public repository (owner, M6a: /sources links it). */
+export const VALIDATION_URL = `https://github.com/doctor277/mtl-housing/blob/main/${VALIDATION_FILE}`;
 
 /** R5 against Google Maps, transit trips only (the platform walks are calibration). Pass rule:
  * |R5 − Google| ≤ max(5 min, 15% of Google). */
@@ -97,4 +99,24 @@ export const VALIDATION = {
   mcgillRoute5: { google: 33, ours: 40 },
   /** Concordia from the east: the printed 7:45 itineraries get off at Peel and walk this long. */
   concordiaPeelWalk: 9,
+  /** M6a out-of-sample check: new trips, Google times committed before any check, settings
+   * frozen, published as computed (owner). */
+  outOfSample: {
+    googleDate: "2026-12-08",
+    collected: "2026-11-30",
+    batch1: { pass: 2, total: 4 },
+    /** Passes within NEAR_LIMIT_MIN of the tolerance. */
+    batch2: { pass: 4, total: 4, nearLimit: 2 },
+    /** REM Des Sources platform 2: how far off it was in the REM data (rounded to 10 m), and the
+     * walk it added from route O3's origin (24 min to it, 12 to platform 1). */
+    desSources: { offMetres: 100, extraWalkMin: 12 },
+    /** The neighbourhoods the correction changed, all faster, by at most fasterByMax minutes. */
+    changed: ["Pointe-Claire", "Dorval", "Dollard-Des Ormeaux"],
+    fasterByMax: 4,
+    /** Route O3 after the correction, reference only. */
+    o3After: { google: 40, ours: 48 },
+  },
 } as const;
+
+/** A pass "close to the limit": within this many minutes of the tolerance. */
+export const NEAR_LIMIT_MIN = 2;

@@ -4,7 +4,7 @@
 // more" and the detail panels are native <details>. The map and "Copy link" need JavaScript.
 // Note: the results stream in Suspense, so this page as a whole also needs JavaScript to show
 // them (reported to the owner in M5.1).
-import type { Metadata } from "next";
+import type { Metadata, ResolvingMetadata } from "next";
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 import { campusOptions, departureWindow } from "@/lib/commute";
@@ -33,10 +33,15 @@ import SearchForm from "./SearchForm";
 
 type Params = Promise<Record<string, string | string[] | undefined>>;
 
-/** Link previews (M5.1, decision 4): text only, the search's own title and description, in the
- * page's language, with the same search in the other language as its alternate. An invalid
- * search gets the page's plain title. */
-export async function resultsMetadata(lang: Lang, searchParams: Params): Promise<Metadata> {
+/** Link previews (M5.1, decision 4): the search's own title and description, in the page's
+ * language, with the same search in the other language as its alternate. An invalid search
+ * gets the page's plain title. The preview image (M6a) is the language's opengraph-image,
+ * kept from `parent`: setting openGraph here would otherwise drop it. */
+export async function resultsMetadata(
+  lang: Lang,
+  searchParams: Params,
+  parent: ResolvingMetadata,
+): Promise<Metadata> {
   const s = getStrings(lang);
   const [commute, params] = await Promise.all([loadCommute(), searchParams]);
   const campuses = campusOptions(commute, s);
@@ -53,7 +58,14 @@ export async function resultsMetadata(lang: Lang, searchParams: Params): Promise
     // owner, M5.3b).
     ...pageMetadata(lang, "results", `${title} · ${s.siteName}`, query),
     description,
-    openGraph: { title, description, type: "website", siteName: s.siteName, locale: s.meta.locale },
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      siteName: s.siteName,
+      locale: s.meta.locale,
+      images: (await parent).openGraph?.images ?? [],
+    },
   };
 }
 
@@ -284,7 +296,12 @@ async function ResultsBody({ lang, searchParams }: { lang: Lang; searchParams: P
 
       {/* The map's popups don't badge plain estimates either (decision 16); in the map view this
           line sits under the legend instead (DR5-3). */}
-      {view === "list" && hasRents && <p className="mt-4 text-sm text-ink-muted">{t.allEstimates}</p>}
+      {view === "list" && hasRents && (
+        <div className="mt-4 flex flex-col gap-1 text-sm text-ink-muted">
+          <p>{t.allEstimates}</p>
+          <p>{t.sameAreaRent}</p>
+        </div>
+      )}
 
       {view === "list" &&
         list.groups.map((g) => (
@@ -320,7 +337,7 @@ async function ResultsBody({ lang, searchParams }: { lang: Lang; searchParams: P
           excluded={list.excluded}
           detailsBase={`${resultsPath}?${searchQuery(search, sort)}`}
           rentDataLine={search.size === "room" ? null : s.rent.dataLine(rent.meta)}
-          estimatesNote={hasRents ? t.allEstimates : null}
+          estimatesNote={hasRents ? [t.allEstimates, t.sameAreaRent] : null}
         />
       )}
 

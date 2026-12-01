@@ -1,0 +1,103 @@
+"""The link-preview image (og:image, M6a): the island coloured by the real UdeM commute medians.
+
+Made from the committed web data (neighbourhoods.geojson, commute.json) with the site's own
+commute classes and colours (web/lib/legend.ts, checked by a test), so it shows what the site
+shows. No words: the same picture serves both languages, each with its own alt text. UdeM is
+the site's example search. M6a.2 reuses it as the first screen's map.
+
+    python -m mtlhousing og-image
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import geopandas as gpd
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+from shapely.geometry import Point  # noqa: E402
+
+from mtlhousing import config  # noqa: E402
+
+CAMPUS = "udem"
+# web/lib/legend.ts (tested): class edges sit at .5, as on the map.
+BIN_UPPER_MIN = [20, 30, 45, 60, 90]
+COMMUTE_COLOURS = ["#1a9850", "#91cf60", "#d9ef8b", "#fee08b", "#fc8d59", "#d73027"]
+OVER_MAX_COLOUR = "#7f0000"
+NO_DATA_COLOUR = "#999999"
+NO_RESIDENTS_COLOUR = "#d4d4d4"
+# web/app/globals.css and QuartierMap.tsx (tested).
+PAPER = "#f8fafc"
+INK = "#0f172a"
+
+SIZE_PX = (1200, 630)  # Open Graph's recommended size
+DPI = 100
+PROJECTED_CRS = 32188  # NAD83 / MTM zone 8: Montréal's shape, undistorted
+TARGETS = [
+    config.REPO_ROOT / "web" / "app" / "(fr)" / "opengraph-image.png",
+    config.REPO_ROOT / "web" / "app" / "(en)" / "en" / "opengraph-image.png",
+]
+ALT = {
+    TARGETS[0].with_suffix(".alt.txt"): (
+        "Carte de l’île de Montréal : chaque quartier est coloré selon son temps de trajet "
+        "typique en transport en commun vers l’Université de Montréal, du vert (court) au "
+        "rouge (long)."
+    ),
+    TARGETS[1].with_suffix(".alt.txt"): (
+        "Map of the island of Montréal: each neighbourhood is coloured by its typical transit "
+        "commute to the Université de Montréal, from green (short) to red (long)."
+    ),
+}
+
+
+def commute_colour(result: dict | None) -> str:
+    """The map's colour for one neighbourhood (QuartierMap.tsx commuteColour)."""
+    if not result:
+        return NO_DATA_COLOUR
+    median = result.get("median")
+    if median is None:
+        return OVER_MAX_COLOUR if "median" in result.get("over_max", []) else NO_DATA_COLOUR
+    for upper, colour in zip(BIN_UPPER_MIN, COMMUTE_COLOURS, strict=False):
+        if median < upper + 0.5:
+            return colour
+    return COMMUTE_COLOURS[-1]
+
+
+def render(
+    out: Path,
+    geojson: Path = config.WEB_DATA_DIR / "neighbourhoods.geojson",
+    commute_json: Path = config.WEB_DATA_DIR / "commute.json",
+) -> None:
+    gdf = gpd.read_file(geojson)
+    commute = json.loads(commute_json.read_text(encoding="utf-8"))
+    results = commute["results"]
+    gdf["colour"] = [
+        NO_RESIDENTS_COLOUR if nr else commute_colour(results.get(qid, {}).get(CAMPUS))
+        for qid, nr in zip(gdf["id"], gdf["no_residents"].fillna(False), strict=True)
+    ]
+    gdf = gdf.to_crs(PROJECTED_CRS)
+    dest = commute["meta"]["campuses"][CAMPUS]["destinations"][0]
+    pin = gpd.GeoSeries([Point(dest["lon"], dest["lat"])], crs=4326).to_crs(PROJECTED_CRS)
+
+    w, h = SIZE_PX
+    fig = plt.figure(figsize=(w / DPI, h / DPI), dpi=DPI, facecolor=PAPER)
+    ax = fig.add_axes((0.02, 0.03, 0.96, 0.94))
+    ax.set_facecolor(PAPER)
+    gdf.plot(ax=ax, color=gdf["colour"], edgecolor=PAPER, linewidth=0.8)
+    ax.scatter(pin.x, pin.y, s=160, color=INK, edgecolor=PAPER, linewidth=2.5, zorder=3)
+    ax.set_aspect("equal")
+    ax.set_axis_off()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=DPI, facecolor=PAPER)
+    plt.close(fig)
+
+
+def run() -> list[Path]:
+    for target in TARGETS:
+        render(target)
+    for path, text in ALT.items():
+        path.write_text(text + "\n", encoding="utf-8", newline="\n")
+    return [*TARGETS, *ALT]

@@ -3,7 +3,7 @@
 // its twin in the other language.
 import type { Metadata } from "next";
 import type { Lang } from "@/lib/localized";
-import { alternates, otherLang, type PageKey, PATHS } from "@/lib/routes";
+import { alternates, otherLang, type PageKey, PATHS, SITE_URL } from "@/lib/routes";
 import { getStrings } from "@/lib/strings";
 
 /** The root layout's metadata: the home page's title and description, used by every page
@@ -11,6 +11,8 @@ import { getStrings } from "@/lib/strings";
 export function siteMetadata(lang: Lang): Metadata {
   const s = getStrings(lang);
   return {
+    // A string, not a URL object: cached metadata must be serializable (Next 16 docs).
+    metadataBase: SITE_URL,
     title: s.meta.title,
     description: s.meta.description,
     openGraph: {

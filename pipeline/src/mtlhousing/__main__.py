@@ -373,6 +373,14 @@ def step_rent() -> None:
     print(split[cols].to_string(index=False, float_format=lambda x: f"{x:,.0f}"))
 
 
+def step_og_image() -> None:
+    """The link-preview image, from the committed commute data (M6a)."""
+    from mtlhousing import og_image
+
+    for path in og_image.run():
+        print(path)
+
+
 def step_rent_export() -> None:
     from collections import Counter
 
@@ -413,6 +421,7 @@ STEPS = {
     "crosswalk-check": step_crosswalk_check,
     "rent": step_rent,
     "rent-export": step_rent_export,
+    "og-image": step_og_image,
     "refresh-feeds": step_refresh_feeds,
     "refresh": step_refresh,
 }

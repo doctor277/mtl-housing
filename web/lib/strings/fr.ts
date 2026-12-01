@@ -221,10 +221,10 @@ function commuteClassLabels(uppers: number[], maxTripMin: number): string[] {
 
 export const fr: Strings = {
   lang: "fr" as Lang,
-  siteName: "[NAME]",
-  contactEmail: "[EMAIL]",
+  siteName: "Habiter MTL",
+  contactEmail: "mtlhabiter@gmail.com",
   meta: {
-    title: `[NAME]${NB}: où habiter à Montréal sans voiture`,
+    title: `Habiter MTL${NB}: où habiter à Montréal sans voiture`,
     description:
       "Choisissez votre campus, la taille du logement, votre budget et votre trajet maximal, et voyez quels quartiers de Montréal vous conviennent.",
     locale: "fr_CA",
@@ -301,6 +301,8 @@ export const fr: Strings = {
     sort: { label: "Trier par", commute: "Trajet le plus court", rent: "Loyer le plus bas" },
     view: { label: "Affichage", list: "Liste", map: "Carte" },
     allEstimates: "Tous les loyers sont des estimations.",
+    sameAreaRent:
+      "Les quartiers d’un même secteur de la SCHL partagent la même estimation de loyer; plusieurs peuvent donc afficher le même montant.",
     groups: {
       all: "Sélection",
       fits: "Dans votre budget",
@@ -486,9 +488,21 @@ export const fr: Strings = {
         `C’est l’inverse depuis Sault-au-Récollet${NB}: le temps affiché ici (${ours} min) est réussi par rapport à la première suggestion de Google (${first} min), mais pas par rapport au trajet le plus rapide qu’elle propose (${fastest} min), une correspondance d’autobus bien synchronisée.`,
       mcgillRoute5: `La comparaison échouée de McGill est celle décrite sous ${quote("L’attente du premier train ou autobus")}, plus haut.`,
       inSample:
-        "La vitesse de marche a été ajustée sur les trajets vers l’UdeM; les résultats de l’UdeM montrent donc un ajustement, pas un test indépendant. La correction de marche de chaque pavillon a été fixée sur sa propre marche depuis le quai du métro (les deux pavillons de l’UdeM et celui de Concordia). Les trajets vers McGill et Concordia partent des mêmes endroits que ceux de l’UdeM et ont été vérifiés ensuite, sans changer la vitesse de marche. Avant le lancement, quelques nouveaux trajets seront vérifiés avec les réglages figés, et le résultat sera publié, réussi ou non.",
-      cite: (file: string, udemDate: string, othersDate: string) =>
-        `Temps de Google Maps relevés le ${udemDate} (UdeM) et le ${othersDate} (McGill, Concordia). Résultats complets${NB}: ${file}, dans le code du projet.`,
+        "La vitesse de marche a été ajustée sur les trajets vers l’UdeM; les résultats de l’UdeM montrent donc un ajustement, pas un test indépendant. La correction de marche de chaque pavillon a été fixée sur sa propre marche depuis le quai du métro (les deux pavillons de l’UdeM et celui de Concordia). Les trajets vers McGill et Concordia partent des mêmes endroits que ceux de l’UdeM et ont été vérifiés ensuite, sans changer la vitesse de marche.",
+      outOfSampleHeading: "De nouveaux trajets, vérifiés avec tous les réglages figés",
+      outOfSample: (day: string) =>
+        `Ensuite, de nouveaux trajets ont été comparés à Google Maps (${quote(`arriver à 8${NB}h${NB}30`)} le ${day}). Leurs temps Google ont été relevés et publiés avant toute vérification, et rien n’a été ajusté après coup.`,
+      batch1: (pass: number, total: number) =>
+        `Premier lot${NB}: ${pass} trajets réussis sur ${total}. Dans un des échecs, la première suggestion de Google est plus lente que le trajet le plus rapide que Google propose lui-même.`,
+      desSources: (offMetres: number, extraMin: number, names: string[], maxMin: number) =>
+        `L’autre échec a révélé une erreur dans les données du REM${NB}: un quai de la station Des Sources était placé à environ ${offMetres}${NB}m de sa position, ce qui allongeait de ${extraMin} minutes la marche pour s’y rendre. Le quai a été replacé à sa position dans OpenStreetMap, et un bogue logiciel qui empêchait d’abord d’utiliser la correction a été réparé. Les trajets depuis ${andList(names)} sont ainsi devenus jusqu’à ${maxMin} minutes plus rapides, et rien d’autre n’a changé.`,
+      o3After: (ours: number, google: number) =>
+        `Après la correction, ce trajet prend ici ${ours} minutes contre ${google} selon Google, encore hors de la limite, très probablement parce que le temps affiché ici compte l’attente du REM. Il ne compte plus comme un test indépendant.`,
+      batch2: (pass: number, total: number, nearLimit: number) =>
+        `Deuxième lot, choisi et publié avant l’utilisation de la correction${NB}: ${pass} trajets réussis sur ${total}, dont ${nearLimit} près de la limite.`,
+      citeLead: (udemDate: string, othersDate: string, newDate: string) =>
+        `Temps de Google Maps relevés le ${udemDate} (UdeM), le ${othersDate} (McGill, Concordia) et le ${newDate} (nouveaux trajets). Résultats complets${NB}: `,
+      citeLink: "VALIDATION.md, dans le code du projet sur GitHub",
     },
     commute: {
       heading: `Temps de trajet${NB}: limites`,
@@ -572,7 +586,9 @@ export const fr: Strings = {
       heading: "À propos",
       notAffiliated:
         "Ce site n’est affilié ni à l’UdeM, ni à McGill, ni à Concordia, ni à la STM, ni au REM, ni à exo, ni à la SCHL, ni à Statistique Canada.",
-      contact: (email: string) => `Questions ou corrections${NB}: ${email}`,
+      analytics:
+        "Les visites sont comptées avec Vercel Web Analytics, sans témoins (cookies) ni donnée qui vous identifie. Les visiteurs sont distingués par un code qui change toutes les 24 heures, et seuls des totaux sont conservés.",
+      contactLead: `Questions ou corrections${NB}: `,
     },
   },
   resultsMap: {
