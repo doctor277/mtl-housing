@@ -331,7 +331,7 @@ export const fr: Strings = {
     },
     showMore: (n: number) => `Afficher ${n} de plus`,
     showFewer: "Afficher moins",
-    roomNote: (rent: string) => `Loyer d’une chambre${NB}: ${rent} dans toute la ville, la même estimation partout`,
+    roomNote: (rent: string) => `Loyer d’une chambre${NB}: ${rent} dans le Grand Montréal, la même estimation partout`,
     roomWarning: (rent: string) =>
       `Le loyer typique d’une chambre (${rent}) dépasse votre budget, et on ne peut pas savoir où les chambres sont moins chères.`,
     hiddenNoCommute: (n: number, campus: string) =>
@@ -393,7 +393,7 @@ export const fr: Strings = {
     dataLine: (meta: RentMeta) =>
       `Données${NB}: SCHL (${period(meta.cmhc.period)}) et loyers demandés expérimentaux de Statistique Canada (${quarter(meta.statcan.quarter)}).`,
     roomLine: (meta: RentMeta) =>
-      `Chambre${NB}: ${rentAbout(meta.room.estimate)} par mois, le loyer demandé moyen d’une chambre dans tout Montréal, pas propre à ce quartier (Statistique Canada, ${quarter(meta.statcan.quarter)}).`,
+      `Chambre${NB}: ${rentAbout(meta.room.estimate)} par mois, le loyer demandé moyen d’une chambre dans le Grand Montréal, pas propre à ce quartier (Statistique Canada, ${quarter(meta.statcan.quarter)}).`,
     classRanges: rentClassRanges,
     classPct: rentClassPct,
     sizeLabel: (size: Exclude<BedroomType, "3br_plus">) => SIZE_LABELS[size],
@@ -464,7 +464,7 @@ export const fr: Strings = {
       budget: (p: number) =>
         `Avec un budget, ils sont regroupés${NB}: dans votre budget, un peu au-dessus (jusqu’à ${pct(p)} de plus) et données insuffisantes. Les quartiers à plus de ${pct(p)} au-dessus sont exclus, et la page indique combien. Le loyer comparé est le loyer arrondi que vous voyez.`,
       noBudget: "Sans budget, ils sont classés selon le trajet.",
-      rooms: `Les chambres ont une seule donnée pour toute la ville${NB}: elles sont donc classées selon le trajet et le budget ne les filtre pas.`,
+      rooms: `Les chambres ont une seule donnée pour le Grand Montréal${NB}: elles sont donc classées selon le trajet et le budget ne les filtre pas.`,
     },
     sources: {
       text: `Chaque source avec sa licence et sa date, la vérification des temps de trajet et les limites connues${NB}:`,
@@ -543,7 +543,7 @@ export const fr: Strings = {
       experimental: "Les loyers demandés de Statistique Canada sont des estimations expérimentales.",
       coverage: `La SCHL couvre les immeubles construits pour la location comptant au moins 3 logements${NB}: pas les condos loués par leurs propriétaires, ni les chambres.`,
       rooms: (amount: string, q: string) =>
-        `Les chambres ont une seule donnée pour tout Montréal, ${amount} par mois (Statistique Canada, ${quarter(q)}); on ne peut donc pas les comparer d’un quartier à l’autre.`,
+        `Les chambres ont une seule donnée pour le Grand Montréal, ${amount} par mois (Statistique Canada, ${quarter(q)}); on ne peut donc pas les comparer d’un quartier à l’autre.`,
       crosswalkLead: `Les secteurs de la SCHL ne suivent pas les quartiers de la Ville; chaque quartier est donc associé aux secteurs de la SCHL au moyen des secteurs de recensement. Notes sur cette association${NB}:`,
       crosswalkNote: (neighbourhood: string | undefined, text: string) =>
         neighbourhood ? `${neighbourhood}${NB}: ${text}` : text,

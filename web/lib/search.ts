@@ -6,7 +6,7 @@
 import type { BedroomType } from "./rent";
 import type { SortKey } from "./shortlist";
 
-/** Sizes the form offers. "room" has one citywide rent figure (rent.json meta.room). */
+/** Sizes the form offers. "room" has one Greater Montréal rent figure (rent.json meta.room). */
 export type SearchSize = "room" | Extract<BedroomType, "studio" | "1br" | "2br">;
 export const SEARCH_SIZES: readonly SearchSize[] = ["room", "studio", "1br", "2br"];
 

@@ -65,7 +65,7 @@ export interface Shortlist {
   cheapestHidden: { name: string; rent: number } | null;
   /** Why each neighbourhood left out is out (the map view's popups). */
   excluded: Record<string, ExcludedReason>;
-  /** Rooms: the one citywide figure, and whether it is above the budget (decision 5). */
+  /** Rooms: the one Greater Montréal figure, and whether it is above the budget (decision 5). */
   roomEstimate: number | null;
   roomWarning: boolean;
 }

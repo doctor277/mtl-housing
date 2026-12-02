@@ -72,7 +72,7 @@ export default function ResultsMap({
   lang: Lang;
   campus: string;
   campusLabel: string;
-  /** null for rooms: one citywide figure, so the map colours by commute only. */
+  /** null for rooms: one Greater Montréal figure, so the map colours by commute only. */
   size: ShownSize | null;
   maxCommute: number;
   maxTripMin: number;

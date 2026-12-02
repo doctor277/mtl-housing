@@ -206,7 +206,7 @@ export const en = {
       clock: (min: number) => `≤ ${min} min`,
       /** The light grey in the colour key: reached, but over the max (M6c.1: apart from no data). */
       overMax: (max: number) => `Over ${max} min`,
-      /** The dark grey in the colour key: no commute figure (no residents, or no data). */
+      /** The dark grey in the colour key: residents, but no commute data. */
       noData: "No commute data",
       /** In the campus buttons' place when the live map gave up (owner, #24); the form is above
        * the map since M6c.1. */
@@ -281,7 +281,7 @@ export const en = {
     showMore: (n: number) => `Show ${n} more`,
     showFewer: "Show fewer",
     /** Owner's wording (M4 decision 5); the figure comes from rent.json. */
-    roomNote: (rent: string) => `Room rent: ${rent} citywide, same estimate everywhere`,
+    roomNote: (rent: string) => `Room rent: ${rent} across Greater Montréal, same estimate everywhere`,
     roomWarning: (rent: string) =>
       `Typical room rent (${rent}) is above your budget, and we can’t tell where cheaper rooms are.`,
     hiddenNoCommute: (n: number, campus: string) =>
@@ -348,7 +348,7 @@ export const en = {
     dataLine: (meta: RentMeta) =>
       `Data: CMHC (${meta.cmhc.period}) and Statistics Canada’s experimental asking rents (${meta.statcan.quarter}).`,
     roomLine: (meta: RentMeta) =>
-      `Room: ${rentAbout(meta.room.estimate)} a month: Montréal-wide average asking rent for a room, not specific to this neighbourhood (Statistics Canada, ${meta.statcan.quarter}).`,
+      `Room: ${rentAbout(meta.room.estimate)} a month: Greater Montréal average asking rent for a room, not specific to this neighbourhood (Statistics Canada, ${meta.statcan.quarter}).`,
     classRanges: rentClassRanges,
     classPct: rentClassPct,
     sizeLabel: (size: Exclude<BedroomType, "3br_plus">) => SIZE_LABELS[size],
@@ -427,7 +427,7 @@ export const en = {
       budget: (pct: number) =>
         `With a budget, they are grouped: within your budget, slightly over (up to ${pct}% over) and not enough data. Neighbourhoods more than ${pct}% over are left out, and the page says how many. The rent compared is the rounded one you see.`,
       noBudget: "Without a budget, they are listed by commute.",
-      rooms: "Rooms have one citywide figure, so they are listed by commute and the budget doesn’t filter them.",
+      rooms: "Rooms have one Greater Montréal figure, so they are listed by commute and the budget doesn’t filter them.",
     },
     /** One line pointing to /sources (owner, M5 decision 13). */
     sources: {
@@ -511,7 +511,7 @@ export const en = {
       coverage:
         "CMHC covers purpose-built rental buildings with at least 3 units: not condos rented out by their owners, and not rooms.",
       rooms: (amount: string, quarter: string) =>
-        `Rooms have one Montréal-wide figure, ${amount} a month (Statistics Canada, ${quarter}), so they can’t be compared by neighbourhood.`,
+        `Rooms have one Greater Montréal figure, ${amount} a month (Statistics Canada, ${quarter}), so they can’t be compared by neighbourhood.`,
       crosswalkLead:
         "CMHC’s areas don’t follow the city’s neighbourhoods, so each neighbourhood is matched to CMHC’s areas through census tracts. Notes on that match:",
       /** A note about one neighbourhood: "Baie-D'Urfé: Linked to …" (text from rent.json). */

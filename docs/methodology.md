@@ -271,7 +271,7 @@ The rule applies at **every step**, grade d included, and the labels combine: fo
 Every quartier gets a row for each of the four bedroom types CMHC and StatCan share: studio, 1 bedroom (3½), 2 bedrooms (4½) and 3+ bedrooms. The row holds either an estimate or "not enough data". The site shows the first three types. With October 2025 data, "not enough data" covers 0 quartiers for studios, 6 for 1 bedroom, 6 for 2 bedrooms and 33 for 3+ bedrooms. The estimate is kept unrounded until the export. If the StatCan Montréal value for a bedroom type is missing, unusable, or flagged E ("use with caution") or worse, the step stops: how to label such a value isn't decided yet. 2026 Q2 has no flag on any apartment value.
 
 ### Rooms
-StatCan gives a citywide average asking rent for a room ($720, 2026 Q2). CMHC has no room data, so there is no estimate per neighbourhood. The site shows the room figure once, rounded like the rest (≈ $725). The wording is under "What the site shows".
+StatCan gives a Greater Montréal (Montréal CMA) average asking rent for a room ($720, 2026 Q2). CMHC has no room data, so there is no estimate per neighbourhood. The site shows the room figure once, rounded like the rest (≈ $725). The wording is under "What the site shows".
 
 ### What the site shows
 **Rounding.** Every rent is rounded **half up to the nearest $25** in the export, rooms included ($1,612.50 → $1,625, $1,604 → $1,600), and shown with "≈": "≈ $1,600". The site, its budget filter and the shortlist all use the rounded value, so a rent shown as ≈ $1,475 is never excluded at a $1,475 budget. "Not enough data" is `null` in `rent.json`, never a number.
@@ -296,7 +296,7 @@ These lines are added to the detail line when they apply:
 - The adjustment to current asking rents is said once, in the line under every estimate, not again in the detail line (owner, M4.3).
 - **Under every estimate** (owner's wording, M3): "Estimate based on average rents, adjusted to current Montréal asking rents. Not a listing, and possibly low in areas with many long-time tenants." It replaces the earlier line, which also gave the dates.
 - **Data dates, once in the rent legend:** "Data: CMHC (October 2025) and Statistics Canada's experimental asking rents (2026 Q2)."
-- **Room:** "≈ $725 a month: Montréal-wide average asking rent for a room, not specific to this neighbourhood (Statistics Canada, 2026 Q2)."
+- **Room:** "≈ $725 a month: Greater Montréal average asking rent for a room, not specific to this neighbourhood (Statistics Canada, 2026 Q2)."
 - **Room, in the search form** (owner's wording, M6c.1), once "Room" is picked: "Rooms: no estimate per neighbourhood. The Greater Montréal average asking rent for a room is ≈ $725 a month (Statistics Canada, 2026 Q2)." StatCan's figure is for the Montréal CMA, which is Greater Montréal.
 
 **Shares shown.** The per-area shares are shown **raw**, as in `rent.json`: each CMHC area's share of the neighbourhood's rental units, with no re-weighting for display. When coverage is under 100%, they add up to the coverage, not to 100%.
