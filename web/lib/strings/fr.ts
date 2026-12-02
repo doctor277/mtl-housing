@@ -260,14 +260,15 @@ export const fr: Strings = {
     heroCaption: (campus: string, shortMax: number, longMin: number) =>
       `Trajet typique en transport collectif vers ${inText(campus)}, un matin de semaine${NB}: vert, ${shortMax}${NB}min ou moins; rouge, plus de ${longMin}${NB}min.`,
     ripple: {
+      sectionLabel: "Carte des trajets",
       campusLabel: "Voir les trajets vers",
       count: (n: number, max: number, campus: string) =>
         `${n} ${n === 1 ? "quartier" : "quartiers"} à ${max}${NB}min ou moins de ${inText(campus)}`,
       clock: (min: number) => `≤${NB}${min}${NB}min`,
-      legend: (shortMax: number, longMin: number) =>
-        `Vert${NB}: ${shortMax}${NB}min ou moins; rouge${NB}: plus de ${longMin}${NB}min.`,
+      overMax: (max: number) => `Plus de ${max}${NB}min, ou pas de données`,
+      unavailable: (campus: string) => `La carte des trajets vers ${inText(campus)} n’a pas pu se charger.`,
       note: (day: string, start: string, end: string) =>
-        `Trajet médian en transport collectif depuis chaque quartier, départ entre ${start} et ${end} le ${day}. Le curseur règle aussi le trajet maximal plus bas.`,
+        `Trajet médian en transport collectif depuis chaque quartier, de ${start} à ${end} le ${day}.`,
     },
     submit: "Voir les quartiers",
   },

@@ -33,6 +33,8 @@ NO_RESIDENTS_COLOUR = "#d4d4d4"
 # web/app/globals.css and QuartierMap.tsx (tested).
 PAPER = "#f8fafc"
 INK = "#0f172a"
+# The brand colour (--color-brand, M6a.2): the campus pin, as on the live commute ripple (owner).
+BRAND = "#6b2d72"
 
 SIZE_PX = (1200, 630)  # Open Graph's recommended size
 DPI = 100
@@ -111,7 +113,7 @@ def render(
         pin.x,
         pin.y,
         s=layout.pin_area,
-        color=INK,
+        color=BRAND,
         edgecolor=PAPER,
         linewidth=layout.pin_ring,
         zorder=3,

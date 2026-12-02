@@ -99,18 +99,27 @@ Chosen from two options (`docs/design-options/m6a-2/OPTIONS.md`): option B.
   half the control radius, so it reads as a label, not a button). The same in both languages;
   the link's accessible name is "Habiter MTL".
 - **Commute ripple (the first screen's signature moment):** under the intro, three campus
-  buttons, the island, then the max-commute slider with a live count ("46 quartiers à 45 min
-  ou moins de l’UdeM"), the colour key and the data note.
+  buttons, the island, then the max-commute slider, the live count in semibold ("46 quartiers
+  à 45 min ou moins de l’UdeM"), a swatch key of only the colours on screen plus the grey, a
+  one-line data note and the credit line.
+  - The island is always drawn: one neutral grey (`--color-line`) for anything not lit (not
+    reached yet, over the max, no residents or no data), white edges. Colour means "reached,
+    and within the max" (Impeccable).
   - Choosing a campus lights the island up neighbourhood by neighbourhood in order of their
-    median commute, over 1.8 s (ease-out), with a small "≤ N min" clock while it fills.
-    Neighbourhoods within the max are lit (80%), the others dimmed (14%).
+    median commute, in their true colours, over 1.8 s (ease-out) out to the highest median,
+    with a small "≤ N min" clock while it fills; then the slider's filter takes over and what
+    is over the max turns grey.
   - The slider snaps to the form's values (20 / 30 / 45 / 60) and is the same setting as the
-    form's max commute; the campus buttons are the form's campus. Both ways (owner).
+    form's max commute; the campus buttons are the form's campus. Both ways, from the start:
+    once the page's script runs, the form's radios start on the hero's campus and max
+    (owner). Without JavaScript the form is untouched and the hero's controls are disabled.
+  - One plum pin per campus, its first building, in the live map and the static picture alike.
   - It is a picture of the data, not a map control: no pan, zoom or popups; the results map
     stays the place to explore (M4).
   - First paint is the static picture (the same island, UdeM, from the pipeline's og-image
     step); MapLibre and `hero.json` load in the background. If they fail, take over 8 s, or
-    data saver is on, the static picture stays and the buttons and slider step aside.
+    data saver is on, the static picture stays; the slider, count and key keep working (no map
+    needed) and only the campus buttons step aside.
   - No basemap: the island's own outlines on the page colour. Measured at phone size: 61 fps,
     and 51–58 fps with the CPU slowed 4× (owner's bar: 30).
   - Reduced motion: no ripple; the final state at once.

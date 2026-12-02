@@ -28,7 +28,8 @@ export default async function HomePage({ lang }: { lang: Lang }) {
   const rippleCampuses: RippleCampus[] = campuses.map((c) => ({
     key: c.key,
     label: c.label,
-    pins: commute.meta.campuses[c.key].destinations.map((d): [number, number] => [d.lon, d.lat]),
+    // One pin per campus, its first building, as in the static picture (Impeccable, M6a.2).
+    pin: [commute.meta.campuses[c.key].destinations[0].lon, commute.meta.campuses[c.key].destinations[0].lat],
     medians: rippleMedians(commute, c.key),
   }));
   const exampleLabel =
@@ -59,6 +60,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
         staticCampus={HERO_CAMPUS}
         day={s.format.longDate(commute.meta.analysis_date)}
         departure={departure}
+        maxTripMin={commute.meta.max_trip_min}
       >
         <Image
           src={heroMap}

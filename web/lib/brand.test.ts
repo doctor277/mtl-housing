@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { WORDMARK } from "../app/_site/Wordmark";
-import { BRAND_COLOUR, PAPER_COLOUR } from "./brand";
+import { BRAND_COLOUR, NEUTRAL_COLOUR, PAPER_COLOUR } from "./brand";
 import { type CommuteFile, rippleMedians } from "./commute";
 import { getStrings } from "./strings";
 
@@ -13,6 +13,7 @@ describe("brand", () => {
   it("the colours MapLibre draws with are the CSS tokens", () => {
     expect(css).toContain(`--color-brand: ${BRAND_COLOUR};`);
     expect(css).toContain(`--color-paper: ${PAPER_COLOUR};`);
+    expect(css).toContain(`--color-line: ${NEUTRAL_COLOUR};`);
   });
 
   it("the wordmark reads as the site's name in both languages", () => {

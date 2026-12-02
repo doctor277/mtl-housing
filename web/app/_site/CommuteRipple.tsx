@@ -2,23 +2,27 @@
 
 // The first screen's signature moment (M6a.2, owner): the "commute ripple". Choosing a campus
 // lights the island up neighbourhood by neighbourhood, in order of their median commute, over
-// about 1.8 s; the max-commute slider then lights the ones within reach, with a live count.
-// Real data (hero.json, written by the pipeline's og-image step from commute.json).
+// about 1.8 s; then the max-commute slider keeps lit only the ones within reach, with a live
+// count. Real data (hero.json, written by the pipeline's og-image step from commute.json).
 //
-// - First paint is the static map (the same picture, UdeM): MapLibre and hero.json load in the
-//   background, then the live map takes its place. If they fail or take too long, the static
-//   picture stays and the controls step aside (only the UdeM picture would be left to show).
-// - No basemap, no tiles: the island's own outlines on the page colour, so it stays fast on
-//   phones. Each frame changes one number in MapLibre's global state; the map repaints only
-//   when the ripple passes another neighbourhood's median.
+// - The island is always there, in one neutral grey; colour means "reached, and within the
+//   max" (Impeccable, M6a.2). The ripple shows every neighbourhood in its true colour as it is
+//   reached, out to the campus's highest median (owner), then settles to the slider's filter.
+// - First paint is the static picture (the same island, UdeM): MapLibre and hero.json load in
+//   the background, then the live map takes its place. If they fail, take too long, or data
+//   saver is on, the picture stays; the slider and count keep working (they need no map), and
+//   only the campus buttons go.
+// - No basemap, no tiles; a frame changes one number in MapLibre's global state, and the map
+//   repaints only when the ripple passes another neighbourhood's median.
 // - Reduced motion: no ripple, the final state at once.
-// - The campus and the slider are the form's campus and max commute, both ways (owner): one
-//   set of values, written into the form's radios and read back from them.
+// - The campus and the slider are the form's campus and max commute, both ways, from the
+//   start (owner: one set of values). Without JavaScript the form is untouched and these
+//   controls stay disabled.
 
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ExpressionSpecification, GeoJSONSource, Map as MlMap } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { BRAND_COLOUR, PAPER_COLOUR } from "@/lib/brand";
+import { BRAND_COLOUR, NEUTRAL_COLOUR, PAPER_COLOUR } from "@/lib/brand";
 import { BIN_UPPER_MIN, COMMUTE_COLOURS } from "@/lib/legend";
 import type { Lang } from "@/lib/localized";
 import type { MaxCommute } from "@/lib/search";
@@ -27,8 +31,8 @@ import { getStrings } from "@/lib/strings";
 export interface RippleCampus {
   key: string;
   label: string;
-  /** The campus's buildings, [lon, lat]. */
-  pins: [number, number][];
+  /** The campus pin, [lon, lat]: its first building, as in the static picture. */
+  pin: [number, number];
   /** Every neighbourhood's median to this campus, for the count (no residents or no data
    * left out). */
   medians: number[];
@@ -36,8 +40,7 @@ export interface RippleCampus {
 
 const RIPPLE_MS = 1800; // owner
 const LOAD_TIMEOUT_MS = 8000; // past this, the static picture stays
-const LIT_OPACITY = 0.8;
-const DIM_OPACITY = 0.14;
+const FILL_OPACITY = 0.85;
 /** The island, with a little sea around it (matches the static picture's framing). */
 const ISLAND: [[number, number], [number, number]] = [
   [-73.98, 45.405],
@@ -45,6 +48,10 @@ const ISLAND: [[number, number], [number, number]] = [
 ];
 
 type Phase = "loading" | "live" | "static";
+
+const noop = () => () => {};
+/** True once the page's JavaScript runs (false in the server HTML). */
+const useHydrated = () => useSyncExternalStore(noop, () => true, () => false);
 
 export default function CommuteRipple({
   lang,
@@ -56,6 +63,7 @@ export default function CommuteRipple({
   staticCampus,
   day,
   departure,
+  maxTripMin,
   children,
 }: {
   lang: Lang;
@@ -68,11 +76,13 @@ export default function CommuteRipple({
   staticCampus: string;
   day: string;
   departure: { start: string; end: string };
+  maxTripMin: number;
   /** The static picture (first paint and fallback). */
   children: ReactNode;
 }) {
   const s = getStrings(lang);
   const t = s.home.ripple;
+  const hydrated = useHydrated();
   const [campus, setCampus] = useState(initialCampus);
   const [max, setMax] = useState(initialMax);
   const [phase, setPhase] = useState<Phase>("loading");
@@ -89,68 +99,91 @@ export default function CommuteRipple({
   const byKey = useMemo(() => new Map(campuses.map((c) => [c.key, c])), [campuses]);
   const chosen = byKey.get(campus) ?? campuses[0];
   const count = chosen.medians.filter((m) => m <= max + 0.5).length;
-  const countText = t.count(count, max, chosen.label);
+  const classLabels = s.commute.classLabels(BIN_UPPER_MIN, maxTripMin);
+  const shownClasses = BIN_UPPER_MIN.map((u, i) => ({ u, colour: COMMUTE_COLOURS[i], label: classLabels[i] })).filter(
+    (c) => c.u <= max,
+  );
 
-  // The map's paint rule for one campus: the map's own colour classes; opacity from the ripple's
-  // minute ("t") and the slider ("max"), both in global state.
-  const setRule = useCallback((map: MlMap, key: string) => {
-    const m: ExpressionSpecification = ["get", `m_${key}`];
-    const colour = ["step", m, COMMUTE_COLOURS[0], ...BIN_UPPER_MIN.flatMap((u, i) => [u + 0.5, COMMUTE_COLOURS[i + 1]])];
-    map.setPaintProperty("fill", "fill-color", colour as ExpressionSpecification);
-    map.setPaintProperty("fill", "fill-opacity", [
-      "case",
-      ["<", m, 0], 0, // no residents or no data: not drawn
-      [">", m, ["global-state", "t"]], 0, // not reached by the ripple yet
-      ["<=", m, ["+", ["global-state", "max"], 0.5]], LIT_OPACITY, // within the max: lit
-      DIM_OPACITY, // over the max: dimmed
-    ]);
-    const pins = byKey.get(key)?.pins ?? [];
-    (map.getSource("pins") as GeoJSONSource).setData({
-      type: "FeatureCollection",
-      features: pins.map((p) => ({ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: p } })),
-    });
-  }, [byKey]);
-
-  const showClock = (minute: number | null) => {
-    const el = clockRef.current;
-    if (!el) return;
-    el.hidden = minute === null;
-    if (minute !== null) el.textContent = t.clock(Math.min(Math.max(10, Math.ceil(minute / 10) * 10), 90));
-  };
+  // The map's paint rule for one campus: reached and (still rippling, or within the max) → the
+  // map's own colour class; anything else → the island's neutral grey.
+  const setRule = useCallback(
+    (map: MlMap, key: string) => {
+      const m: ExpressionSpecification = ["get", `m_${key}`];
+      const colour = [
+        "step",
+        m,
+        COMMUTE_COLOURS[0],
+        ...BIN_UPPER_MIN.flatMap((u, i) => [u + 0.5, COMMUTE_COLOURS[i + 1]]),
+      ] as unknown as ExpressionSpecification;
+      map.setPaintProperty("fill", "fill-color", [
+        "case",
+        [
+          "all",
+          [">=", m, 0],
+          ["<=", m, ["global-state", "t"]],
+          ["any", ["==", ["global-state", "done"], 0], ["<=", m, ["+", ["global-state", "max"], 0.5]]],
+        ],
+        colour,
+        NEUTRAL_COLOUR,
+      ]);
+      const pin = byKey.get(key)?.pin;
+      (map.getSource("pins") as GeoJSONSource).setData({
+        type: "FeatureCollection",
+        features: pin ? [{ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: pin } }] : [],
+      });
+    },
+    [byKey],
+  );
 
   // The ripple: the minute runs from 0 to the campus's highest median (ease-out: the near
-  // neighbourhoods arrive first); the map repaints only when it passes another median.
-  const ripple = useCallback((key: string) => {
-    const map = mapRef.current;
-    if (!map) return;
-    cancelAnimationFrame(raf.current);
-    const medians = [...(byKey.get(key)?.medians ?? [])].sort((a, b) => a - b);
-    const end = (medians.at(-1) ?? 0) + 1;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      map.setGlobalStateProperty("t", end);
-      showClock(null);
-      return;
-    }
-    let start: number | null = null; // the first frame's own timestamp
-    let shown = -1;
-    const step = (now: number) => {
-      start ??= now;
-      const k = Math.min(1, (now - start) / RIPPLE_MS);
-      const minute = end * (1 - (1 - k) ** 2);
-      let reached = 0;
-      while (reached < medians.length && medians[reached] <= minute) reached++;
-      if (reached !== shown || k === 1) {
-        shown = reached;
-        map.setGlobalStateProperty("t", k === 1 ? end : minute);
+  // neighbourhoods arrive first); then "done" lets the slider's filter take over.
+  const ripple = useCallback(
+    (key: string) => {
+      const map = mapRef.current;
+      if (!map) return;
+      const clockText = getStrings(lang).home.ripple.clock;
+      const showClock = (minute: number | null) => {
+        const el = clockRef.current;
+        if (!el) return;
+        el.hidden = minute === null;
+        if (minute !== null) el.textContent = clockText(Math.max(10, Math.ceil(minute / 10) * 10));
+      };
+      cancelAnimationFrame(raf.current);
+      const medians = [...(byKey.get(key)?.medians ?? [])].sort((a, b) => a - b);
+      const end = (medians.at(-1) ?? 0) + 1;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        map.setGlobalStateProperty("t", end);
+        map.setGlobalStateProperty("done", 1);
+        showClock(null);
+        return;
       }
-      showClock(k === 1 ? null : minute);
-      if (k < 1) raf.current = requestAnimationFrame(step);
-    };
-    map.setGlobalStateProperty("t", 0);
-    raf.current = requestAnimationFrame(step);
-    // t isn't in the deps on purpose: the strings are stable per language.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [byKey]);
+      map.setGlobalStateProperty("done", 0);
+      map.setGlobalStateProperty("t", 0);
+      let start: number | null = null; // the first frame's own timestamp
+      let shown = -1;
+      const step = (now: number) => {
+        start ??= now;
+        const k = Math.min(1, (now - start) / RIPPLE_MS);
+        const minute = end * (1 - (1 - k) ** 2);
+        let reached = 0;
+        while (reached < medians.length && medians[reached] <= minute) reached++;
+        if (reached !== shown) {
+          shown = reached;
+          map.setGlobalStateProperty("t", minute);
+        }
+        if (k < 1) {
+          showClock(minute);
+          raf.current = requestAnimationFrame(step);
+        } else {
+          map.setGlobalStateProperty("t", end);
+          map.setGlobalStateProperty("done", 1);
+          showClock(null);
+        }
+      };
+      raf.current = requestAnimationFrame(step);
+    },
+    [byKey, lang],
+  );
 
   // Load MapLibre and the data in the background, after the first paint.
   useEffect(() => {
@@ -200,13 +233,8 @@ export default function CommuteRipple({
           if (cancelled || !map) return;
           map.addSource("q", { type: "geojson", data: geo });
           map.addSource("pins", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-          map.addLayer({ id: "fill", type: "fill", source: "q", paint: { "fill-opacity": 0 } });
-          map.addLayer({
-            id: "edge",
-            type: "line",
-            source: "q",
-            paint: { "line-color": PAPER_COLOUR, "line-width": 0.6 },
-          });
+          map.addLayer({ id: "fill", type: "fill", source: "q", paint: { "fill-opacity": FILL_OPACITY } });
+          map.addLayer({ id: "edge", type: "line", source: "q", paint: { "line-color": "#ffffff", "line-width": 0.6 } });
           map.addLayer({
             id: "pins",
             type: "circle",
@@ -219,12 +247,9 @@ export default function CommuteRipple({
             },
           });
           map.setGlobalStateProperty("t", 0);
+          map.setGlobalStateProperty("done", 0);
           map.setGlobalStateProperty("max", current.current.max);
           setRule(map, current.current.campus);
-          window.clearTimeout(timer);
-          mapRef.current = map;
-          setPhase("live");
-          ripple(current.current.campus);
           // Fit the island to the box as laid out now, and again if the box changes size
           // (rotation, window resize), so the live map frames it like the static picture.
           const fit = () => {
@@ -234,6 +259,10 @@ export default function CommuteRipple({
           fit();
           ro = new ResizeObserver(fit);
           ro.observe(container.current!);
+          window.clearTimeout(timer);
+          mapRef.current = map;
+          setPhase("live");
+          ripple(current.current.campus);
         });
       } catch {
         giveUp();
@@ -249,12 +278,14 @@ export default function CommuteRipple({
     };
   }, [ripple, setRule]);
 
-  // The form's campus and max commute, both ways.
-  const form = () => document.getElementById(formId) as HTMLFormElement | null;
-  const writeForm = (name: string, value: string) => {
-    const field = form()?.elements.namedItem(name);
-    if (field instanceof RadioNodeList) field.value = value;
-  };
+  // The form's campus and max commute, both ways, from the start (owner: one set of values).
+  const writeForm = useCallback(
+    (name: string, value: string) => {
+      const field = (document.getElementById(formId) as HTMLFormElement | null)?.elements.namedItem(name);
+      if (field instanceof RadioNodeList) field.value = value;
+    },
+    [formId],
+  );
   const chooseCampus = useCallback(
     (key: string) => {
       setCampus(key);
@@ -267,7 +298,9 @@ export default function CommuteRipple({
     [ripple, setRule],
   );
   useEffect(() => {
-    const f = form();
+    writeForm("campus", current.current.campus);
+    writeForm("max", String(current.current.max));
+    const f = document.getElementById(formId) as HTMLFormElement | null;
     if (!f) return;
     const onChange = (e: Event) => {
       const el = e.target as HTMLInputElement;
@@ -277,47 +310,48 @@ export default function CommuteRipple({
     };
     f.addEventListener("change", onChange);
     return () => f.removeEventListener("change", onChange);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [byKey, chooseCampus, maxOptions]);
+  }, [byKey, chooseCampus, formId, maxOptions, writeForm]);
   useEffect(() => {
     mapRef.current?.setGlobalStateProperty("max", max);
   }, [max]);
 
   const index = Math.max(0, maxOptions.indexOf(max));
-  const live = phase !== "static";
+  const picture = phase !== "live" && (phase === "loading" ? campus === staticCampus : true);
   return (
-    <section aria-label={t.campusLabel} className="mt-5">
-      {live && (
+    <section aria-label={t.sectionLabel} className="mt-5">
+      {phase !== "static" && (
         <div role="group" aria-label={t.campusLabel} className="grid grid-cols-3 gap-2">
           {campuses.map((c) => (
             <button
               key={c.key}
               type="button"
+              disabled={!hydrated}
               aria-pressed={c.key === campus}
               onClick={() => {
                 writeForm("campus", c.key);
                 if (c.key !== campus) chooseCampus(c.key);
               }}
-              className="min-h-12 rounded-control border border-control bg-surface px-2 leading-tight transition-colors duration-150 ease-out hover:bg-hover aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:font-semibold aria-pressed:text-white"
+              className="min-h-12 rounded-control border border-control bg-surface px-2 leading-tight transition-colors duration-150 ease-out hover:bg-hover disabled:cursor-default aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:font-semibold aria-pressed:text-white"
             >
               {c.label}
             </button>
           ))}
         </div>
       )}
-      <div className={`relative aspect-[9/5] overflow-hidden rounded-control border border-line bg-paper ${live ? "mt-3" : ""}`}>
-        {/* The static picture: first paint, and the fallback. Shown while loading only if it
-            is the chosen campus's. */}
-        <div className={phase === "live" || (phase === "loading" && campus !== staticCampus) ? "invisible" : ""}>
-          {children}
-        </div>
-        {phase === "loading" && campus !== staticCampus && (
-          <p className="absolute inset-0 flex items-center justify-center text-sm text-ink-muted">{s.map.loadingMap}</p>
+      <div
+        className={`relative aspect-[9/5] overflow-hidden rounded-control border border-line bg-paper ${phase !== "static" ? "mt-3" : ""}`}
+      >
+        {/* The static picture: first paint, and the fallback (UdeM's only). */}
+        <div className={picture ? "" : "invisible"}>{children}</div>
+        {!picture && phase !== "live" && (
+          <p className="absolute inset-0 flex items-center justify-center px-4 text-center text-sm text-ink-muted">
+            {phase === "loading" ? s.map.loadingMap : t.unavailable(chosen.label)}
+          </p>
         )}
         <div
           ref={container}
           role="img"
-          aria-label={countText}
+          aria-label={s.home.heroAlt(chosen.label)}
           className={`absolute inset-0 transition-opacity duration-200 ease-out ${phase === "live" ? "opacity-100" : "opacity-0"}`}
         />
         <span
@@ -327,46 +361,53 @@ export default function CommuteRipple({
           className="absolute top-2 left-2 rounded-md border border-line bg-surface/90 px-2 text-sm font-semibold tabular-nums"
         />
       </div>
-      {live ? (
-        <div className="mt-3">
-          <label htmlFor="ripple-max" className="flex justify-between font-semibold">
-            <span>{s.form.maxCommute.legend}</span>
-            <output htmlFor="ripple-max" className="tabular-nums">
-              {s.form.maxCommute.option(max)}
-            </output>
-          </label>
-          <input
-            id="ripple-max"
-            type="range"
-            min={0}
-            max={maxOptions.length - 1}
-            step={1}
-            value={index}
-            aria-valuetext={s.form.maxCommute.option(max)}
-            onChange={(e) => {
-              const m = maxOptions[Number(e.target.value)];
-              setMax(m);
-              writeForm("max", String(m));
-            }}
-            className="h-11 w-full accent-ink"
-          />
-          <div aria-hidden="true" className="-mt-1 flex justify-between text-xs text-ink-muted tabular-nums">
-            {maxOptions.map((m) => (
-              <span key={m}>{m}</span>
-            ))}
-          </div>
-          <p className="mt-2" aria-live="polite">
-            {countText}
-          </p>
-          <p className="mt-1 text-sm text-ink-muted">
-            {t.legend(BIN_UPPER_MIN[0], BIN_UPPER_MIN.at(-1)!)} {t.note(day, departure.start, departure.end)}
-          </p>
+      <div className="mt-3">
+        <div className="flex justify-between font-semibold">
+          <span id="ripple-max-label">{s.form.maxCommute.legend}</span>
+          <span aria-hidden="true" className="tabular-nums">
+            {s.form.maxCommute.option(max)}
+          </span>
         </div>
-      ) : (
-        <p className="mt-2 text-sm text-ink-muted">
-          {s.home.heroCaption(byKey.get(staticCampus)?.label ?? staticCampus, BIN_UPPER_MIN[0], BIN_UPPER_MIN.at(-1)!)}
+        <input
+          id="ripple-max"
+          type="range"
+          min={0}
+          max={maxOptions.length - 1}
+          step={1}
+          value={index}
+          disabled={!hydrated}
+          aria-labelledby="ripple-max-label"
+          aria-valuetext={s.form.maxCommute.option(max)}
+          onChange={(e) => {
+            const m = maxOptions[Number(e.target.value)];
+            setMax(m);
+            writeForm("max", String(m));
+          }}
+          className="h-11 w-full accent-ink"
+        />
+        <div aria-hidden="true" className="-mt-1 flex justify-between text-xs text-ink-muted tabular-nums">
+          {maxOptions.map((m) => (
+            <span key={m}>{m}</span>
+          ))}
+        </div>
+        <p className="mt-3 font-semibold" aria-live="polite">
+          {t.count(count, max, chosen.label)}
         </p>
-      )}
+        {/* The colour key: only the colours on screen (Impeccable, M6a.2). */}
+        <ul role="list" className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          {shownClasses.map((c) => (
+            <li key={c.u} className="flex items-center gap-1.5">
+              <span aria-hidden="true" className="size-3 rounded-sm" style={{ background: c.colour, opacity: FILL_OPACITY }} />
+              {c.label}
+            </li>
+          ))}
+          <li className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="size-3 rounded-sm" style={{ background: NEUTRAL_COLOUR }} />
+            {t.overMax(max)}
+          </li>
+        </ul>
+        <p className="mt-2 text-sm text-ink-muted">{t.note(day, departure.start, departure.end)}</p>
+      </div>
       <p className="mt-1 text-xs text-ink-muted">{s.map.attribution(false)}</p>
     </section>
   );

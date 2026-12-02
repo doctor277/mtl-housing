@@ -200,16 +200,18 @@ export const en = {
     heroCaption: (campus: string, shortMax: number, longMin: number) =>
       `Typical weekday-morning transit commute to ${campus}: green, ${shortMax} min or less; red, over ${longMin} min.`,
     ripple: {
+      sectionLabel: "Commute map",
       campusLabel: "Show commutes to",
       count: (n: number, max: number, campus: string) =>
         `${n} ${n === 1 ? "neighbourhood" : "neighbourhoods"} within ${max} min of ${campus}`,
       /** The minute the island has filled to, shown while it fills. */
       clock: (min: number) => `≤ ${min} min`,
-      /** The colour key, from lib/legend.ts. */
-      legend: (shortMax: number, longMin: number) =>
-        `Green: ${shortMax} min or less; red: over ${longMin} min.`,
+      /** The grey in the colour key. */
+      overMax: (max: number) => `Over ${max} min, or no data`,
+      /** The live map couldn't load and the static picture is another campus's. */
+      unavailable: (campus: string) => `The map of commutes to ${campus} couldn’t load.`,
       note: (day: string, start: string, end: string) =>
-        `Median transit trip from each neighbourhood, leaving ${start}–${end} on ${day}. The slider also sets the max commute below.`,
+        `Median transit trip from each neighbourhood, ${start}–${end} on ${day}.`,
     },
     submit: "Show me neighbourhoods",
   },
