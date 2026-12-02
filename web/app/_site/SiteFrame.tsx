@@ -6,7 +6,7 @@ import { Public_Sans } from "next/font/google";
 import Link from "next/link";
 import { loadCommute, loadRent } from "@/lib/data";
 import type { Lang } from "@/lib/localized";
-import { PATHS } from "@/lib/routes";
+import { KEEP_QUERY_SCRIPT, PATHS } from "@/lib/routes";
 import { getStrings } from "@/lib/strings";
 import LanguageSwitch from "./LanguageSwitch";
 import SiteAnalytics from "./SiteAnalytics";
@@ -38,6 +38,9 @@ export default async function SiteFrame({ lang, children }: { lang: Lang; childr
             <LanguageSwitch lang={lang} label={s.languageSwitch.label} toLang={s.languageSwitch.lang} />
           </div>
         </header>
+        {/* Right after the header, so it runs as soon as the switch link exists, before any
+            JavaScript bundle: a tap before the page has loaded keeps the search (M6c.2). */}
+        <script dangerouslySetInnerHTML={{ __html: KEEP_QUERY_SCRIPT }} />
         <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-8 pb-16 sm:pt-12">{children}</main>
         <footer className="border-t border-line">
           <div className="mx-auto w-full max-w-2xl px-4 pt-6 pb-10 text-sm">

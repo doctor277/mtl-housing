@@ -40,8 +40,21 @@ export function switchPath(pathname: string, search: string): string {
   const here = pageAt(pathname);
   if (!here) return PATHS[pathname.startsWith("/en") ? "fr" : "en"].home;
   const to = PATHS[otherLang(here.lang)][here.page];
-  return here.page === "results" ? `${to}${search}` : to;
+  return keepsQuery(pathname) ? `${to}${search}` : to;
 }
+
+/** Whether switching language from this page keeps its query string: only the results do. */
+export function keepsQuery(pathname: string): boolean {
+  return pageAt(pathname)?.page === "results";
+}
+
+/** Run inline as the page is read (SiteFrame), before any JavaScript bundle: the language
+ * switch link the server sends has no query (the server page doesn't know it), so a tap before
+ * the page has loaded used to drop the search (M6c.2, owner). This adds the address bar's
+ * query to the link marked data-keep-query. Once the page has loaded, LanguageSwitch keeps
+ * the link up to date itself. Plain ES5, no globals. */
+export const KEEP_QUERY_SCRIPT =
+  '(function(){var a=document.querySelector("a[data-keep-query]");if(a&&location.search&&!a.search)a.search=location.search})()';
 
 /** hreflang alternates for a page's metadata: both languages, plus x-default (French). */
 export function alternates(page: PageKey, query = "") {
