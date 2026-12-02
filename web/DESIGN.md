@@ -47,9 +47,9 @@ evening; then reading a shortlist. Light only: daytime use, and the map's data c
 
 - **Choice:** a fieldset of native radio buttons drawn as 48 px buttons in a grid; unselected
   = white with control edge, selected = ink fill, white semibold text; pressed = the hover
-  colour (touch has no hover). On the first screen nothing is preselected without
-  JavaScript; with it, campus and max commute start on the commute ripple's values (see
-  "Identity", M6a.2, owner). "Change search" on the results starts from the current search. Works with
+  colour (touch has no hover). On the first screen nothing is preselected: every choice is
+  the user's (the commute ripple fills in campus and max commute only once the user touches it;
+  see "Identity", M6a.2, owner). "Change search" on the results starts from the current search. Works with
   keyboard (arrow keys) and screen readers; the first screen's form submits without
   JavaScript (see "JavaScript" below).
 - **Budget field:** labelled number input with a `$` prefix, any whole dollar (owner, M4.3).
@@ -108,12 +108,13 @@ Chosen from two options (`docs/design-options/m6a-2/OPTIONS.md`): option B.
     and within the max" (Impeccable).
   - Choosing a campus lights the island up neighbourhood by neighbourhood in order of their
     median commute, in their true colours, over 1.8 s (ease-out) out to the highest median,
-    with a small "≤ N min" clock while it fills; then the slider's filter takes over and what
-    is over the max turns grey.
+    with a small "≤ N min" clock while it fills; then what is over the max fades to grey over
+    300 ms (owner) and the slider's filter takes over.
   - The slider snaps to the form's values (20 / 30 / 45 / 60) and is the same setting as the
-    form's max commute; the campus buttons are the form's campus. Both ways, from the start:
-    once the page's script runs, the form's radios start on the hero's campus and max
-    (owner). Without JavaScript the form is untouched and the hero's controls are disabled.
+    form's max commute; the campus buttons are the form's campus. Both ways, but the form
+    stays unselected on load (M4's "nothing preselected", owner): it takes the hero's campus
+    and max only once the user taps a campus or moves the slider. The hero follows the form's
+    changes at any time. Without JavaScript the hero's controls are disabled.
   - One plum pin per campus, its first building, in the live map and the static picture alike.
   - It is a picture of the data, not a map control: no pan, zoom or popups; the results map
     stays the place to explore (M4).
@@ -122,8 +123,9 @@ Chosen from two options (`docs/design-options/m6a-2/OPTIONS.md`): option B.
     live map's end state. MapLibre and `hero.json` load in the background. While they load, a
     choice the picture doesn't show (another campus or max) shows "loading" instead.
   - If they fail, take over 8 s, or data saver is on, the static picture stays with its count
-    and key (UdeM, 45 min); the campus buttons and the slider step aside, since the picture
-    can't follow them (Impeccable). The form below still has every choice.
+    and key (UdeM, 45 min). Nothing moves (owner): "Map unavailable, use the form below." takes
+    the campus buttons' place at their height, and the slider stays, disabled at 45 min, since
+    the picture can't follow it. The form below still has every choice.
   - No basemap: the island's own outlines on the page colour. Measured at phone size: 61 fps,
     and 53–60 fps with the CPU slowed 4× (owner's bar: 30).
   - Reduced motion: no ripple; the final state at once.

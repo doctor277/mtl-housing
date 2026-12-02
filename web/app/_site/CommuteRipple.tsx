@@ -40,6 +40,7 @@ export interface RippleCampus {
 }
 
 const RIPPLE_MS = 1800; // owner
+const FADE_MS = 300; // the end: over-max neighbourhoods fade to grey (owner, #24)
 const LOAD_TIMEOUT_MS = 8000; // past this, the static picture stays
 /** The island, with a little sea around it (matches the static picture's framing). */
 const ISLAND: [[number, number], [number, number]] = [
@@ -108,8 +109,9 @@ export default function CommuteRipple({
     (c) => c.u <= shownMax,
   );
 
-  // The map's paint rule for one campus: reached and (still rippling, or within the max) → the
-  // map's own colour class; anything else → the island's neutral grey.
+  // The map's paint rule for one campus: not reached yet (or no data) → the island's neutral
+  // grey; within the max → the map's own colour class; reached but over the max → its colour
+  // while the ripple runs, fading to grey as "fade" goes from 0 to 1 when it ends.
   const setRule = useCallback(
     (map: MlMap, key: string) => {
       const m: ExpressionSpecification = ["get", `m_${key}`];
@@ -121,15 +123,12 @@ export default function CommuteRipple({
       ] as unknown as ExpressionSpecification;
       map.setPaintProperty("fill", "fill-color", [
         "case",
-        [
-          "all",
-          [">=", m, 0],
-          ["<=", m, ["global-state", "t"]],
-          // Within the max by the shortlist's rule (rippleCount): m < max + 0.5.
-          ["any", ["==", ["global-state", "done"], 0], ["<", m, ["+", ["global-state", "max"], 0.5]]],
-        ],
-        colour,
+        ["any", ["<", m, 0], [">", m, ["global-state", "t"]]],
         NEUTRAL_COLOUR,
+        // Within the max by the shortlist's rule (rippleCount): m < max + 0.5.
+        ["<", m, ["+", ["global-state", "max"], 0.5]],
+        colour,
+        ["interpolate", ["linear"], ["global-state", "fade"], 0, colour, 1, NEUTRAL_COLOUR],
       ]);
       const pin = byKey.get(key)?.pin;
       (map.getSource("pins") as GeoJSONSource).setData({
@@ -141,7 +140,8 @@ export default function CommuteRipple({
   );
 
   // The ripple: the minute runs from 0 to the campus's highest median (ease-out: the near
-  // neighbourhoods arrive first); then "done" lets the slider's filter take over.
+  // neighbourhoods arrive first); then those over the max fade to grey over FADE_MS (owner)
+  // and the slider's filter takes over.
   const ripple = useCallback(
     (key: string) => {
       const map = mapRef.current;
@@ -159,14 +159,21 @@ export default function CommuteRipple({
       const end = (medians.at(-1) ?? 0) + 1;
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
         map.setGlobalStateProperty("t", end);
-        map.setGlobalStateProperty("done", 1);
+        map.setGlobalStateProperty("fade", 1);
         showClock(null);
         return;
       }
-      map.setGlobalStateProperty("done", 0);
+      map.setGlobalStateProperty("fade", 0);
       map.setGlobalStateProperty("t", 0);
       let start: number | null = null; // the first frame's own timestamp
       let shown = -1;
+      let fadeStart: number | null = null;
+      const fade = (now: number) => {
+        fadeStart ??= now;
+        const k = Math.min(1, (now - fadeStart) / FADE_MS);
+        map.setGlobalStateProperty("fade", 1 - (1 - k) ** 2); // ease-out
+        if (k < 1) raf.current = requestAnimationFrame(fade);
+      };
       const step = (now: number) => {
         start ??= now;
         const k = Math.min(1, (now - start) / RIPPLE_MS);
@@ -182,8 +189,8 @@ export default function CommuteRipple({
           raf.current = requestAnimationFrame(step);
         } else {
           map.setGlobalStateProperty("t", end);
-          map.setGlobalStateProperty("done", 1);
           showClock(null);
+          raf.current = requestAnimationFrame(fade);
         }
       };
       raf.current = requestAnimationFrame(step);
@@ -254,7 +261,7 @@ export default function CommuteRipple({
             },
           });
           map.setGlobalStateProperty("t", 0);
-          map.setGlobalStateProperty("done", 0);
+          map.setGlobalStateProperty("fade", 0);
           map.setGlobalStateProperty("max", current.current.max);
           setRule(map, current.current.campus);
           // Fit the island to the box as laid out now, and again if the box changes size
@@ -285,11 +292,20 @@ export default function CommuteRipple({
     };
   }, [ripple, setRule]);
 
-  // The form's campus and max commute, both ways, from the start (owner: one set of values).
-  const writeForm = useCallback(
-    (name: string, value: string) => {
-      const field = (document.getElementById(formId) as HTMLFormElement | null)?.elements.namedItem(name);
-      if (field instanceof RadioNodeList) field.value = value;
+  // The form's campus and max commute (owner: one set of values). The form follows the hero
+  // only once the user touches the hero (a campus or the slider): then it takes both of the
+  // hero's values. Until then it stays as the server drew it, nothing preselected (M4, owner
+  // #24). The hero follows the form's changes at any time.
+  const writeFormFromHero = useCallback(
+    (campusKey: string, maxValue: MaxCommute) => {
+      const form = document.getElementById(formId) as HTMLFormElement | null;
+      for (const [name, value] of [
+        ["campus", campusKey],
+        ["max", String(maxValue)],
+      ]) {
+        const field = form?.elements.namedItem(name);
+        if (field instanceof RadioNodeList) field.value = value;
+      }
     },
     [formId],
   );
@@ -305,8 +321,6 @@ export default function CommuteRipple({
     [ripple, setRule],
   );
   useEffect(() => {
-    writeForm("campus", current.current.campus);
-    writeForm("max", String(current.current.max));
     const f = document.getElementById(formId) as HTMLFormElement | null;
     if (!f) return;
     const onChange = (e: Event) => {
@@ -317,17 +331,23 @@ export default function CommuteRipple({
     };
     f.addEventListener("change", onChange);
     return () => f.removeEventListener("change", onChange);
-  }, [byKey, chooseCampus, formId, maxOptions, writeForm]);
+  }, [byKey, chooseCampus, formId, maxOptions]);
   useEffect(() => {
     mapRef.current?.setGlobalStateProperty("max", max);
   }, [max]);
 
-  const index = Math.max(0, maxOptions.indexOf(max));
   // The static picture shows only what it is: its campus at the starting max.
   const picture = phase === "static" || (phase === "loading" && campus === staticCampus && max === initialMax);
+  const fallback = phase === "static";
   return (
     <section aria-label={t.sectionLabel} className="mt-5">
-      {phase !== "static" && (
+      {/* On fallback a line takes the campus buttons' place, at their height: no layout jump
+          (owner, #24). */}
+      {fallback ? (
+        <p role="status" className="flex min-h-12 items-center text-sm text-ink-muted">
+          {t.unavailable}
+        </p>
+      ) : (
         <div role="group" aria-label={t.campusLabel} className="grid grid-cols-3 gap-2">
           {campuses.map((c) => (
             <button
@@ -336,7 +356,7 @@ export default function CommuteRipple({
               disabled={!hydrated}
               aria-pressed={c.key === campus}
               onClick={() => {
-                writeForm("campus", c.key);
+                writeFormFromHero(c.key, max);
                 if (c.key !== campus) chooseCampus(c.key);
               }}
               className="min-h-12 rounded-control border border-control bg-surface px-2 leading-tight transition-colors duration-150 ease-out hover:bg-hover disabled:cursor-default aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:font-semibold aria-pressed:text-white"
@@ -346,9 +366,7 @@ export default function CommuteRipple({
           ))}
         </div>
       )}
-      <div
-        className={`relative aspect-[9/5] overflow-hidden rounded-control border border-line bg-paper ${phase !== "static" ? "mt-3" : ""}`}
-      >
+      <div className="relative mt-3 aspect-[9/5] overflow-hidden rounded-control border border-line bg-paper">
         {/* The static picture: first paint, and the fallback. */}
         <div className={picture ? "" : "invisible"}>{children}</div>
         {!picture && phase === "loading" && (
@@ -371,40 +389,37 @@ export default function CommuteRipple({
         />
       </div>
       <div className="mt-3">
-        {/* On fallback the picture can't follow the slider, so the slider steps aside too. */}
-        {phase !== "static" && (
-          <>
-            <div className="flex justify-between font-semibold">
-              <span id="ripple-max-label">{s.form.maxCommute.legend}</span>
-              <span aria-hidden="true" className="tabular-nums">
-                {s.form.maxCommute.option(max)}
-              </span>
-            </div>
-            <input
-              id="ripple-max"
-              type="range"
-              min={0}
-              max={maxOptions.length - 1}
-              step={1}
-              value={index}
-              disabled={!hydrated}
-              aria-labelledby="ripple-max-label"
-              aria-valuetext={s.form.maxCommute.option(max)}
-              onChange={(e) => {
-                const m = maxOptions[Number(e.target.value)];
-                setMax(m);
-                writeForm("max", String(m));
-              }}
-              className="h-11 w-full accent-ink"
-            />
-            <div aria-hidden="true" className="-mt-1 flex justify-between text-xs text-ink-muted tabular-nums">
-              {maxOptions.map((m) => (
-                <span key={m}>{m}</span>
-              ))}
-            </div>
-          </>
-        )}
-        <p className={`font-semibold ${phase !== "static" ? "mt-3" : ""}`} aria-live="polite">
+        {/* On fallback the picture can't follow the slider: it stays in place (no layout
+            jump), disabled at the picture's max. */}
+        <div className="flex justify-between font-semibold">
+          <span id="ripple-max-label">{s.form.maxCommute.legend}</span>
+          <span aria-hidden="true" className="tabular-nums">
+            {s.form.maxCommute.option(shownMax)}
+          </span>
+        </div>
+        <input
+          id="ripple-max"
+          type="range"
+          min={0}
+          max={maxOptions.length - 1}
+          step={1}
+          value={Math.max(0, maxOptions.indexOf(shownMax))}
+          disabled={!hydrated || fallback}
+          aria-labelledby="ripple-max-label"
+          aria-valuetext={s.form.maxCommute.option(shownMax)}
+          onChange={(e) => {
+            const m = maxOptions[Number(e.target.value)];
+            setMax(m);
+            writeFormFromHero(campus, m);
+          }}
+          className="h-11 w-full accent-ink"
+        />
+        <div aria-hidden="true" className="-mt-1 flex justify-between text-xs text-ink-muted tabular-nums">
+          {maxOptions.map((m) => (
+            <span key={m}>{m}</span>
+          ))}
+        </div>
+        <p className="mt-3 font-semibold" aria-live="polite">
           {t.count(count, shownMax, chosen.label)}
         </p>
         {/* The colour key: only the colours on screen (Impeccable, M6a.2). */}

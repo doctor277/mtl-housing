@@ -206,6 +206,8 @@ export const en = {
       clock: (min: number) => `≤ ${min} min`,
       /** The grey in the colour key. */
       overMax: (max: number) => `Over ${max} min, or no data`,
+      /** In the campus buttons' place when the live map gave up (owner, #24). */
+      unavailable: "Map unavailable, use the form below.",
       note: (day: string, start: string, end: string) =>
         `Median transit trip from each neighbourhood, ${start}–${end} on ${day}.`,
     },

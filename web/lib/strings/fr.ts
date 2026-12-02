@@ -264,6 +264,7 @@ export const fr: Strings = {
         `${n} ${n === 1 ? "quartier" : "quartiers"} à ${max}${NB}min ou moins de ${inText(campus)}`,
       clock: (min: number) => `≤${NB}${min}${NB}min`,
       overMax: (max: number) => `Plus de ${max}${NB}min, ou pas de données`,
+      unavailable: "Carte indisponible, utilisez le formulaire ci-dessous.",
       note: (day: string, start: string, end: string) =>
         `Trajet médian en transport collectif depuis chaque quartier, de ${start} à ${end} le ${day}.`,
     },
