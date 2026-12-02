@@ -6,7 +6,8 @@
 // count. Real data (hero.json, written by the pipeline's og-image step from commute.json).
 //
 // - The island is always there, in one neutral grey; colour means "reached, and within the
-//   max" (Impeccable, M6a.2). The ripple shows every neighbourhood in its true colour as it is
+//   max" (Impeccable, M6a.2). No commute data and the park nobody lives in each have their own look and key entry
+//   (M6c.1, owner #26). The ripple shows every neighbourhood in its true colour as it is
 //   reached, out to the campus's highest median (owner), then settles to the slider's filter.
 // - First paint is the static picture (the same island, UdeM): MapLibre and hero.json load in
 //   the background, then the live map takes its place. If they fail, take too long, or data
@@ -24,7 +25,7 @@ import type { ExpressionSpecification, GeoJSONSource, Map as MlMap } from "mapli
 import "maplibre-gl/dist/maplibre-gl.css";
 import { BRAND_COLOUR, NEUTRAL_COLOUR, PAPER_COLOUR } from "@/lib/brand";
 import { rippleCount } from "@/lib/commute";
-import { BIN_UPPER_MIN, COMMUTE_COLOURS } from "@/lib/legend";
+import { BIN_UPPER_MIN, COMMUTE_COLOURS, NO_DATA_COLOUR, NO_RESIDENTS_COLOUR } from "@/lib/legend";
 import type { Lang } from "@/lib/localized";
 import type { MaxCommute } from "@/lib/search";
 import { getStrings } from "@/lib/strings";
@@ -37,7 +38,18 @@ export interface RippleCampus {
   /** Every neighbourhood's median to this campus, for the count (no residents or no data
    * left out). */
   medians: number[];
+  /** How many neighbourhoods with residents have no commute data (lib/commute rippleNoData): the key shows
+   * "No commute data" only when there are some (M6c.1). */
+  noData: number;
 }
+
+/** hero.json's codes (pipeline og_image, tested there): no commute data; nobody lives there
+ * (the park, drawn as on the results map: owner, #26). -2 is over the trip limit, drawn like
+ * any neighbourhood over the max. */
+const HERO_NO_DATA = -1;
+const HERO_NO_RESIDENTS = -3;
+/** The results map's no-residents outline (QuartierMap.tsx "no-residents-line"). */
+const PARK_LINE = "#333";
 
 const RIPPLE_MS = 1800; // owner
 const FADE_MS = 300; // the end: over-max neighbourhoods fade to grey (owner, #24)
@@ -65,6 +77,7 @@ export default function CommuteRipple({
   day,
   departure,
   maxTripMin,
+  noResidents,
   children,
 }: {
   lang: Lang;
@@ -78,6 +91,8 @@ export default function CommuteRipple({
   day: string;
   departure: { start: string; end: string };
   maxTripMin: number;
+  /** How many neighbourhoods nobody lives in (the park): the key's "No residents" entry. */
+  noResidents: number;
   /** The static picture (first paint and fallback). */
   children: ReactNode;
 }) {
@@ -98,6 +113,7 @@ export default function CommuteRipple({
   }, [campus, max]);
 
   const byKey = useMemo(() => new Map(campuses.map((c) => [c.key, c])), [campuses]);
+  const parkKey = campuses[0].key;
   // On fallback the static picture is all there is: its campus, settled at the starting max
   // (the pipeline draws it so), and the count and key describe exactly that (Impeccable).
   const shownCampus = phase === "static" ? staticCampus : campus;
@@ -109,9 +125,11 @@ export default function CommuteRipple({
     (c) => c.u <= shownMax,
   );
 
-  // The map's paint rule for one campus: not reached yet (or no data) → the island's neutral
-  // grey; within the max → the map's own colour class; reached but over the max → its colour
-  // while the ripple runs, fading to grey as "fade" goes from 0 to 1 when it ends.
+  // The map's paint rule for one campus: the park → the results map's no-residents grey (its
+  // dashed outline is its own layer); no commute data → the maps' no-data grey, from the
+  // start (M6c.1); not reached yet (or over the trip limit) → the island's neutral grey; within
+  // the max → the map's own colour class; reached but over the max → its colour while the
+  // ripple runs, fading to grey as "fade" goes from 0 to 1 when it ends.
   const setRule = useCallback(
     (map: MlMap, key: string) => {
       const m: ExpressionSpecification = ["get", `m_${key}`];
@@ -123,6 +141,10 @@ export default function CommuteRipple({
       ] as unknown as ExpressionSpecification;
       map.setPaintProperty("fill", "fill-color", [
         "case",
+        ["==", m, HERO_NO_RESIDENTS],
+        NO_RESIDENTS_COLOUR,
+        ["==", m, HERO_NO_DATA],
+        NO_DATA_COLOUR,
         ["any", ["<", m, 0], [">", m, ["global-state", "t"]]],
         NEUTRAL_COLOUR,
         // Within the max by the shortlist's rule (rippleCount): m < max + 0.5.
@@ -249,6 +271,15 @@ export default function CommuteRipple({
           // Opaque, like the static picture, so the hand-off changes nothing on screen.
           map.addLayer({ id: "fill", type: "fill", source: "q" });
           map.addLayer({ id: "edge", type: "line", source: "q", paint: { "line-color": "#ffffff", "line-width": 0.6 } });
+          // The park's dashed outline, as on the results map (owner, #26). Every campus codes
+          // it the same, so the first campus's property picks it out.
+          map.addLayer({
+            id: "park",
+            type: "line",
+            source: "q",
+            filter: ["==", ["get", `m_${parkKey}`], HERO_NO_RESIDENTS],
+            paint: { "line-color": PARK_LINE, "line-width": 1, "line-dasharray": [2, 2] },
+          });
           map.addLayer({
             id: "pins",
             type: "circle",
@@ -290,7 +321,7 @@ export default function CommuteRipple({
       map?.remove();
       mapRef.current = null;
     };
-  }, [ripple, setRule]);
+  }, [parkKey, ripple, setRule]);
 
   // The form's campus and max commute (owner: one set of values). The form follows the hero
   // only once the user touches the hero (a campus or the slider): then it takes both of the
@@ -340,7 +371,12 @@ export default function CommuteRipple({
   const picture = phase === "static" || (phase === "loading" && campus === staticCampus && max === initialMax);
   const fallback = phase === "static";
   return (
-    <section aria-label={t.sectionLabel} className="mt-5">
+    // Ruled off from the form above, and its campus row labelled, so its pressed campus never
+    // reads as the form's choice (Impeccable, M6c.1).
+    <section aria-label={t.sectionLabel} className="mt-10 border-t border-line pt-8">
+      <p id="ripple-campus-label" className="mb-3 font-semibold">
+        {t.campusLabel}
+      </p>
       {/* On fallback a line takes the campus buttons' place, at their height: no layout jump
           (owner, #24). */}
       {fallback ? (
@@ -348,7 +384,7 @@ export default function CommuteRipple({
           {t.unavailable}
         </p>
       ) : (
-        <div role="group" aria-label={t.campusLabel} className="grid grid-cols-3 gap-2">
+        <div role="group" aria-labelledby="ripple-campus-label" className="grid grid-cols-3 gap-2">
           {campuses.map((c) => (
             <button
               key={c.key}
@@ -366,7 +402,7 @@ export default function CommuteRipple({
           ))}
         </div>
       )}
-      <div className="relative mt-3 aspect-[9/5] overflow-hidden rounded-control border border-line bg-paper">
+      <div className="relative mt-3 aspect-[9/4] overflow-hidden rounded-control border border-line bg-paper">
         {/* The static picture: first paint, and the fallback. */}
         <div className={picture ? "" : "invisible"}>{children}</div>
         {!picture && phase === "loading" && (
@@ -434,10 +470,26 @@ export default function CommuteRipple({
             <span aria-hidden="true" className="size-3 rounded-sm" style={{ background: NEUTRAL_COLOUR }} />
             {t.overMax(shownMax)}
           </li>
+          {noResidents > 0 && (
+            <li className="flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="size-3 rounded-sm outline-[1.5px] -outline-offset-1 outline-ink outline-dashed"
+                style={{ background: NO_RESIDENTS_COLOUR }}
+              />
+              {s.resultsMap.noResidents}
+            </li>
+          )}
+          {chosen.noData > 0 && (
+            <li className="flex items-center gap-1.5">
+              <span aria-hidden="true" className="size-3 rounded-sm" style={{ background: NO_DATA_COLOUR }} />
+              {t.noData}
+            </li>
+          )}
         </ul>
-        <p className="mt-2 text-sm text-ink-muted">{t.note(day, departure.start, departure.end)}</p>
+        <p className="mt-2 text-sm text-pretty text-ink-muted">{t.note(day, departure.start, departure.end)}</p>
       </div>
-      <p className="mt-1 text-xs text-ink-muted">{s.map.attribution(false)}</p>
+      <p className="mt-1 text-xs text-pretty text-ink-muted">{s.map.attribution(false)}</p>
     </section>
   );
 }

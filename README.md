@@ -209,9 +209,10 @@ The shared page code is in `web/app/_site/`; `web/app/(fr)` and `web/app/(en)` a
 layouts and their thin route files. All UI text is in `web/lib/strings/` (`en.ts`, `fr.ts`, same
 shape, Québec formats in French); the design system is described in `web/DESIGN.md`.
 
-- Search: the commute ripple (choose a campus and the island lights up by median commute; a
-  max-commute slider with a live count, the same setting as the form's), then the search form
-  (campus, size, optional budget, max commute) and an example search.
+- Search: the search form first (campus, size, optional budget, max commute; picking "Room"
+  shows the Greater Montréal room rent before the budget), then the commute ripple (choose a
+  campus and the island lights up by median commute; a max-commute slider with a live count,
+  the same setting as the form's) and an example search.
 - Results: the shortlist. Neighbourhoods within the max commute, grouped by budget (within
   budget / slightly over / not enough data), fastest commute or cheapest rent first; each card
   opens a detail panel (commute range, buildings, rent basis, sources). Rules: `web/lib/shortlist.ts`.

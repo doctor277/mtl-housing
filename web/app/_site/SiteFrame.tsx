@@ -2,7 +2,6 @@
 // and the switch to the other language, and the footer with the honest data line (dates from
 // the data files) and links. French and English each have their own root layout
 // (app/(fr)/layout.tsx, app/(en)/layout.tsx) that renders this with its language.
-import { Analytics } from "@vercel/analytics/next";
 import { Public_Sans } from "next/font/google";
 import Link from "next/link";
 import { loadCommute, loadRent } from "@/lib/data";
@@ -10,6 +9,7 @@ import type { Lang } from "@/lib/localized";
 import { PATHS } from "@/lib/routes";
 import { getStrings } from "@/lib/strings";
 import LanguageSwitch from "./LanguageSwitch";
+import SiteAnalytics from "./SiteAnalytics";
 import Wordmark from "./Wordmark";
 import "../globals.css";
 
@@ -55,8 +55,9 @@ export default async function SiteFrame({ lang, children }: { lang: Lang; childr
           </div>
         </footer>
         {/* Vercel Web Analytics (owner, M6a): no cookies, aggregated counts only; disclosed
-            on /sources. It only reports when the site runs on Vercel. */}
-        <Analytics />
+            on /sources. It only reports when the site runs on Vercel. Paths only: no query
+            string, no fragment (M6c.1). */}
+        <SiteAnalytics />
       </body>
     </html>
   );

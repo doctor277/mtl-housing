@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_COMMUTE_MIN, parseOpen, parseSearch, parseSort, parseView, SEARCH_SIZES, searchQuery } from "./search";
+import { MAX_COMMUTE_MIN, nextMaxCommute, parseOpen, parseSearch, parseSort, parseView, SEARCH_SIZES, searchQuery } from "./search";
 
 // Fake campus ids: the parser only checks membership in the list it is given.
 const CAMPUSES = ["a", "b"];
@@ -97,6 +97,17 @@ describe("searchQuery", () => {
     expect(searchQuery({ campus: "b", size: "room", budget: null, maxCommute: 60 })).toBe(
       "campus=b&size=room&max=60",
     );
+  });
+});
+
+describe("nextMaxCommute", () => {
+  it("steps to the next button, and stops at the longest (M6c.1, owner)", () => {
+    expect([20, 30, 45, 60].map((m) => nextMaxCommute(m as (typeof MAX_COMMUTE_MIN)[number]))).toEqual([
+      30,
+      45,
+      60,
+      null,
+    ]);
   });
 });
 

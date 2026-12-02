@@ -33,6 +33,22 @@ export interface ShortlistItem extends Hood {
 
 export type ExcludedReason = "tooFar" | "overBudget" | "noCommute";
 
+/** The results map's legend rows for what's left out (M6c.1), from the reasons actually on the
+ * map: the light grey says what it covers (over the max, over budget, or both), the no-data
+ * grey shows only when some neighbourhood has no commute data. */
+export function outLegend(excluded: Record<string, ExcludedReason>): {
+  light: "tooFar" | "overBudget" | "both" | null;
+  noCommute: boolean;
+} {
+  const reasons = new Set(Object.values(excluded));
+  const far = reasons.has("tooFar");
+  const budget = reasons.has("overBudget");
+  return {
+    light: far && budget ? "both" : far ? "tooFar" : budget ? "overBudget" : null,
+    noCommute: reasons.has("noCommute"),
+  };
+}
+
 export interface Shortlist {
   mode: "budget" | "noBudget" | "room";
   /** Non-empty groups, in display order. */
@@ -49,7 +65,7 @@ export interface Shortlist {
   cheapestHidden: { name: string; rent: number } | null;
   /** Why each neighbourhood left out is out (the map view's popups). */
   excluded: Record<string, ExcludedReason>;
-  /** Rooms: the one citywide figure, and whether it is above the budget (decision 5). */
+  /** Rooms: the one Greater Montréal figure, and whether it is above the budget (decision 5). */
   roomEstimate: number | null;
   roomWarning: boolean;
 }

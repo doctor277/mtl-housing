@@ -102,6 +102,15 @@ CREDIT_FIXES = {
     "Canada Mortgage and Housing Corporation of this product.",
 }
 
+# English texts the owner changed after M5.3a, mapped back to the text the pins were taken
+# with, so every other text stays checked: the room figure is StatCan's Montréal CMA, so
+# "Greater Montréal", not "Montréal-wide" (owner, #26).
+LATER_TEXT_CHANGES = {
+    "Greater Montréal (Montréal CMA) average asking rent for a room, not per neighbourhood": (
+        "Montréal-wide average asking rent for a room, not per neighbourhood"
+    ),
+}
+
 # Fingerprints of the last English-only export (main at 6b88ece), English texts with the two
 # credit fixes applied.
 PINNED = {
@@ -188,7 +197,7 @@ def test_reexport_keeps_every_number(name):
 def test_reexport_keeps_every_english_text_but_the_two_credit_fixes(name):
     if inputs_changed(name):
         pytest.skip("data refreshed since M5.3a: the pinned pre-M5.3a fingerprints no longer apply")
-    got = english_text_fingerprint(load(name))
+    got = english_text_fingerprint(load(name), LATER_TEXT_CHANGES)
     assert got == PINNED[name][1], f"{name}: an English text changed"
 
 

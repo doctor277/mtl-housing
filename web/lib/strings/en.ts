@@ -204,10 +204,13 @@ export const en = {
         `${n} ${n === 1 ? "neighbourhood" : "neighbourhoods"} within ${max} min of ${campus}`,
       /** The minute the island has filled to, shown while it fills. */
       clock: (min: number) => `≤ ${min} min`,
-      /** The grey in the colour key. */
-      overMax: (max: number) => `Over ${max} min, or no data`,
-      /** In the campus buttons' place when the live map gave up (owner, #24). */
-      unavailable: "Map unavailable, use the form below.",
+      /** The light grey in the colour key: reached, but over the max (M6c.1: apart from no data). */
+      overMax: (max: number) => `Over ${max} min`,
+      /** The dark grey in the colour key: residents, but no commute data. */
+      noData: "No commute data",
+      /** In the campus buttons' place when the live map gave up (owner, #24); the form is above
+       * the map since M6c.1. */
+      unavailable: "Map unavailable, use the form above.",
       note: (day: string, start: string, end: string) =>
         `Median transit trip from each neighbourhood, ${start}–${end} on ${day}.`,
     },
@@ -220,6 +223,10 @@ export const en = {
       /** Owner's short form (design review DR5-5, M5.3b). */
       hint: keepItems(["Room: in a shared apartment", "Studio: 1½–2½", "3½: 1 bedroom", "4½: 2 bedrooms"]),
       labels: SIZE_LABELS,
+      /** Shown before the budget once "Room" is picked (owner's wording, M6c.1). StatCan's
+       * figure is for the Montréal CMA, i.e. Greater Montréal. */
+      roomNote: (meta: RentMeta) =>
+        `Rooms: no estimate per neighbourhood. The Greater Montréal average asking rent for a room is ${rentAbout(meta.room.estimate)} a month (Statistics Canada, ${meta.statcan.quarter}).`,
     },
     budget: {
       label: "Budget per month",
@@ -274,13 +281,14 @@ export const en = {
     showMore: (n: number) => `Show ${n} more`,
     showFewer: "Show fewer",
     /** Owner's wording (M4 decision 5); the figure comes from rent.json. */
-    roomNote: (rent: string) => `Room rent: ${rent} citywide, same estimate everywhere`,
+    roomNote: (rent: string) => `Room rent: ${rent} across Greater Montréal, same estimate everywhere`,
     roomWarning: (rent: string) =>
       `Typical room rent (${rent}) is above your budget, and we can’t tell where cheaper rooms are.`,
     hiddenNoCommute: (n: number, campus: string) =>
       `${n} ${n === 1 ? "neighbourhood is" : "neighbourhoods are"} not shown: there is no commute data to ${campus} for ${n === 1 ? "it" : "them"}.`,
     noneWithin: (max: number, campus: string) => `No neighbourhood is within ${max} min of ${campus}.`,
-    tryLonger: "Try a longer max commute.",
+    /** The button under "no neighbourhood within" (M6c.1): the same search, next max commute. */
+    tryMax: (min: MaxCommute) => `Try ${min} min`,
     noCommuteData: (campus: string) => `There is no commute data to ${campus} for these neighbourhoods.`,
     noneFits: (n: number, max: number, pct: number) =>
       n === 1
@@ -340,7 +348,7 @@ export const en = {
     dataLine: (meta: RentMeta) =>
       `Data: CMHC (${meta.cmhc.period}) and Statistics Canada’s experimental asking rents (${meta.statcan.quarter}).`,
     roomLine: (meta: RentMeta) =>
-      `Room: ${rentAbout(meta.room.estimate)} a month: Montréal-wide average asking rent for a room, not specific to this neighbourhood (Statistics Canada, ${meta.statcan.quarter}).`,
+      `Room: ${rentAbout(meta.room.estimate)} a month: Greater Montréal average asking rent for a room, not specific to this neighbourhood (Statistics Canada, ${meta.statcan.quarter}).`,
     classRanges: rentClassRanges,
     classPct: rentClassPct,
     sizeLabel: (size: Exclude<BedroomType, "3br_plus">) => SIZE_LABELS[size],
@@ -419,7 +427,7 @@ export const en = {
       budget: (pct: number) =>
         `With a budget, they are grouped: within your budget, slightly over (up to ${pct}% over) and not enough data. Neighbourhoods more than ${pct}% over are left out, and the page says how many. The rent compared is the rounded one you see.`,
       noBudget: "Without a budget, they are listed by commute.",
-      rooms: "Rooms have one citywide figure, so they are listed by commute and the budget doesn’t filter them.",
+      rooms: "Rooms have one Greater Montréal figure, so they are listed by commute and the budget doesn’t filter them.",
     },
     /** One line pointing to /sources (owner, M5 decision 13). */
     sources: {
@@ -503,7 +511,7 @@ export const en = {
       coverage:
         "CMHC covers purpose-built rental buildings with at least 3 units: not condos rented out by their owners, and not rooms.",
       rooms: (amount: string, quarter: string) =>
-        `Rooms have one Montréal-wide figure, ${amount} a month (Statistics Canada, ${quarter}), so they can’t be compared by neighbourhood.`,
+        `Rooms have one Greater Montréal figure, ${amount} a month (Statistics Canada, ${quarter}), so they can’t be compared by neighbourhood.`,
       crosswalkLead:
         "CMHC’s areas don’t follow the city’s neighbourhoods, so each neighbourhood is matched to CMHC’s areas through census tracts. Notes on that match:",
       /** A note about one neighbourhood: "Baie-D'Urfé: Linked to …" (text from rent.json). */
@@ -563,7 +571,7 @@ export const en = {
       notAffiliated: "Not affiliated with UdeM, McGill, Concordia, STM, REM, exo, CMHC or Statistics Canada.",
       /** Owner, M6a. Facts from Vercel's Web Analytics privacy page (checked 2026-11-30). */
       analytics:
-        "Visits are counted with Vercel Web Analytics: no cookies, and no data that identifies you. Visitors are told apart by a code that resets every 24 hours, and only totals are kept.",
+        "Visits are counted with Vercel Web Analytics: no cookies, and no data that identifies you. Visitors are told apart by a code that resets every 24 hours, and only totals are kept. Only the page is recorded, never what you searched for.",
       /** Followed by the address as a mailto link (owner, M6a). */
       contactLead: "Questions or corrections: ",
     },
@@ -576,7 +584,12 @@ export const en = {
     rentLegend: (size: string) => `Rent for a ${size}, compared with the Montréal asking rent`,
     inResults: "In your results: dark outline",
     pin: "Pin: the campus building the times are measured to",
-    notInResults: "Not in your results",
+    /** The light grey (M6c.1: apart from "no commute data"): over the max commute, and while
+     * the budget still hides neighbourhoods, over budget too. */
+    notInResults: (max: number, kind: "tooFar" | "overBudget" | "both") =>
+      kind === "both" ? `Over ${max} min, or over budget` : kind === "tooFar" ? `Over ${max} min` : "Over budget",
+    /** The no-data grey: no commute time to this campus. */
+    noCommuteData: "No commute data",
     showDetails: "Show details",
     /** Popup line for a neighbourhood in the results: "27 min · ≈ $1,225". */
     numbers: (minutes: string, rent: string | null) => (rent ? `${minutes} · ${rent}` : minutes),

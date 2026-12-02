@@ -175,7 +175,7 @@ describe("texts", () => {
       "Data: CMHC (October 2025) and Statistics Canada’s experimental asking rents (2026 Q2).",
     );
     expect(roomLine(META)).toBe(
-      "Room: ≈ $500 a month: Montréal-wide average asking rent for a room, not specific to this neighbourhood (Statistics Canada, 2026 Q2).",
+      "Room: ≈ $500 a month: Greater Montréal average asking rent for a room, not specific to this neighbourhood (Statistics Canada, 2026 Q2).",
     );
   });
 });

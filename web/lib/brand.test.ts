@@ -4,7 +4,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { WORDMARK } from "../app/_site/Wordmark";
 import { BRAND_COLOUR, NEUTRAL_COLOUR, PAPER_COLOUR } from "./brand";
-import { type CommuteFile, rippleCount, rippleMedians } from "./commute";
+import { type CommuteFile, rippleCount, rippleMedians, rippleNoData } from "./commute";
+import type { RentMeta } from "./rent";
 import { getStrings } from "./strings";
 
 const css = readFileSync(fileURLToPath(new URL("../app/globals.css", import.meta.url)), "utf8");
@@ -42,6 +43,30 @@ describe("commute ripple", () => {
     expect(rippleCount([44.6, 45.4], 45)).toBe(2);
     expect(rippleCount([45.5], 45)).toBe(0);
     expect(rippleCount([45.4, 45.5, 60], 45)).toBe(1);
+  });
+
+  it("counts no commute data apart from over the trip limit (M6c.1)", () => {
+    const file = {
+      results: {
+        a: { z: { median: 12.4, over_max: [] } },
+        b: { z: { median: null, over_max: ["median"] } }, // over the trip limit: "over the max"
+        c: { z: { median: null, over_max: [] } }, // no data
+        d: {}, // no result for this campus: no data
+      },
+    } as unknown as CommuteFile;
+    expect(rippleNoData(file, ["a", "b", "c", "d"], "z")).toBe(2);
+    expect(rippleNoData(file, ["a", "b"], "z")).toBe(0);
+  });
+
+  it("words the room note as the owner approved (M6c.1)", () => {
+    // Fake meta with the shape rent.json has; the quarter is spelled the site's way in French.
+    const meta = { room: { estimate: 725 }, statcan: { quarter: "2026 Q2" } } as unknown as RentMeta;
+    expect(getStrings("en").form.size.roomNote(meta)).toBe(
+      "Rooms: no estimate per neighbourhood. The Greater Montréal average asking rent for a room is ≈ $725 a month (Statistics Canada, 2026 Q2).",
+    );
+    expect(getStrings("fr").form.size.roomNote(meta)).toBe(
+      "Chambres : pas d’estimation par quartier. Le loyer moyen demandé pour une chambre dans le Grand Montréal est d’environ 725 $ par mois (Statistique Canada, 2e trimestre de 2026).",
+    );
   });
 
   it("says one neighbourhood, not one neighbourhoods (owner, M6a.2)", () => {

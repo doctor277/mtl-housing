@@ -99,13 +99,18 @@ Chosen from two options (`docs/design-options/m6a-2/OPTIONS.md`): option B.
 - **Wordmark:** "Habiter" in bold ink, then "MTL" in white caps on a plum tag (4 px radius,
   half the control radius, so it reads as a label, not a button). The same in both languages;
   the link's accessible name is "Habiter MTL".
-- **Commute ripple (the first screen's signature moment):** under the intro, three campus
-  buttons, the island, then the max-commute slider, the live count in semibold ("46 quartiers
-  à 45 min ou moins de l’UdeM"), a swatch key of only the colours on screen plus the grey, a
-  one-line data note and the credit line.
+- **Commute ripple (the first screen's signature moment):** right below the search form (the
+  form comes first, under the intro, so a phone shows it on first load: M6c.1, owner), three
+  campus buttons, the island (9:4, shorter than M6a.2's 9:5), then the max-commute slider, the
+  live count in semibold ("46 quartiers à 45 min ou moins de l’UdeM"), a swatch key of only
+  the colours on screen plus the greys, a one-line data note and the credit line.
   - The island is always drawn: one neutral grey (`--color-line`) for anything not lit (not
-    reached yet, over the max, no residents or no data), white edges. Colour means "reached,
-    and within the max" (Impeccable).
+    reached yet, or over the max), white edges. Colour means "reached, and within the max"
+    (Impeccable). Neighbourhoods with residents but no commute data are the maps' no-data
+    grey from the start, with their own key entry: "over the max" and "no commute data" are
+    never one swatch (M6c.1). The results map splits its grey the same way. The park nobody
+    lives in (Parc Jean-Drapeau) looks as on the results map, light grey with a dashed dark
+    outline, keyed "No residents (park)" (owner, #26).
   - Choosing a campus lights the island up neighbourhood by neighbourhood in order of their
     median commute, in their true colours, over 1.8 s (ease-out) out to the highest median,
     with a small "≤ N min" clock while it fills; then what is over the max fades to grey over
@@ -123,9 +128,10 @@ Chosen from two options (`docs/design-options/m6a-2/OPTIONS.md`): option B.
     live map's end state. MapLibre and `hero.json` load in the background. While they load, a
     choice the picture doesn't show (another campus or max) shows "loading" instead.
   - If they fail, take over 8 s, or data saver is on, the static picture stays with its count
-    and key (UdeM, 45 min). Nothing moves (owner): "Map unavailable, use the form below." takes
-    the campus buttons' place at their height, and the slider stays, disabled at 45 min, since
-    the picture can't follow it. The form below still has every choice.
+    and key (UdeM, 45 min). Nothing moves (owner): "Map unavailable, use the form above." takes
+    the campus buttons' place at their height (their "Show commutes to" label stays), and the
+    slider stays, disabled at 45 min, since the picture can't follow it. The form above still
+    has every choice.
   - No basemap: the island's own outlines on the page colour. Measured at phone size: 61 fps,
     and 53–60 fps with the CPU slowed 4× (owner's bar: 30).
   - Reduced motion: no ripple; the final state at once.

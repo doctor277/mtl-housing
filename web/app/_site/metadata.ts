@@ -15,6 +15,9 @@ export function siteMetadata(lang: Lang): Metadata {
     metadataBase: SITE_URL,
     title: s.meta.title,
     description: s.meta.description,
+    // Links and loads carry our origin only, never a page's query string: a search lives in
+    // it, and analytics may read the referrer (M6c.1, with lib/analytics.ts).
+    referrer: "strict-origin",
     openGraph: {
       title: s.meta.title,
       description: s.meta.description,

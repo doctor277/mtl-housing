@@ -36,7 +36,7 @@ second view the user switches to, never the first screen (owner, M4).
 
 ## Capabilities and Constraints
 
-- Sizes: Room, Studio, 3½, 4½. Room rent is one citywide figure, the same everywhere.
+- Sizes: Room, Studio, 3½, 4½. Room rent is one Greater Montréal figure, the same everywhere.
 - Budget is optional; with none, results are sorted by commute without budget groups.
 - Max commute: 20 / 30 / 45 / 60 min buttons, a hard filter.
 - No accounts, no sign-up. Visits are counted with Vercel Web Analytics (owner, M6a): no

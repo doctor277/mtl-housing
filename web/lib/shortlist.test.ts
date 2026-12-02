@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { CampusResult, CommuteFile } from "./commute";
 import type { BedroomType, LabelKey, RentEntry, RentFile } from "./rent";
 import type { Search } from "./search";
-import { type Hood, buildShortlist, rentGroup } from "./shortlist";
+import { type Hood, buildShortlist, outLegend, rentGroup } from "./shortlist";
 
 // Clearly fake fixtures (CLAUDE.md): quartiers "A", "B", …; campus "z".
 const CAMPUS = "z";
@@ -231,5 +231,15 @@ describe("buildShortlist", () => {
     const { hoods, commute, rent } = fixture([["A", 31.6, 1375]]);
     const [item] = buildShortlist(hoods, commute, rent, search(), "commute").groups[0].items;
     expect(item).toMatchObject({ id: "A", name: "Quartier A", minutes: 32, rent: 1375, label: "neighbourhood" });
+  });
+});
+
+describe("outLegend (M6c.1)", () => {
+  it("names only the reasons on the map", () => {
+    expect(outLegend({})).toEqual({ light: null, noCommute: false });
+    expect(outLegend({ A: "tooFar" })).toEqual({ light: "tooFar", noCommute: false });
+    expect(outLegend({ A: "overBudget" })).toEqual({ light: "overBudget", noCommute: false });
+    expect(outLegend({ A: "tooFar", B: "overBudget", C: "noCommute" })).toEqual({ light: "both", noCommute: true });
+    expect(outLegend({ C: "noCommute" })).toEqual({ light: null, noCommute: true });
   });
 });

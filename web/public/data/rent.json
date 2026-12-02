@@ -1,7 +1,7 @@
 {
  "meta": {
   "method_version": "1.0",
-  "generated_at": "2026-11-25T18:59:35",
+  "generated_at": "2026-12-02T15:34:10",
   "currency": "CAD",
   "per": "month",
   "rounding": {
@@ -56,7 +56,7 @@
   },
   "room": {
    "estimate": 725,
-   "scope": "Montréal-wide average asking rent for a room, not per neighbourhood"
+   "scope": "Greater Montréal (Montréal CMA) average asking rent for a room, not per neighbourhood"
   },
   "min_coverage": 0.8,
   "label_keys": {

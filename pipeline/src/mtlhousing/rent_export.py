@@ -277,7 +277,10 @@ def build_rent(
         },
         "room": {
             "estimate": round_rent(float(room["value"])),
-            "scope": "Montréal-wide average asking rent for a room, not per neighbourhood",
+            "scope": (
+                "Greater Montréal (Montréal CMA) average asking rent for a room, "
+                "not per neighbourhood"
+            ),
         },
         "min_coverage": config.RENT_MIN_COVERAGE,
         "label_keys": LABEL_MEANINGS,

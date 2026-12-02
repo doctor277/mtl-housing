@@ -1,14 +1,15 @@
 "use client";
 
 // The results' map view (M4.3): the same neighbourhoods as the list, coloured by commute or
-// rent; everything else is grey ("Not in your results") and its popup says why. The map is
+// rent; everything else is grey (light grey over the max, the no-data grey without commute data,
+// M6c.1) and its popup says why. The map is
 // never the default view (M4 decision 9); the list stays one tap away. Wording: lib/strings.
 
 import { useMemo, useState } from "react";
-import { BIN_UPPER_MIN, COMMUTE_COLOURS, NO_RESIDENTS_COLOUR, NOT_IN_RESULTS_COLOUR } from "@/lib/legend";
+import { BIN_UPPER_MIN, COMMUTE_COLOURS, NO_DATA_COLOUR, NO_RESIDENTS_COLOUR, NOT_IN_RESULTS_COLOUR } from "@/lib/legend";
 import { BIN_PCT, binEdges, type LabelKey, RENT_COLOURS, RENT_FILL_OPACITY, RENT_NO_DATA_COLOUR, type ShownSize } from "@/lib/rent";
 import type { Lang } from "@/lib/localized";
-import { type ExcludedReason, type GroupKey, SLIGHTLY_OVER_PCT } from "@/lib/shortlist";
+import { type ExcludedReason, type GroupKey, outLegend, SLIGHTLY_OVER_PCT } from "@/lib/shortlist";
 import { getStrings } from "@/lib/strings";
 import QuartierMap, { CAMPUS_MARKER_COLOUR, escapeHtml, type Mode } from "../../QuartierMap";
 
@@ -71,7 +72,7 @@ export default function ResultsMap({
   lang: Lang;
   campus: string;
   campusLabel: string;
-  /** null for rooms: one citywide figure, so the map colours by commute only. */
+  /** null for rooms: one Greater Montréal figure, so the map colours by commute only. */
   size: ShownSize | null;
   maxCommute: number;
   maxTripMin: number;
@@ -135,6 +136,7 @@ export default function ResultsMap({
   const shownClasses = BIN_UPPER_MIN.findIndex((u) => u >= maxCommute) + 1;
   const rentRanges = size && rentLevel ? strings.rent.classRanges(binEdges(rentLevel, rentStep), rentStep) : [];
   const rentPct = strings.rent.classPct(BIN_PCT);
+  const out = outLegend(excluded);
 
   const modeButton = (key: Mode, label: string) => (
     <button
@@ -204,7 +206,16 @@ export default function ResultsMap({
             label={t.pin}
             wide
           />
-          <LegendRow swatch={<Swatch colour={NOT_IN_RESULTS_COLOUR} />} label={t.notInResults} />
+          {/* Over the max apart from no commute data (M6c.1), each only when the map has some. */}
+          {out.light && (
+            <LegendRow swatch={<Swatch colour={NOT_IN_RESULTS_COLOUR} />} label={t.notInResults(maxCommute, out.light)} />
+          )}
+          {out.noCommute && (
+            <LegendRow
+              swatch={<Swatch colour={NO_DATA_COLOUR} opacity={mode === "rent" && size ? RENT_FILL_OPACITY : 0.6} />}
+              label={t.noCommuteData}
+            />
+          )}
           <LegendRow
             swatch={
               <span

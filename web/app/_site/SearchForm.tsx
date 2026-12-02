@@ -71,6 +71,7 @@ export default function SearchForm({
   submitLabel,
   className = "mt-8",
   id,
+  roomNote,
 }: {
   lang: Lang;
   campuses: Option[];
@@ -83,11 +84,14 @@ export default function SearchForm({
   /** For the first screen's commute ripple, which keeps its campus and max commute in step
    * with this form's radios (M6a.2). */
   id?: string;
+  /** The Greater Montréal room benchmark (strings form.size.roomNote), shown before the budget
+   * once "Room" is picked (M6c.1). */
+  roomNote: string;
 }) {
   const s = getStrings(lang);
   const t = s.form;
   return (
-    <Form id={id} action={PATHS[lang].results} className={`flex flex-col gap-8 ${className}`}>
+    <Form id={id} action={PATHS[lang].results} className={`group/form flex flex-col gap-8 ${className}`}>
       {sort !== "commute" && <input type="hidden" name="sort" value={sort} />}
       <Choice
         name="campus"
@@ -104,6 +108,11 @@ export default function SearchForm({
         columns="grid-cols-4"
         checked={initial?.size}
       />
+      {/* CSS only (:has), so it works without JavaScript too. Rooms have no neighbourhood
+          estimate, so the budget can't filter them: this says so before the budget field. */}
+      <p className="-mt-4 hidden max-w-prose text-sm group-has-[input[name=size][value=room]:checked]/form:block">
+        {roomNote}
+      </p>
       <div>
         <label htmlFor="budget" className="font-semibold">
           {t.budget.label} <span className="font-normal text-ink-muted">({t.budget.optional})</span>
