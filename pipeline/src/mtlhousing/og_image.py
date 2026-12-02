@@ -76,6 +76,15 @@ class Layout:
     pin_area: float  # marker area in points² (1 pt = 100/72 px at 100 dpi)
     pin_ring: float
     edge: float
+    # Settled at a max commute (the ripple's first paint): neighbourhoods over it, and those
+    # without data or residents, in the island's neutral grey; None draws every class.
+    max_min: int | None = None
+
+
+# The ripple's neutral island (--color-line, web/lib/brand.ts NEUTRAL_COLOUR).
+NEUTRAL = "#e2e8f0"
+# The first screen's starting max commute: the example search's (web/lib/search.ts).
+HERO_MAX_MIN = 45
 
 
 # The link preview: a pin about 46 px across, so it still reads at the ~300 px of a chat
@@ -83,7 +92,9 @@ class Layout:
 PREVIEW = Layout(SIZE_PX, (0.02, 0.03, 0.96, 0.94), 1000, 4, 0.8)
 # The first screen's hero (M6a.2, owner): the island alone, cropped tight, shown about 358 px
 # wide on a phone (half of 720, for sharp 2× screens), so the pin is about 16 px there.
-HERO = Layout((720, 400), (0.0, 0.01, 1.0, 0.98), 520, 3, 0.6)
+# It is drawn settled at HERO_MAX_MIN, so first paint equals the live ripple's end state and
+# matches the key under it (Impeccable, M6a.2); white edges as on the live map.
+HERO = Layout((720, 400), (0.0, 0.01, 1.0, 0.98), 520, 3, 0.6, HERO_MAX_MIN)
 HERO_TARGET = config.REPO_ROOT / "web" / "public" / "images" / "commute-udem-hero.png"
 
 
@@ -96,10 +107,19 @@ def render(
     gdf = gpd.read_file(geojson)
     commute = json.loads(commute_json.read_text(encoding="utf-8"))
     results = commute["results"]
+
+    def colour(qid: str, no_residents: bool) -> str:
+        r = results.get(qid, {}).get(CAMPUS)
+        if layout.max_min is None:
+            return NO_RESIDENTS_COLOUR if no_residents else commute_colour(r)
+        within = not no_residents and r and r["median"] is not None
+        return commute_colour(r) if within and r["median"] <= layout.max_min + 0.5 else NEUTRAL
+
     gdf["colour"] = [
-        NO_RESIDENTS_COLOUR if nr else commute_colour(results.get(qid, {}).get(CAMPUS))
+        colour(qid, nr)
         for qid, nr in zip(gdf["id"], gdf["no_residents"].fillna(False), strict=True)
     ]
+    edge_colour = PAPER if layout.max_min is None else "#ffffff"
     gdf = gdf.to_crs(PROJECTED_CRS)
     dest = commute["meta"]["campuses"][CAMPUS]["destinations"][0]
     pin = gpd.GeoSeries([Point(dest["lon"], dest["lat"])], crs=4326).to_crs(PROJECTED_CRS)
@@ -108,7 +128,7 @@ def render(
     fig = plt.figure(figsize=(w / DPI, h / DPI), dpi=DPI, facecolor=PAPER)
     ax = fig.add_axes(layout.axes)
     ax.set_facecolor(PAPER)
-    gdf.plot(ax=ax, color=gdf["colour"], edgecolor=PAPER, linewidth=layout.edge)
+    gdf.plot(ax=ax, color=gdf["colour"], edgecolor=edge_colour, linewidth=layout.edge)
     ax.scatter(
         pin.x,
         pin.y,

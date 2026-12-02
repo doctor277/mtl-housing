@@ -97,11 +97,15 @@ export default function CommuteRipple({
   }, [campus, max]);
 
   const byKey = useMemo(() => new Map(campuses.map((c) => [c.key, c])), [campuses]);
-  const chosen = byKey.get(campus) ?? campuses[0];
-  const count = chosen.medians.filter((m) => m <= max + 0.5).length;
+  // On fallback the static picture is all there is: its campus, settled at the starting max
+  // (the pipeline draws it so), and the count and key describe exactly that (Impeccable).
+  const shownCampus = phase === "static" ? staticCampus : campus;
+  const shownMax = phase === "static" ? initialMax : max;
+  const chosen = byKey.get(shownCampus) ?? campuses[0];
+  const count = chosen.medians.filter((m) => m <= shownMax + 0.5).length;
   const classLabels = s.commute.classLabels(BIN_UPPER_MIN, maxTripMin);
   const shownClasses = BIN_UPPER_MIN.map((u, i) => ({ u, colour: COMMUTE_COLOURS[i], label: classLabels[i] })).filter(
-    (c) => c.u <= max,
+    (c) => c.u <= shownMax,
   );
 
   // The map's paint rule for one campus: reached and (still rippling, or within the max) → the
@@ -316,7 +320,8 @@ export default function CommuteRipple({
   }, [max]);
 
   const index = Math.max(0, maxOptions.indexOf(max));
-  const picture = phase !== "live" && (phase === "loading" ? campus === staticCampus : true);
+  // The static picture shows only what it is: its campus at the starting max.
+  const picture = phase === "static" || (phase === "loading" && campus === staticCampus && max === initialMax);
   return (
     <section aria-label={t.sectionLabel} className="mt-5">
       {phase !== "static" && (
@@ -341,11 +346,11 @@ export default function CommuteRipple({
       <div
         className={`relative aspect-[9/5] overflow-hidden rounded-control border border-line bg-paper ${phase !== "static" ? "mt-3" : ""}`}
       >
-        {/* The static picture: first paint, and the fallback (UdeM's only). */}
+        {/* The static picture: first paint, and the fallback. */}
         <div className={picture ? "" : "invisible"}>{children}</div>
-        {!picture && phase !== "live" && (
+        {!picture && phase === "loading" && (
           <p className="absolute inset-0 flex items-center justify-center px-4 text-center text-sm text-ink-muted">
-            {phase === "loading" ? s.map.loadingMap : t.unavailable(chosen.label)}
+            {s.map.loadingMap}
           </p>
         )}
         <div
@@ -362,36 +367,41 @@ export default function CommuteRipple({
         />
       </div>
       <div className="mt-3">
-        <div className="flex justify-between font-semibold">
-          <span id="ripple-max-label">{s.form.maxCommute.legend}</span>
-          <span aria-hidden="true" className="tabular-nums">
-            {s.form.maxCommute.option(max)}
-          </span>
-        </div>
-        <input
-          id="ripple-max"
-          type="range"
-          min={0}
-          max={maxOptions.length - 1}
-          step={1}
-          value={index}
-          disabled={!hydrated}
-          aria-labelledby="ripple-max-label"
-          aria-valuetext={s.form.maxCommute.option(max)}
-          onChange={(e) => {
-            const m = maxOptions[Number(e.target.value)];
-            setMax(m);
-            writeForm("max", String(m));
-          }}
-          className="h-11 w-full accent-ink"
-        />
-        <div aria-hidden="true" className="-mt-1 flex justify-between text-xs text-ink-muted tabular-nums">
-          {maxOptions.map((m) => (
-            <span key={m}>{m}</span>
-          ))}
-        </div>
-        <p className="mt-3 font-semibold" aria-live="polite">
-          {t.count(count, max, chosen.label)}
+        {/* On fallback the picture can't follow the slider, so the slider steps aside too. */}
+        {phase !== "static" && (
+          <>
+            <div className="flex justify-between font-semibold">
+              <span id="ripple-max-label">{s.form.maxCommute.legend}</span>
+              <span aria-hidden="true" className="tabular-nums">
+                {s.form.maxCommute.option(max)}
+              </span>
+            </div>
+            <input
+              id="ripple-max"
+              type="range"
+              min={0}
+              max={maxOptions.length - 1}
+              step={1}
+              value={index}
+              disabled={!hydrated}
+              aria-labelledby="ripple-max-label"
+              aria-valuetext={s.form.maxCommute.option(max)}
+              onChange={(e) => {
+                const m = maxOptions[Number(e.target.value)];
+                setMax(m);
+                writeForm("max", String(m));
+              }}
+              className="h-11 w-full accent-ink"
+            />
+            <div aria-hidden="true" className="-mt-1 flex justify-between text-xs text-ink-muted tabular-nums">
+              {maxOptions.map((m) => (
+                <span key={m}>{m}</span>
+              ))}
+            </div>
+          </>
+        )}
+        <p className={`font-semibold ${phase !== "static" ? "mt-3" : ""}`} aria-live="polite">
+          {t.count(count, shownMax, chosen.label)}
         </p>
         {/* The colour key: only the colours on screen (Impeccable, M6a.2). */}
         <ul role="list" className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
@@ -403,7 +413,7 @@ export default function CommuteRipple({
           ))}
           <li className="flex items-center gap-1.5">
             <span aria-hidden="true" className="size-3 rounded-sm" style={{ background: NEUTRAL_COLOUR }} />
-            {t.overMax(max)}
+            {t.overMax(shownMax)}
           </li>
         </ul>
         <p className="mt-2 text-sm text-ink-muted">{t.note(day, departure.start, departure.end)}</p>

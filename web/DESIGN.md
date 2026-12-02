@@ -116,12 +116,15 @@ Chosen from two options (`docs/design-options/m6a-2/OPTIONS.md`): option B.
   - One plum pin per campus, its first building, in the live map and the static picture alike.
   - It is a picture of the data, not a map control: no pan, zoom or popups; the results map
     stays the place to explore (M4).
-  - First paint is the static picture (the same island, UdeM, from the pipeline's og-image
-    step); MapLibre and `hero.json` load in the background. If they fail, take over 8 s, or
-    data saver is on, the static picture stays; the slider, count and key keep working (no map
-    needed) and only the campus buttons step aside.
+  - First paint is the static picture: the same island, UdeM, drawn by the pipeline's og-image
+    step already settled at the starting max (45 min, the example search's), so it equals the
+    live map's end state. MapLibre and `hero.json` load in the background. While they load, a
+    choice the picture doesn't show (another campus or max) shows "loading" instead.
+  - If they fail, take over 8 s, or data saver is on, the static picture stays with its count
+    and key (UdeM, 45 min); the campus buttons and the slider step aside, since the picture
+    can't follow them (Impeccable). The form below still has every choice.
   - No basemap: the island's own outlines on the page colour. Measured at phone size: 61 fps,
-    and 51–58 fps with the CPU slowed 4× (owner's bar: 30).
+    and 53–60 fps with the CPU slowed 4× (owner's bar: 30).
   - Reduced motion: no ripple; the final state at once.
 
 **JavaScript.** The first screen's form submits without it. The results page needs it: the

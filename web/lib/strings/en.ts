@@ -208,8 +208,6 @@ export const en = {
       clock: (min: number) => `≤ ${min} min`,
       /** The grey in the colour key. */
       overMax: (max: number) => `Over ${max} min, or no data`,
-      /** The live map couldn't load and the static picture is another campus's. */
-      unavailable: (campus: string) => `The map of commutes to ${campus} couldn’t load.`,
       note: (day: string, start: string, end: string) =>
         `Median transit trip from each neighbourhood, ${start}–${end} on ${day}.`,
     },

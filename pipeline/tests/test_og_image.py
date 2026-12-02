@@ -22,6 +22,10 @@ def test_classes_and_colours_are_the_sites():
     css = (WEB / "app" / "globals.css").read_text(encoding="utf-8")
     assert f"--color-paper: {og_image.PAPER};" in css
     assert f"--color-brand: {og_image.BRAND};" in css  # the campus pin (M6a.2)
+    assert f"--color-line: {og_image.NEUTRAL};" in css  # the ripple's neutral island
+    # The static first paint is settled at the example search's max commute (M6a.2).
+    search = (WEB / "lib" / "search.ts").read_text(encoding="utf-8")
+    assert f"maxCommute: {og_image.HERO_MAX_MIN} }};" in search
     assert f'CAMPUS_MARKER_COLOUR = "{og_image.INK}"' in (
         WEB / "app" / "QuartierMap.tsx"
     ).read_text(encoding="utf-8")
