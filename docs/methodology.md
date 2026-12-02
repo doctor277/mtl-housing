@@ -297,6 +297,7 @@ These lines are added to the detail line when they apply:
 - **Under every estimate** (owner's wording, M3): "Estimate based on average rents, adjusted to current Montréal asking rents. Not a listing, and possibly low in areas with many long-time tenants." It replaces the earlier line, which also gave the dates.
 - **Data dates, once in the rent legend:** "Data: CMHC (October 2025) and Statistics Canada's experimental asking rents (2026 Q2)."
 - **Room:** "≈ $725 a month: Montréal-wide average asking rent for a room, not specific to this neighbourhood (Statistics Canada, 2026 Q2)."
+- **Room, in the search form** (owner's wording, M6c.1), once "Room" is picked: "Rooms: no estimate per neighbourhood. The Greater Montréal average asking rent for a room is ≈ $725 a month (Statistics Canada, 2026 Q2)." StatCan's figure is for the Montréal CMA, which is Greater Montréal.
 
 **Shares shown.** The per-area shares are shown **raw**, as in `rent.json`: each CMHC area's share of the neighbourhood's rental units, with no re-weighting for display. When coverage is under 100%, they add up to the coverage, not to 100%.
 - In a split, each share carries that area's own rating: "Weighted average of CMHC areas Villeray (89%, rated very good) and Parc-Extension (11%, rated good), by rental units." A grade d area reads `rated "use with caution"`, quoted as everywhere else. Shares are whole percents, or one decimal when coverage is under 100% (no current split is).

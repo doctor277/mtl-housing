@@ -126,9 +126,10 @@ Chosen from two options (`docs/design-options/m6a-2/OPTIONS.md`): option B.
     live map's end state. MapLibre and `hero.json` load in the background. While they load, a
     choice the picture doesn't show (another campus or max) shows "loading" instead.
   - If they fail, take over 8 s, or data saver is on, the static picture stays with its count
-    and key (UdeM, 45 min). Nothing moves (owner): "Map unavailable, use the form below." takes
-    the campus buttons' place at their height, and the slider stays, disabled at 45 min, since
-    the picture can't follow it. The form below still has every choice.
+    and key (UdeM, 45 min). Nothing moves (owner): "Map unavailable, use the form above." takes
+    the campus buttons' place at their height (their "Show commutes to" label stays), and the
+    slider stays, disabled at 45 min, since the picture can't follow it. The form above still
+    has every choice.
   - No basemap: the island's own outlines on the page colour. Measured at phone size: 61 fps,
     and 53–60 fps with the CPU slowed 4× (owner's bar: 30).
   - Reduced motion: no ripple; the final state at once.

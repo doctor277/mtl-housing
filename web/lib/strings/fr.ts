@@ -614,8 +614,12 @@ export const fr: Strings = {
     rentLegend: (size: string) => `Loyer d’un ${size.toLowerCase()}, comparé au loyer demandé à Montréal`,
     inResults: `Dans vos résultats${NB}: contour foncé`,
     pin: `Épingle${NB}: le pavillon du campus vers lequel les temps sont mesurés`,
-    notInResults: (max: number, overBudget: boolean) =>
-      overBudget ? `Plus de ${max}${NB}min, ou au-dessus du budget` : `Plus de ${max}${NB}min`,
+    notInResults: (max: number, kind: "tooFar" | "overBudget" | "both") =>
+      kind === "both"
+        ? `Plus de ${max}${NB}min, ou au-dessus du budget`
+        : kind === "tooFar"
+          ? `Plus de ${max}${NB}min`
+          : "Au-dessus du budget",
     noCommuteData: "Pas de données de trajet",
     showDetails: "Voir les détails",
     numbers: (minutes: string, rent: string | null) => (rent ? `${minutes} · ${rent}` : minutes),

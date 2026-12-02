@@ -9,7 +9,7 @@ import { useMemo, useState } from "react";
 import { BIN_UPPER_MIN, COMMUTE_COLOURS, NO_DATA_COLOUR, NO_RESIDENTS_COLOUR, NOT_IN_RESULTS_COLOUR } from "@/lib/legend";
 import { BIN_PCT, binEdges, type LabelKey, RENT_COLOURS, RENT_FILL_OPACITY, RENT_NO_DATA_COLOUR, type ShownSize } from "@/lib/rent";
 import type { Lang } from "@/lib/localized";
-import { type ExcludedReason, type GroupKey, SLIGHTLY_OVER_PCT } from "@/lib/shortlist";
+import { type ExcludedReason, type GroupKey, outLegend, SLIGHTLY_OVER_PCT } from "@/lib/shortlist";
 import { getStrings } from "@/lib/strings";
 import QuartierMap, { CAMPUS_MARKER_COLOUR, escapeHtml, type Mode } from "../../QuartierMap";
 
@@ -136,7 +136,7 @@ export default function ResultsMap({
   const shownClasses = BIN_UPPER_MIN.findIndex((u) => u >= maxCommute) + 1;
   const rentRanges = size && rentLevel ? strings.rent.classRanges(binEdges(rentLevel, rentStep), rentStep) : [];
   const rentPct = strings.rent.classPct(BIN_PCT);
-  const outReasons = new Set(Object.values(excluded));
+  const out = outLegend(excluded);
 
   const modeButton = (key: Mode, label: string) => (
     <button
@@ -207,13 +207,10 @@ export default function ResultsMap({
             wide
           />
           {/* Over the max apart from no commute data (M6c.1), each only when the map has some. */}
-          {(outReasons.has("tooFar") || outReasons.has("overBudget")) && (
-            <LegendRow
-              swatch={<Swatch colour={NOT_IN_RESULTS_COLOUR} />}
-              label={t.notInResults(maxCommute, outReasons.has("overBudget"))}
-            />
+          {out.light && (
+            <LegendRow swatch={<Swatch colour={NOT_IN_RESULTS_COLOUR} />} label={t.notInResults(maxCommute, out.light)} />
           )}
-          {outReasons.has("noCommute") && (
+          {out.noCommute && (
             <LegendRow
               swatch={<Swatch colour={NO_DATA_COLOUR} opacity={mode === "rent" && size ? RENT_FILL_OPACITY : 0.6} />}
               label={t.noCommuteData}

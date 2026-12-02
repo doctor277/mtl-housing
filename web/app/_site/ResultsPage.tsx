@@ -13,6 +13,7 @@ import type { Lang } from "@/lib/localized";
 import { PATHS } from "@/lib/routes";
 import {
   MAX_COMMUTE_MIN,
+  nextMaxCommute,
   parseOpen,
   parseSearch,
   parseSort,
@@ -228,9 +229,15 @@ async function ResultsBody({ lang, searchParams }: { lang: Lang; searchParams: P
   // Cheapest first only with a budget and something to sort (decisions 1, 8).
   const sortable = list.mode === "budget" && list.groups.some((g) => g.key !== "noData");
   // No results: one tap to the same search with the next max commute (M6c.1). None at the
-  // longest: "Change search" is the way out there (owner).
-  const nextMax = MAX_COMMUTE_MIN[MAX_COMMUTE_MIN.indexOf(search.maxCommute) + 1];
-  const tryNext = nextMax !== undefined && (
+  // longest: "Change search" is the way out there (owner). When the budget is what empties
+  // the list, only if the longer commute brings results (pr-reviewer: else it's another
+  // empty page).
+  const nextMax = nextMaxCommute(search.maxCommute);
+  const nextHelps =
+    nextMax !== null &&
+    (list.withinCommute === 0 ||
+      buildShortlist(hoods, commute, rent, { ...search, maxCommute: nextMax }, sort).groups.length > 0);
+  const tryNext = nextMax !== null && nextHelps && (
     <Link
       href={`${resultsPath}?${searchQuery({ ...search, maxCommute: nextMax }, sort, view)}`}
       className="mt-4 inline-flex h-12 items-center rounded-control bg-ink px-6 font-semibold text-white no-underline transition-colors duration-150 ease-out hover:bg-ink-hover active:bg-ink-hover"

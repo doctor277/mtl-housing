@@ -14,6 +14,12 @@ export const SEARCH_SIZES: readonly SearchSize[] = ["room", "studio", "1br", "2b
 export const MAX_COMMUTE_MIN = [20, 30, 45, 60] as const;
 export type MaxCommute = (typeof MAX_COMMUTE_MIN)[number];
 
+/** The next max-commute button after `max`, for "Try {next} min" under no results (M6c.1);
+ * null at the longest (owner: "Change search" only there). */
+export function nextMaxCommute(max: MaxCommute): MaxCommute | null {
+  return MAX_COMMUTE_MIN[MAX_COMMUTE_MIN.indexOf(max) + 1] ?? null;
+}
+
 // Budgets are any whole number of dollars (owner, M4.3). They are compared with the rent as
 // shown, which rent.json has already rounded to $25 (lib/shortlist.ts, rentGroup).
 

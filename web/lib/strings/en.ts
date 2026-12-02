@@ -586,8 +586,8 @@ export const en = {
     pin: "Pin: the campus building the times are measured to",
     /** The light grey (M6c.1: apart from "no commute data"): over the max commute, and while
      * the budget still hides neighbourhoods, over budget too. */
-    notInResults: (max: number, overBudget: boolean) =>
-      overBudget ? `Over ${max} min, or over budget` : `Over ${max} min`,
+    notInResults: (max: number, kind: "tooFar" | "overBudget" | "both") =>
+      kind === "both" ? `Over ${max} min, or over budget` : kind === "tooFar" ? `Over ${max} min` : "Over budget",
     /** The no-data grey: no commute time to this campus. */
     noCommuteData: "No commute data",
     showDetails: "Show details",

@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { WORDMARK } from "../app/_site/Wordmark";
 import { BRAND_COLOUR, NEUTRAL_COLOUR, PAPER_COLOUR } from "./brand";
 import { type CommuteFile, rippleCount, rippleMedians, rippleNoData } from "./commute";
+import type { RentMeta } from "./rent";
 import { getStrings } from "./strings";
 
 const css = readFileSync(fileURLToPath(new URL("../app/globals.css", import.meta.url)), "utf8");
@@ -55,6 +56,17 @@ describe("commute ripple", () => {
     } as unknown as CommuteFile;
     expect(rippleNoData(file, ["a", "b", "c", "d"], 0, "z")).toBe(2);
     expect(rippleNoData(file, ["a", "b"], 1, "z")).toBe(1); // one neighbourhood nobody lives in
+  });
+
+  it("words the room note as the owner approved (M6c.1)", () => {
+    // Fake meta with the shape rent.json has; the quarter is spelled the site's way in French.
+    const meta = { room: { estimate: 725 }, statcan: { quarter: "2026 Q2" } } as unknown as RentMeta;
+    expect(getStrings("en").form.size.roomNote(meta)).toBe(
+      "Rooms: no estimate per neighbourhood. The Greater Montréal average asking rent for a room is ≈ $725 a month (Statistics Canada, 2026 Q2).",
+    );
+    expect(getStrings("fr").form.size.roomNote(meta)).toBe(
+      "Chambres : pas d’estimation par quartier. Le loyer moyen demandé pour une chambre dans le Grand Montréal est d’environ 725 $ par mois (Statistique Canada, 2e trimestre de 2026).",
+    );
   });
 
   it("says one neighbourhood, not one neighbourhoods (owner, M6a.2)", () => {
