@@ -11,6 +11,7 @@ the site's example search. M6a.2 reuses it as the first screen's map.
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from pathlib import Path
 
 import geopandas as gpd
@@ -66,10 +67,29 @@ def commute_colour(result: dict | None) -> str:
     return COMMUTE_COLOURS[-1]
 
 
+@dataclass(frozen=True)
+class Layout:
+    size_px: tuple[int, int]
+    axes: tuple[float, float, float, float]  # map area, as fractions of the image
+    pin_area: float  # marker area in points² (1 pt = 100/72 px at 100 dpi)
+    pin_ring: float
+    edge: float
+
+
+# The link preview: a pin about 46 px across, so it still reads at the ~300 px of a chat
+# preview (about 12 px there; Impeccable, M6a) while the campus's own green shows around it.
+PREVIEW = Layout(SIZE_PX, (0.02, 0.03, 0.96, 0.94), 1000, 4, 0.8)
+# The first screen's hero (M6a.2, owner): the island alone, cropped tight, shown about 358 px
+# wide on a phone (half of 720, for sharp 2× screens), so the pin is about 16 px there.
+HERO = Layout((720, 400), (0.0, 0.01, 1.0, 0.98), 520, 3, 0.6)
+HERO_TARGET = config.REPO_ROOT / "web" / "public" / "images" / "commute-udem-hero.png"
+
+
 def render(
     out: Path,
     geojson: Path = config.WEB_DATA_DIR / "neighbourhoods.geojson",
     commute_json: Path = config.WEB_DATA_DIR / "commute.json",
+    layout: Layout = PREVIEW,
 ) -> None:
     gdf = gpd.read_file(geojson)
     commute = json.loads(commute_json.read_text(encoding="utf-8"))
@@ -82,15 +102,20 @@ def render(
     dest = commute["meta"]["campuses"][CAMPUS]["destinations"][0]
     pin = gpd.GeoSeries([Point(dest["lon"], dest["lat"])], crs=4326).to_crs(PROJECTED_CRS)
 
-    w, h = SIZE_PX
+    w, h = layout.size_px
     fig = plt.figure(figsize=(w / DPI, h / DPI), dpi=DPI, facecolor=PAPER)
-    ax = fig.add_axes((0.02, 0.03, 0.96, 0.94))
+    ax = fig.add_axes(layout.axes)
     ax.set_facecolor(PAPER)
-    gdf.plot(ax=ax, color=gdf["colour"], edgecolor=PAPER, linewidth=0.8)
-    # A pin about 46 px across, so it still reads at the ~300 px of a chat preview (about
-    # 12 px there; Impeccable, M6a) while the campus's own green still shows around it.
-    # s is the marker area in points² (1 pt = 100/72 px at 100 dpi).
-    ax.scatter(pin.x, pin.y, s=1000, color=INK, edgecolor=PAPER, linewidth=4, zorder=3)
+    gdf.plot(ax=ax, color=gdf["colour"], edgecolor=PAPER, linewidth=layout.edge)
+    ax.scatter(
+        pin.x,
+        pin.y,
+        s=layout.pin_area,
+        color=INK,
+        edgecolor=PAPER,
+        linewidth=layout.pin_ring,
+        zorder=3,
+    )
     ax.set_aspect("equal")
     ax.set_axis_off()
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -98,9 +123,62 @@ def render(
     plt.close(fig)
 
 
+HERO_JSON = config.WEB_DATA_DIR / "hero.json"
+# Outline simplification for the first screen's ripple (M6a.2): 25 m in metres (MTM 8), far
+# below a pixel at the island-wide zoom of a phone (~120 m per CSS pixel), and coordinates to
+# 5 decimals (about 1 m). It keeps the file small for phones; the full outlines stay in
+# neighbourhoods.geojson for the results map.
+HERO_SIMPLIFY_M = 25
+HERO_DECIMALS = 5
+
+
+def hero_features(
+    geojson: Path = config.WEB_DATA_DIR / "neighbourhoods.geojson",
+    commute_json: Path = config.WEB_DATA_DIR / "commute.json",
+) -> dict:
+    """The ripple's data: each neighbourhood's simplified outline and its median commute to
+    every campus (-1: no residents or no data, drawn as nothing)."""
+    from shapely import set_precision
+
+    gdf = gpd.read_file(geojson)
+    commute = json.loads(commute_json.read_text(encoding="utf-8"))
+    campuses = list(commute["meta"]["campuses"])
+    geoms = (
+        gdf.to_crs(PROJECTED_CRS)
+        .geometry.simplify(HERO_SIMPLIFY_M, preserve_topology=True)
+        .to_crs(4326)
+        .apply(lambda g: set_precision(g, 10**-HERO_DECIMALS))
+    )
+    features = []
+    for (_, row), geom in zip(gdf.iterrows(), geoms, strict=True):
+        if geom.is_empty:
+            continue
+        medians = {}
+        for c in campuses:
+            r = commute["results"].get(row["id"], {}).get(c)
+            ok = not row["no_residents"] and r and r["median"] is not None
+            medians[c] = r["median"] if ok else -1
+        props = {"id": row["id"], **{f"m_{c}": m for c, m in medians.items()}}
+        features.append(
+            {"type": "Feature", "properties": props, "geometry": geom.__geo_interface__}
+        )
+    return {"type": "FeatureCollection", "features": features}
+
+
+def write_hero_json(out: Path = HERO_JSON) -> Path:
+    out.write_text(
+        json.dumps(hero_features(), ensure_ascii=False, separators=(",", ":")) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    return out
+
+
 def run() -> list[Path]:
     for target in TARGETS:
         render(target)
+    render(HERO_TARGET, layout=HERO)
+    write_hero_json()
     for path, text in ALT.items():
         path.write_text(text + "\n", encoding="utf-8", newline="\n")
-    return [*TARGETS, *ALT]
+    return [*TARGETS, HERO_TARGET, HERO_JSON, *ALT]
