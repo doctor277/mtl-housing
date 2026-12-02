@@ -87,6 +87,34 @@ evening; then reading a shortlist. Light only: daytime use, and the map's data c
 - **Browser surfaces:** themed selection, caret, accent colour and focus ring; no browser tap
   tint. Tabular numerals only where numbers line up in columns (minutes and rents on cards).
 
+## Identity (M6a.2, owner)
+
+Chosen from two options (`docs/design-options/m6a-2/OPTIONS.md`): option B.
+
+- **Brand colour:** plum `#6b2d72` (`--color-brand`), 9.0:1 on paper, white on it 9.4:1. It is
+  used in exactly three places: the wordmark's tag, a 3 px rule along the top of the header, and
+  the campus pin on the commute ripple (owner). It is never a data colour (no map class is
+  purple), and never on cards, buttons, links or focus, which keep ink, blue and focus blue.
+- **Wordmark:** "Habiter" in bold ink, then "MTL" in white caps on a plum tag (4 px radius,
+  half the control radius, so it reads as a label, not a button). The same in both languages;
+  the link's accessible name is "Habiter MTL".
+- **Commute ripple (the first screen's signature moment):** under the intro, three campus
+  buttons, the island, then the max-commute slider with a live count ("46 quartiers à 45 min
+  ou moins de l’UdeM"), the colour key and the data note.
+  - Choosing a campus lights the island up neighbourhood by neighbourhood in order of their
+    median commute, over 1.8 s (ease-out), with a small "≤ N min" clock while it fills.
+    Neighbourhoods within the max are lit (80%), the others dimmed (14%).
+  - The slider snaps to the form's values (20 / 30 / 45 / 60) and is the same setting as the
+    form's max commute; the campus buttons are the form's campus. Both ways (owner).
+  - It is a picture of the data, not a map control: no pan, zoom or popups; the results map
+    stays the place to explore (M4).
+  - First paint is the static picture (the same island, UdeM, from the pipeline's og-image
+    step); MapLibre and `hero.json` load in the background. If they fail, take over 8 s, or
+    data saver is on, the static picture stays and the buttons and slider step aside.
+  - No basemap: the island's own outlines on the page colour. Measured at phone size: 61 fps,
+    and 51–58 fps with the CPU slowed 4× (owner's bar: 30).
+  - Reduced motion: no ripple; the final state at once.
+
 **JavaScript.** The first screen's form submits without it. The results page needs it: the
 results stream in after the page loads, so without JavaScript the page shows only a
 `<noscript>` line saying so (M5.1). Earlier notes here and in the M4 PRs said the results

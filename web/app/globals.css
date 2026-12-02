@@ -2,7 +2,8 @@
 
 /* Design tokens. Source: web/design/MASTER.md + tokens.css (UI UX Pro Max, generated once),
    with Impeccable's overrides recorded in web/DESIGN.md. Light only (see DESIGN.md).
-   Colour is kept for data: the UI itself is ink on paper, with blue only for links and focus.
+   Colour is kept for data: the UI itself is ink on paper, with blue only for links and focus,
+   and plum only for the brand (wordmark, header rule; M6a.2).
    The map's data colours stay in lib/rent.ts and lib/legend.ts. */
 @theme {
   --color-paper: #f8fafc; /* page background (MASTER: background) */
@@ -17,6 +18,11 @@
   --color-focus: #2563eb; /* focus ring (MASTER: ring) */
   --color-error: #b91c1c; /* 6.2:1 on paper */
   --color-selection: #dbeafe;
+  /* Brand (M6a.2, owner: option B). Plum, 9.0:1 on paper, white on it 9.4:1. Identity only:
+     the wordmark's tag, the rule above the header, and the campus pin on the first screen's
+     commute ripple (owner). Never a data colour (no map class is purple), and never on
+     cards, buttons, links or focus. */
+  --color-brand: #6b2d72;
 
   --radius-control: 0.5rem; /* MASTER: 8px buttons and inputs */
 }
@@ -53,7 +59,8 @@ a {
 }
 
 /* Reduced motion (design review DR5-4, M5.3b): no transitions or animations (the card
-   chevron's turn, colour fades); states still change, at once. */
+   chevron's turn, colour fades); states still change, at once. The commute ripple (M6a.2)
+   checks the same setting in script and lands on its final state. */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

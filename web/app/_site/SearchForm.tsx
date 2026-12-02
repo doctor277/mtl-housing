@@ -69,6 +69,7 @@ export default function SearchForm({
   sort = "commute",
   submitLabel,
   className = "mt-8",
+  id,
 }: {
   lang: Lang;
   campuses: Option[];
@@ -78,11 +79,14 @@ export default function SearchForm({
   sort?: SortKey;
   submitLabel?: string;
   className?: string;
+  /** For the first screen's commute ripple, which keeps its campus and max commute in step
+   * with this form's radios (M6a.2). */
+  id?: string;
 }) {
   const s = getStrings(lang);
   const t = s.form;
   return (
-    <Form action={PATHS[lang].results} className={`flex flex-col gap-8 ${className}`}>
+    <Form id={id} action={PATHS[lang].results} className={`flex flex-col gap-8 ${className}`}>
       {sort !== "commute" && <input type="hidden" name="sort" value={sort} />}
       <Choice
         name="campus"

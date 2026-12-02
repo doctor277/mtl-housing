@@ -79,6 +79,15 @@ export function campusFeatureProps(
 }
 
 /** Campuses present in commute.json, in file order, with short labels ("UdeM"). */
+/** Every neighbourhood's median to one campus, for the first screen's commute ripple and its
+ * count (M6a.2): neighbourhoods without a median (no data, or over the max) are left out,
+ * as they are on the map. */
+export function rippleMedians(commute: CommuteFile, campus: string): number[] {
+  return Object.values(commute.results)
+    .map((r) => r[campus]?.median)
+    .filter((m): m is number => typeof m === "number");
+}
+
 export function campusOptions(commute: CommuteFile, s: Strings): { key: string; label: string }[] {
   return Object.entries(commute.meta.campuses).map(([key, c]) => ({
     key,
