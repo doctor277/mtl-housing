@@ -350,7 +350,12 @@ export default function CommuteRipple({
   const picture = phase === "static" || (phase === "loading" && campus === staticCampus && max === initialMax);
   const fallback = phase === "static";
   return (
-    <section aria-label={t.sectionLabel} className="mt-10">
+    // Ruled off from the form above, and its campus row labelled, so its pressed campus never
+    // reads as the form's choice (Impeccable, M6c.1).
+    <section aria-label={t.sectionLabel} className="mt-10 border-t border-line pt-8">
+      <p id="ripple-campus-label" className="mb-3 font-semibold">
+        {t.campusLabel}
+      </p>
       {/* On fallback a line takes the campus buttons' place, at their height: no layout jump
           (owner, #24). */}
       {fallback ? (
@@ -358,7 +363,7 @@ export default function CommuteRipple({
           {t.unavailable}
         </p>
       ) : (
-        <div role="group" aria-label={t.campusLabel} className="grid grid-cols-3 gap-2">
+        <div role="group" aria-labelledby="ripple-campus-label" className="grid grid-cols-3 gap-2">
           {campuses.map((c) => (
             <button
               key={c.key}
@@ -451,9 +456,9 @@ export default function CommuteRipple({
             </li>
           )}
         </ul>
-        <p className="mt-2 text-sm text-ink-muted">{t.note(day, departure.start, departure.end)}</p>
+        <p className="mt-2 text-sm text-pretty text-ink-muted">{t.note(day, departure.start, departure.end)}</p>
       </div>
-      <p className="mt-1 text-xs text-ink-muted">{s.map.attribution(false)}</p>
+      <p className="mt-1 text-xs text-pretty text-ink-muted">{s.map.attribution(false)}</p>
     </section>
   );
 }
