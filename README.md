@@ -29,11 +29,10 @@ See [DATA_SOURCES.md](DATA_SOURCES.md) and [docs/methodology.md](docs/methodolog
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/pipeline-dark.svg">
-  <img src="docs/diagrams/pipeline-light.svg" width="900" alt="How Habiter MTL is built. Open data (Statistics Canada census areas giving about 3,200 home points, OpenStreetMap streets, and the STM, REM and exo schedules) goes into R5 routing, which leaves every minute from 7:30 to 8:30 to each campus building; the median per neighbourhood is published as commute.json. CMHC average rents by area and Statistics Canada's citywide asking rent become rent estimates, published as rent.json. Both files feed the Next.js site on Vercel, in French and English. Below, the validation loop: Google Maps trips looked up by hand and committed before any R5 run; validate R5 against them with every setting frozen (pass within 5 minutes or 15%); explain each failure and fix its cause with an independent source, never with Google's times; then a new batch, every result published as computed.">
+  <img src="docs/diagrams/pipeline-light.svg" width="900" alt="How Habiter MTL is built. Open data (Statistics Canada census areas giving about 3,200 home points, OpenStreetMap streets, and the STM, REM and exo schedules) goes into R5 routing, which leaves every minute from 7:30 to 8:30 to each campus; with the Montréal neighbourhood boundaries, the median per neighbourhood is published as commute.json. CMHC average rents by area and Statistics Canada's citywide asking rent become rent estimates, published as rent.json. Both files feed the Next.js site on Vercel, in French and English. Below, the validation loop, out of sample: Google Maps trips looked up by hand and committed before any R5 run; validate R5 against them with every setting frozen (pass within 5 minutes or 15%); explain each failure, and fix data errors from an independent source, never from Google's times; then a new batch, every result published as computed; and the loop repeats.">
 </picture>
 
-Everything is computed offline and published as static JSON: no routing server, database or
-accounts in production. The lower half is how the commute times are checked (details below).
+The lower half is how the commute times are checked; the details are below.
 
 ## Tech
 
