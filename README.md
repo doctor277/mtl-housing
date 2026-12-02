@@ -7,9 +7,6 @@ entirely from open data.
 **Status: soft launch, December 2026, at https://habitermtl.vercel.app. Schedules are refreshed
 in January 2027.**
 
-Built with Claude Code as a coding assistant; I set the rules, made the decisions, and reviewed
-and merged every PR.
-
 ![Map view: typical transit commute to Université de Montréal from each neighbourhood, for a 3½ up to $1,500 a month and at most 45 minutes](docs/screenshots/readme/map-commute-udem.webp)
 
 *Map view for UdeM, a 3½ (one bedroom) up to $1,500 a month and at most 45 minutes: the
@@ -27,6 +24,15 @@ budget and a maximum transit commute. The site shows:
 **Data honesty is rule #1.** Every number shows where it comes from, when, and how reliable it is.
 When the data is too thin, the site says "not enough data" instead of guessing.
 See [DATA_SOURCES.md](DATA_SOURCES.md) and [docs/methodology.md](docs/methodology.md).
+
+## How it's built
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/pipeline-dark.svg">
+  <img src="docs/diagrams/pipeline-light.svg" width="900" alt="How Habiter MTL is built. Open data (Statistics Canada census areas giving about 3,200 home points, OpenStreetMap streets, and the STM, REM and exo schedules) goes into R5 routing, which leaves every minute from 7:30 to 8:30 to each campus; with the Montréal neighbourhood boundaries, the median per neighbourhood is published as commute.json. CMHC average rents by area and Statistics Canada's citywide asking rent become rent estimates, published as rent.json. Both files feed the Next.js site on Vercel, in French and English. Below, the validation loop, out of sample: Google Maps trips looked up by hand and committed before any R5 run; validate R5 against them with every setting frozen (pass within 5 minutes or 15%); explain each failure, and fix data errors from an independent source, never from Google's times; then a new batch, every result published as computed; and the loop repeats.">
+</picture>
+
+The lower half is how the commute times are checked; the details are below.
 
 ## Tech
 
@@ -90,10 +96,8 @@ files the pipeline publishes in `web/public/data/` and the committed tables in
 | Trip times used to check the routing (`pipeline/validation/`) | Google Maps, looked up by hand | Google Maps Terms of Service (not open data); only trip durations and lines are recorded |
 
 The site's basemap is served by OpenFreeMap (© OpenMapTiles, data © OpenStreetMap
-contributors), and its font is Public Sans (SIL Open Font License 1.1). The `/qa` and
-`/design-review` skills in `.claude/skills/` are adapted from gstack (MIT, © 2026 Garry Tan;
-see `.claude/skills/LICENSE-gstack.txt`). The data sources' versions, links and exact credits
-are in [DATA_SOURCES.md](DATA_SOURCES.md).
+contributors), and its font is Public Sans (SIL Open Font License 1.1). The data sources'
+versions, links and exact credits are in [DATA_SOURCES.md](DATA_SOURCES.md).
 
 ---
 

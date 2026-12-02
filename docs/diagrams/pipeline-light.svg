@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 594" width="900" height="594" role="img" aria-labelledby="title desc">
+  <title id="title">How Habiter MTL is built</title>
+  <desc id="desc">Open data flows through an offline Python pipeline into published JSON files that the website reads. Statistics Canada census areas (about 3,200 home points), OpenStreetMap streets and the STM, REM and exo schedules go into R5 routing, which leaves every minute from 7:30 to 8:30 to each campus; with the Montréal neighbourhood boundaries, the median per neighbourhood becomes commute.json. CMHC average rents by area and Statistics Canada's citywide asking rent become rent estimates, published as rent.json. Both files feed the Next.js site on Vercel, in French and English. Below, the validation loop, out of sample: 1, Google Maps trips are looked up by hand and committed before any R5 run; 2, R5 is validated against them with every setting frozen, passing within 5 minutes or 15 percent; 3, each failure is explained, and data errors are fixed from an independent source, never from Google's times; 4, a new batch of routes, every result published as computed; then the loop repeats.</desc>
+  <style>
+    .bg { fill: #ffffff; }
+    .box { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.5; }
+    .site { fill: #f6f8fa; stroke: #6b2d72; stroke-width: 2; }
+    .check { fill: #ffffff; stroke: #6b2d72; stroke-width: 1.5; }
+    .t { fill: #1f2328; }
+    .m { fill: #59636e; }
+    .line { stroke: #59636e; stroke-width: 1.5; fill: none; }
+    .loop { stroke: #6b2d72; stroke-width: 1.5; fill: none; }
+    .head { fill: #59636e; }
+    .loophead { fill: #6b2d72; }
+    .rule { stroke: #d0d7de; stroke-width: 1; stroke-dasharray: 4 4; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+    <marker id="looparrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="loophead" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="bg" x="0" y="0" width="900" height="594"/>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14">
+    <!-- Column labels -->
+    <g class="m" font-size="12" font-weight="600" letter-spacing="0.06em">
+      <text x="20" y="26">OPEN DATA</text>
+      <text x="280" y="26">PIPELINE (PYTHON, OFFLINE)</text>
+      <text x="540" y="26">PUBLISHED</text>
+      <text x="740" y="26">WEBSITE</text>
+    </g>
+
+    <!-- Commute: inputs -->
+    <rect class="box" x="20" y="40" width="210" height="52" rx="6"/>
+    <text class="t" x="125" y="61" text-anchor="middle">StatCan census areas</text>
+    <text class="t" x="125" y="79" text-anchor="middle">about 3,200 home points</text>
+    <rect class="box" x="20" y="100" width="210" height="40" rx="6"/>
+    <text class="t" x="125" y="124" text-anchor="middle">OpenStreetMap streets</text>
+    <rect class="box" x="20" y="148" width="210" height="52" rx="6"/>
+    <text class="t" x="125" y="169" text-anchor="middle">STM · REM · exo</text>
+    <text class="t" x="125" y="187" text-anchor="middle">schedules (GTFS)</text>
+    <rect class="box" x="20" y="208" width="210" height="40" rx="6"/>
+    <text class="t" x="125" y="232" text-anchor="middle">Montréal neighbourhoods</text>
+
+    <!-- Commute: routing and medians -->
+    <rect class="box" x="280" y="60" width="210" height="96" rx="6"/>
+    <text class="t" x="385" y="85" text-anchor="middle" font-weight="700">R5 routing (r5py)</text>
+    <text class="t" x="385" y="103" text-anchor="middle">leaves every minute,</text>
+    <text class="t" x="385" y="121" text-anchor="middle">7:30–8:30, to</text>
+    <text class="t" x="385" y="139" text-anchor="middle">each campus</text>
+    <rect class="box" x="280" y="184" width="210" height="44" rx="6"/>
+    <text class="t" x="385" y="210" text-anchor="middle">Median per neighbourhood</text>
+    <line class="line" x1="230" y1="66" x2="279" y2="88" marker-end="url(#arrow)"/>
+    <line class="line" x1="230" y1="120" x2="279" y2="106" marker-end="url(#arrow)"/>
+    <line class="line" x1="230" y1="174" x2="279" y2="124" marker-end="url(#arrow)"/>
+    <line class="line" x1="230" y1="228" x2="279" y2="212" marker-end="url(#arrow)"/>
+    <line class="line" x1="385" y1="156" x2="385" y2="183" marker-end="url(#arrow)"/>
+
+    <!-- Rent: inputs and estimates -->
+    <rect class="box" x="20" y="288" width="210" height="52" rx="6"/>
+    <text class="t" x="125" y="309" text-anchor="middle">CMHC average rents</text>
+    <text class="t" x="125" y="327" text-anchor="middle">by area</text>
+    <rect class="box" x="20" y="350" width="210" height="52" rx="6"/>
+    <text class="t" x="125" y="371" text-anchor="middle">Statistics Canada</text>
+    <text class="t" x="125" y="389" text-anchor="middle">citywide asking rent</text>
+    <rect class="box" x="280" y="309" width="210" height="72" rx="6"/>
+    <text class="t" x="385" y="331" text-anchor="middle" font-weight="700">Rent estimates</text>
+    <text class="t" x="385" y="349" text-anchor="middle">CMHC area ratios scaled</text>
+    <text class="t" x="385" y="367" text-anchor="middle">to the asking rent</text>
+    <line class="line" x1="230" y1="314" x2="279" y2="335" marker-end="url(#arrow)"/>
+    <line class="line" x1="230" y1="376" x2="279" y2="355" marker-end="url(#arrow)"/>
+
+    <!-- Published files -->
+    <g font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="14">
+      <rect class="box" x="540" y="184" width="150" height="44" rx="6"/>
+      <text class="t" x="615" y="210" text-anchor="middle">commute.json</text>
+      <rect class="box" x="540" y="323" width="150" height="44" rx="6"/>
+      <text class="t" x="615" y="349" text-anchor="middle">rent.json</text>
+    </g>
+    <line class="line" x1="490" y1="206" x2="539" y2="206" marker-end="url(#arrow)"/>
+    <line class="line" x1="490" y1="345" x2="539" y2="345" marker-end="url(#arrow)"/>
+
+    <!-- Website -->
+    <rect class="site" x="740" y="170" width="140" height="219" rx="6"/>
+    <text class="t" x="810" y="265" text-anchor="middle" font-weight="700">Next.js site</text>
+    <text class="t" x="810" y="283" text-anchor="middle">on Vercel</text>
+    <text class="t" x="810" y="301" text-anchor="middle">French / English</text>
+    <line class="line" x1="690" y1="206" x2="739" y2="206" marker-end="url(#arrow)"/>
+    <line class="line" x1="690" y1="345" x2="739" y2="345" marker-end="url(#arrow)"/>
+
+    <!-- Validation loop -->
+    <line class="rule" x1="20" y1="420" x2="880" y2="420"/>
+    <text x="20" y="445"><tspan class="m" font-size="12" font-weight="600" letter-spacing="0.06em">VALIDATION LOOP</tspan><tspan class="m" font-size="13" dx="8">R5's commute times checked against Google Maps, out of sample</tspan></text>
+
+    <rect class="check" x="20" y="458" width="195" height="96" rx="6"/>
+    <text class="t" x="117.5" y="483" text-anchor="middle" font-weight="700">1. Google Maps trips</text>
+    <text class="t" x="117.5" y="501" text-anchor="middle">looked up by hand,</text>
+    <text class="t" x="117.5" y="519" text-anchor="middle">committed before</text>
+    <text class="t" x="117.5" y="537" text-anchor="middle">any R5 run</text>
+
+    <rect class="check" x="242" y="458" width="195" height="96" rx="6"/>
+    <text class="t" x="339.5" y="483" text-anchor="middle" font-weight="700">2. Validate</text>
+    <text class="t" x="339.5" y="501" text-anchor="middle">R5 vs Google, with</text>
+    <text class="t" x="339.5" y="519" text-anchor="middle">every setting frozen;</text>
+    <text class="t" x="339.5" y="537" text-anchor="middle">pass: within 5 min or 15%</text>
+
+    <rect class="check" x="464" y="458" width="195" height="96" rx="6"/>
+    <text class="t" x="561.5" y="483" text-anchor="middle" font-weight="700">3. Explain each failure</text>
+    <text class="t" x="561.5" y="501" text-anchor="middle">fix data errors from an</text>
+    <text class="t" x="561.5" y="519" text-anchor="middle">independent source,</text>
+    <text class="t" x="561.5" y="537" text-anchor="middle">never Google's times</text>
+
+    <rect class="check" x="686" y="458" width="195" height="96" rx="6"/>
+    <text class="t" x="783.5" y="483" text-anchor="middle" font-weight="700">4. New batch</text>
+    <text class="t" x="783.5" y="501" text-anchor="middle">fresh routes; every</text>
+    <text class="t" x="783.5" y="519" text-anchor="middle">result published</text>
+    <text class="t" x="783.5" y="537" text-anchor="middle">as computed</text>
+
+    <line class="loop" x1="215" y1="506" x2="241" y2="506" marker-end="url(#looparrow)"/>
+    <line class="loop" x1="437" y1="506" x2="463" y2="506" marker-end="url(#looparrow)"/>
+    <line class="loop" x1="659" y1="506" x2="685" y2="506" marker-end="url(#looparrow)"/>
+    <path class="loop" d="M783.5,554 V578 H117.5 V555" marker-end="url(#looparrow)"/>
+    <text class="m" x="450" y="573" text-anchor="middle" font-size="12">repeat</text>
+  </g>
+</svg>
