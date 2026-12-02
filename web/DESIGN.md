@@ -47,8 +47,9 @@ evening; then reading a shortlist. Light only: daytime use, and the map's data c
 
 - **Choice:** a fieldset of native radio buttons drawn as 48 px buttons in a grid; unselected
   = white with control edge, selected = ink fill, white semibold text; pressed = the hover
-  colour (touch has no hover). On the first screen nothing is preselected: every choice is
-  the user's ("Change search" on the results starts from the current search). Works with
+  colour (touch has no hover). On the first screen nothing is preselected without
+  JavaScript; with it, campus and max commute start on the commute ripple's values (see
+  "Identity", M6a.2, owner). "Change search" on the results starts from the current search. Works with
   keyboard (arrow keys) and screen readers; the first screen's form submits without
   JavaScript (see "JavaScript" below).
 - **Budget field:** labelled number input with a `$` prefix, any whole dollar (owner, M4.3).

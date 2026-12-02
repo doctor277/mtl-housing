@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { WORDMARK } from "../app/_site/Wordmark";
 import { BRAND_COLOUR, NEUTRAL_COLOUR, PAPER_COLOUR } from "./brand";
-import { type CommuteFile, rippleMedians } from "./commute";
+import { type CommuteFile, rippleCount, rippleMedians } from "./commute";
 import { getStrings } from "./strings";
 
 const css = readFileSync(fileURLToPath(new URL("../app/globals.css", import.meta.url)), "utf8");
@@ -27,14 +27,21 @@ describe("commute ripple", () => {
   const commute = {
     results: {
       a: { z: { median: 12.4 } },
-      b: { z: { median: null } }, // over the max or no data: left out, as on the map
+      b: { z: { median: null } }, // over the trip limit or no data: no median, never lit
       c: { z: { median: 47.6 } },
     },
   } as unknown as CommuteFile;
 
-  it("counts the neighbourhoods that have a median", () => {
+  it("keeps the neighbourhoods that have a median", () => {
     expect(rippleMedians(commute, "z")).toEqual([12.4, 47.6]);
     expect(rippleMedians(commute, "other")).toEqual([]);
+  });
+
+  it("counts within the max as the shortlist does (rounded minutes)", () => {
+    // shortlist.ts: Math.round(median) <= max, i.e. median < max + 0.5.
+    expect(rippleCount([44.6, 45.4], 45)).toBe(2);
+    expect(rippleCount([45.5], 45)).toBe(0);
+    expect(rippleCount([45.4, 45.5, 60], 45)).toBe(1);
   });
 
   it("says one neighbourhood, not one neighbourhoods (owner, M6a.2)", () => {

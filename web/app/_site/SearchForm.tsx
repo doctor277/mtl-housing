@@ -1,7 +1,8 @@
 // The first screen's search form: a GET form to the results page in the same language
 // (/resultats or /en/results; it submits without JavaScript, though the results page needs
 // it; next/form adds client-side navigation). Choices are native radio buttons drawn as
-// buttons. On the first screen nothing is preselected; on the results page it starts from the
+// buttons. On the first screen nothing is preselected in the HTML (the commute ripple then sets
+// campus and max commute to its own values, M6a.2); on the results page it starts from the
 // current search.
 import Form from "next/form";
 import type { Lang } from "@/lib/localized";

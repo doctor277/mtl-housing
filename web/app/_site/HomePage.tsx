@@ -64,7 +64,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
       >
         <Image
           src={heroMap}
-          alt={s.home.heroAlt(heroCampus)}
+          alt={s.home.heroAlt(heroCampus, EXAMPLE_SEARCH.maxCommute)}
           sizes="(min-width: 672px) 640px, calc(100vw - 2rem)"
           preload
           className="h-auto w-full"

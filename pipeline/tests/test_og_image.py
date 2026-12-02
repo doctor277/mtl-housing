@@ -29,6 +29,9 @@ def test_classes_and_colours_are_the_sites():
     assert f'CAMPUS_MARKER_COLOUR = "{og_image.INK}"' in (
         WEB / "app" / "QuartierMap.tsx"
     ).read_text(encoding="utf-8")
+    # The link preview's pin is the maps' ink; only the ripple's is plum (owner, M6a.2).
+    assert og_image.PREVIEW.pin_colour == og_image.INK
+    assert og_image.HERO.pin_colour == og_image.BRAND
 
 
 def test_class_edges_sit_at_half_minutes_like_the_map():

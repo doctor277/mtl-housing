@@ -23,6 +23,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useS
 import type { ExpressionSpecification, GeoJSONSource, Map as MlMap } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { BRAND_COLOUR, NEUTRAL_COLOUR, PAPER_COLOUR } from "@/lib/brand";
+import { rippleCount } from "@/lib/commute";
 import { BIN_UPPER_MIN, COMMUTE_COLOURS } from "@/lib/legend";
 import type { Lang } from "@/lib/localized";
 import type { MaxCommute } from "@/lib/search";
@@ -40,7 +41,6 @@ export interface RippleCampus {
 
 const RIPPLE_MS = 1800; // owner
 const LOAD_TIMEOUT_MS = 8000; // past this, the static picture stays
-const FILL_OPACITY = 0.85;
 /** The island, with a little sea around it (matches the static picture's framing). */
 const ISLAND: [[number, number], [number, number]] = [
   [-73.98, 45.405],
@@ -102,7 +102,7 @@ export default function CommuteRipple({
   const shownCampus = phase === "static" ? staticCampus : campus;
   const shownMax = phase === "static" ? initialMax : max;
   const chosen = byKey.get(shownCampus) ?? campuses[0];
-  const count = chosen.medians.filter((m) => m <= shownMax + 0.5).length;
+  const count = rippleCount(chosen.medians, shownMax);
   const classLabels = s.commute.classLabels(BIN_UPPER_MIN, maxTripMin);
   const shownClasses = BIN_UPPER_MIN.map((u, i) => ({ u, colour: COMMUTE_COLOURS[i], label: classLabels[i] })).filter(
     (c) => c.u <= shownMax,
@@ -125,7 +125,8 @@ export default function CommuteRipple({
           "all",
           [">=", m, 0],
           ["<=", m, ["global-state", "t"]],
-          ["any", ["==", ["global-state", "done"], 0], ["<=", m, ["+", ["global-state", "max"], 0.5]]],
+          // Within the max by the shortlist's rule (rippleCount): m < max + 0.5.
+          ["any", ["==", ["global-state", "done"], 0], ["<", m, ["+", ["global-state", "max"], 0.5]]],
         ],
         colour,
         NEUTRAL_COLOUR,
@@ -150,7 +151,8 @@ export default function CommuteRipple({
         const el = clockRef.current;
         if (!el) return;
         el.hidden = minute === null;
-        if (minute !== null) el.textContent = clockText(Math.max(10, Math.ceil(minute / 10) * 10));
+        // In tens, never past the trip limit (no median is over it).
+        if (minute !== null) el.textContent = clockText(Math.min(maxTripMin, Math.max(10, Math.ceil(minute / 10) * 10)));
       };
       cancelAnimationFrame(raf.current);
       const medians = [...(byKey.get(key)?.medians ?? [])].sort((a, b) => a - b);
@@ -186,7 +188,7 @@ export default function CommuteRipple({
       };
       raf.current = requestAnimationFrame(step);
     },
-    [byKey, lang],
+    [byKey, lang, maxTripMin],
   );
 
   // Load MapLibre and the data in the background, after the first paint.
@@ -237,7 +239,8 @@ export default function CommuteRipple({
           if (cancelled || !map) return;
           map.addSource("q", { type: "geojson", data: geo });
           map.addSource("pins", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-          map.addLayer({ id: "fill", type: "fill", source: "q", paint: { "fill-opacity": FILL_OPACITY } });
+          // Opaque, like the static picture, so the hand-off changes nothing on screen.
+          map.addLayer({ id: "fill", type: "fill", source: "q" });
           map.addLayer({ id: "edge", type: "line", source: "q", paint: { "line-color": "#ffffff", "line-width": 0.6 } });
           map.addLayer({
             id: "pins",
@@ -356,7 +359,8 @@ export default function CommuteRipple({
         <div
           ref={container}
           role="img"
-          aria-label={s.home.heroAlt(chosen.label)}
+          aria-label={s.home.heroAlt(chosen.label, shownMax)}
+          aria-hidden={phase !== "live"}
           className={`absolute inset-0 transition-opacity duration-200 ease-out ${phase === "live" ? "opacity-100" : "opacity-0"}`}
         />
         <span
@@ -407,7 +411,7 @@ export default function CommuteRipple({
         <ul role="list" className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {shownClasses.map((c) => (
             <li key={c.u} className="flex items-center gap-1.5">
-              <span aria-hidden="true" className="size-3 rounded-sm" style={{ background: c.colour, opacity: FILL_OPACITY }} />
+              <span aria-hidden="true" className="size-3 rounded-sm" style={{ background: c.colour }} />
               {c.label}
             </li>
           ))}

@@ -78,16 +78,22 @@ export function campusFeatureProps(
   return out;
 }
 
-/** Campuses present in commute.json, in file order, with short labels ("UdeM"). */
 /** Every neighbourhood's median to one campus, for the first screen's commute ripple and its
- * count (M6a.2): neighbourhoods without a median (no data, or over the max) are left out,
- * as they are on the map. */
+ * count (M6a.2). Neighbourhoods without a median (no data, or over the trip limit) are left
+ * out: the ripple never lights them. */
 export function rippleMedians(commute: CommuteFile, campus: string): number[] {
   return Object.values(commute.results)
     .map((r) => r[campus]?.median)
     .filter((m): m is number => typeof m === "number");
 }
 
+/** How many medians are within a max commute, by the shortlist's rule (rounded minutes:
+ * Math.round(m) <= max, i.e. m < max + 0.5), which is also where the map's classes break. */
+export function rippleCount(medians: number[], max: number): number {
+  return medians.filter((m) => m < max + 0.5).length;
+}
+
+/** Campuses present in commute.json, in file order, with short labels ("UdeM"). */
 export function campusOptions(commute: CommuteFile, s: Strings): { key: string; label: string }[] {
   return Object.entries(commute.meta.campuses).map(([key, c]) => ({
     key,

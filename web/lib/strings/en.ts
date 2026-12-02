@@ -195,10 +195,8 @@ export const en = {
       `Compare transit commute times and typical rents across ${count} Montréal neighbourhoods.`,
     /** The first screen's commute ripple (M6a.2, owner): the class edges come from
      * lib/legend.ts, the count from commute.json. */
-    heroAlt: (campus: string) =>
-      `Map of the island of Montréal, each neighbourhood coloured by its typical transit commute to ${campus}.`,
-    heroCaption: (campus: string, shortMax: number, longMin: number) =>
-      `Typical weekday-morning transit commute to ${campus}: green, ${shortMax} min or less; red, over ${longMin} min.`,
+    heroAlt: (campus: string, max: number) =>
+      `Map of the island of Montréal: neighbourhoods within ${max} min of ${campus} by transit are coloured by their typical commute; the others are grey.`,
     ripple: {
       sectionLabel: "Commute map",
       campusLabel: "Show commutes to",

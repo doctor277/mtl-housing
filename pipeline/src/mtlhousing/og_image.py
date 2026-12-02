@@ -79,6 +79,8 @@ class Layout:
     # Settled at a max commute (the ripple's first paint): neighbourhoods over it, and those
     # without data or residents, in the island's neutral grey; None draws every class.
     max_min: int | None = None
+    # The campus pin: ink like the site's maps; plum only on the ripple (owner's three uses).
+    pin_colour: str = INK
 
 
 # The ripple's neutral island (--color-line, web/lib/brand.ts NEUTRAL_COLOUR).
@@ -94,7 +96,7 @@ PREVIEW = Layout(SIZE_PX, (0.02, 0.03, 0.96, 0.94), 1000, 4, 0.8)
 # wide on a phone (half of 720, for sharp 2× screens), so the pin is about 16 px there.
 # It is drawn settled at HERO_MAX_MIN, so first paint equals the live ripple's end state and
 # matches the key under it (Impeccable, M6a.2); white edges as on the live map.
-HERO = Layout((720, 400), (0.0, 0.01, 1.0, 0.98), 520, 3, 0.6, HERO_MAX_MIN)
+HERO = Layout((720, 400), (0.0, 0.01, 1.0, 0.98), 520, 3, 0.6, HERO_MAX_MIN, BRAND)
 HERO_TARGET = config.REPO_ROOT / "web" / "public" / "images" / "commute-udem-hero.png"
 
 
@@ -113,7 +115,8 @@ def render(
         if layout.max_min is None:
             return NO_RESIDENTS_COLOUR if no_residents else commute_colour(r)
         within = not no_residents and r and r["median"] is not None
-        return commute_colour(r) if within and r["median"] <= layout.max_min + 0.5 else NEUTRAL
+        # Within the max by the shortlist's rule: round(median) <= max, i.e. median < max + .5.
+        return commute_colour(r) if within and r["median"] < layout.max_min + 0.5 else NEUTRAL
 
     gdf["colour"] = [
         colour(qid, nr)
@@ -133,7 +136,7 @@ def render(
         pin.x,
         pin.y,
         s=layout.pin_area,
-        color=BRAND,
+        color=layout.pin_colour,
         edgecolor=PAPER,
         linewidth=layout.pin_ring,
         zorder=3,
