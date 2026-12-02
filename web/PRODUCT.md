@@ -47,8 +47,12 @@ second view the user switches to, never the first screen (owner, M4).
 
 ## Brand Commitments
 
-None yet beyond honesty: every number comes from a cited source; when data is too thin the
-site says "not enough data" (CLAUDE.md, "Never fake data").
+Honesty first: every number comes from a cited source; when data is too thin the site says
+"not enough data" (CLAUDE.md, "Never fake data").
+
+Identity (M6a.2, owner): the name **Habiter MTL**, the plum brand colour used only for identity
+(never for data), and one signature moment, the commute ripple on the first screen: the island
+lighting up by real median commute times from the chosen campus. See DESIGN.md, "Identity".
 
 ## Evidence on Hand
 

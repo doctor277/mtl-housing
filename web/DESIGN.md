@@ -48,7 +48,8 @@ evening; then reading a shortlist. Light only: daytime use, and the map's data c
 - **Choice:** a fieldset of native radio buttons drawn as 48 px buttons in a grid; unselected
   = white with control edge, selected = ink fill, white semibold text; pressed = the hover
   colour (touch has no hover). On the first screen nothing is preselected: every choice is
-  the user's ("Change search" on the results starts from the current search). Works with
+  the user's (the commute ripple fills in campus and max commute only once the user touches it;
+  see "Identity", M6a.2, owner). "Change search" on the results starts from the current search. Works with
   keyboard (arrow keys) and screen readers; the first screen's form submits without
   JavaScript (see "JavaScript" below).
 - **Budget field:** labelled number input with a `$` prefix, any whole dollar (owner, M4.3).
@@ -86,6 +87,48 @@ evening; then reading a shortlist. Light only: daytime use, and the map's data c
   reads "Show fewer" when open.
 - **Browser surfaces:** themed selection, caret, accent colour and focus ring; no browser tap
   tint. Tabular numerals only where numbers line up in columns (minutes and rents on cards).
+
+## Identity (M6a.2, owner)
+
+Chosen from two options (`docs/design-options/m6a-2/OPTIONS.md`): option B.
+
+- **Brand colour:** plum `#6b2d72` (`--color-brand`), 9.0:1 on paper, white on it 9.4:1. It is
+  used in exactly three places: the wordmark's tag, a 3 px rule along the top of the header, and
+  the campus pin on the commute ripple (owner). It is never a data colour (no map class is
+  purple), and never on cards, buttons, links or focus, which keep ink, blue and focus blue.
+- **Wordmark:** "Habiter" in bold ink, then "MTL" in white caps on a plum tag (4 px radius,
+  half the control radius, so it reads as a label, not a button). The same in both languages;
+  the link's accessible name is "Habiter MTL".
+- **Commute ripple (the first screen's signature moment):** under the intro, three campus
+  buttons, the island, then the max-commute slider, the live count in semibold ("46 quartiers
+  à 45 min ou moins de l’UdeM"), a swatch key of only the colours on screen plus the grey, a
+  one-line data note and the credit line.
+  - The island is always drawn: one neutral grey (`--color-line`) for anything not lit (not
+    reached yet, over the max, no residents or no data), white edges. Colour means "reached,
+    and within the max" (Impeccable).
+  - Choosing a campus lights the island up neighbourhood by neighbourhood in order of their
+    median commute, in their true colours, over 1.8 s (ease-out) out to the highest median,
+    with a small "≤ N min" clock while it fills; then what is over the max fades to grey over
+    300 ms (owner) and the slider's filter takes over.
+  - The slider snaps to the form's values (20 / 30 / 45 / 60) and is the same setting as the
+    form's max commute; the campus buttons are the form's campus. Both ways, but the form
+    stays unselected on load (M4's "nothing preselected", owner): it takes the hero's campus
+    and max only once the user taps a campus or moves the slider. The hero follows the form's
+    changes at any time. Without JavaScript the hero's controls are disabled.
+  - One plum pin per campus, its first building, in the live map and the static picture alike.
+  - It is a picture of the data, not a map control: no pan, zoom or popups; the results map
+    stays the place to explore (M4).
+  - First paint is the static picture: the same island, UdeM, drawn by the pipeline's og-image
+    step already settled at the starting max (45 min, the example search's), so it equals the
+    live map's end state. MapLibre and `hero.json` load in the background. While they load, a
+    choice the picture doesn't show (another campus or max) shows "loading" instead.
+  - If they fail, take over 8 s, or data saver is on, the static picture stays with its count
+    and key (UdeM, 45 min). Nothing moves (owner): "Map unavailable, use the form below." takes
+    the campus buttons' place at their height, and the slider stays, disabled at 45 min, since
+    the picture can't follow it. The form below still has every choice.
+  - No basemap: the island's own outlines on the page colour. Measured at phone size: 61 fps,
+    and 53–60 fps with the CPU slowed 4× (owner's bar: 30).
+  - Reduced motion: no ripple; the final state at once.
 
 **JavaScript.** The first screen's form submits without it. The results page needs it: the
 results stream in after the page loads, so without JavaScript the page shows only a

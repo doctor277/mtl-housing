@@ -157,7 +157,7 @@ python -m mtlhousing access-check --campus udem   :: R5 platform -> building wal
 python -m mtlhousing crosswalk-check  :: quartier -> CMHC neighbourhood -> zone, checked against CMHC unit counts (exit 1 on a problem)
 python -m mtlhousing rent             :: rent estimate per quartier and bedroom type -> data/interim/rent_by_quartier.csv
 python -m mtlhousing rent-export      :: re-checks the crosswalk, rounds to $25 -> web/public/data/rent.json (committed)
-python -m mtlhousing og-image         :: link-preview map (UdeM commute colours) -> web/app/(fr)/ and (en)/en/opengraph-image.png
+python -m mtlhousing og-image         :: link-preview map (UdeM commute colours) -> web/app/(fr)/ and (en)/en/opengraph-image.png; the commute ripple's picture and data -> web/public/images/commute-udem-hero.png, web/public/data/hero.json
 python -m mtlhousing validate-out-of-sample --batch 2   :: a committed out-of-sample batch -> its results file, written once
 python -m mtlhousing validate-out-of-sample --batch 1 --route O3 --out data\interim\o3.csv   :: one route, reference only
 ```
@@ -205,7 +205,9 @@ The shared page code is in `web/app/_site/`; `web/app/(fr)` and `web/app/(en)` a
 layouts and their thin route files. All UI text is in `web/lib/strings/` (`en.ts`, `fr.ts`, same
 shape, Québec formats in French); the design system is described in `web/DESIGN.md`.
 
-- Search: the search form (campus, size, optional budget, max commute) and an example search.
+- Search: the commute ripple (choose a campus and the island lights up by median commute; a
+  max-commute slider with a live count, the same setting as the form's), then the search form
+  (campus, size, optional budget, max commute) and an example search.
 - Results: the shortlist. Neighbourhoods within the max commute, grouped by budget (within
   budget / slightly over / not enough data), fastest commute or cheapest rent first; each card
   opens a detail panel (commute range, buildings, rent basis, sources). Rules: `web/lib/shortlist.ts`.
@@ -224,7 +226,8 @@ shape, Québec formats in French); the design system is described in `web/DESIGN
   links to How it works and Sources.
 
 They read `web/public/data/neighbourhoods.geojson`, `commute.json` and `rent.json` (written by
-the pipeline's `export` and `rent-export` steps and committed). Text the site shows from these
+the pipeline's `export` and `rent-export` steps and committed), and the ripple reads
+`hero.json` (simplified outlines and medians, written by `og-image` from those files). Text the site shows from these
 files (campus and building names, credits, CMHC's grade words, the crosswalk notes) is written
 in both languages as `{"en": ..., "fr": ...}` (M5.3a); `pipeline/tests/test_bilingual_export.py`
 checks the bilingual re-export changed no number.

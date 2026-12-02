@@ -255,6 +255,19 @@ export const fr: Strings = {
     title: "Trouvez où habiter à Montréal sans voiture",
     intro: (count: number) =>
       `Comparez les temps de trajet en transport collectif et les loyers typiques dans ${count} quartiers de Montréal.`,
+    heroAlt: (campus: string, max: number) =>
+      `Carte de l’île de Montréal${NB}: les quartiers à ${max}${NB}min ou moins de ${inText(campus)} en transport collectif sont colorés selon leur trajet typique; les autres sont en gris.`,
+    ripple: {
+      sectionLabel: "Carte des trajets",
+      campusLabel: "Voir les trajets vers",
+      count: (n: number, max: number, campus: string) =>
+        `${n} ${n === 1 ? "quartier" : "quartiers"} à ${max}${NB}min ou moins de ${inText(campus)}`,
+      clock: (min: number) => `≤${NB}${min}${NB}min`,
+      overMax: (max: number) => `Plus de ${max}${NB}min, ou pas de données`,
+      unavailable: "Carte indisponible, utilisez le formulaire ci-dessous.",
+      note: (day: string, start: string, end: string) =>
+        `Trajet médian en transport collectif depuis chaque quartier, de ${start} à ${end} le ${day}.`,
+    },
     submit: "Voir les quartiers",
   },
   form: {

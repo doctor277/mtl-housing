@@ -193,6 +193,24 @@ export const en = {
     /** `count`: the neighbourhoods in commute.json. */
     intro: (count: number) =>
       `Compare transit commute times and typical rents across ${count} Montréal neighbourhoods.`,
+    /** The first screen's commute ripple (M6a.2, owner): the class edges come from
+     * lib/legend.ts, the count from commute.json. */
+    heroAlt: (campus: string, max: number) =>
+      `Map of the island of Montréal: neighbourhoods within ${max} min of ${campus} by transit are coloured by their typical commute; the others are grey.`,
+    ripple: {
+      sectionLabel: "Commute map",
+      campusLabel: "Show commutes to",
+      count: (n: number, max: number, campus: string) =>
+        `${n} ${n === 1 ? "neighbourhood" : "neighbourhoods"} within ${max} min of ${campus}`,
+      /** The minute the island has filled to, shown while it fills. */
+      clock: (min: number) => `≤ ${min} min`,
+      /** The grey in the colour key. */
+      overMax: (max: number) => `Over ${max} min, or no data`,
+      /** In the campus buttons' place when the live map gave up (owner, #24). */
+      unavailable: "Map unavailable, use the form below.",
+      note: (day: string, start: string, end: string) =>
+        `Median transit trip from each neighbourhood, ${start}–${end} on ${day}.`,
+    },
     submit: "Show me neighbourhoods",
   },
   form: {

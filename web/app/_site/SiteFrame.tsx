@@ -10,6 +10,7 @@ import type { Lang } from "@/lib/localized";
 import { PATHS } from "@/lib/routes";
 import { getStrings } from "@/lib/strings";
 import LanguageSwitch from "./LanguageSwitch";
+import Wordmark from "./Wordmark";
 import "../globals.css";
 
 // One family for the whole UI (web/DESIGN.md): Public Sans, self-hosted by next/font at build.
@@ -28,10 +29,11 @@ export default async function SiteFrame({ lang, children }: { lang: Lang; childr
   return (
     <html lang={s.meta.htmlLang} className={`${publicSans.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <header className="border-b border-line">
+        {/* The brand rule (3 px plum) and the wordmark: M6a.2, owner's option B. */}
+        <header className="border-t-[3px] border-b border-t-brand border-b-line">
           <div className="mx-auto flex h-14 w-full max-w-2xl items-center justify-between gap-4 px-4">
-            <Link href={paths.home} className="-mx-2 flex min-h-11 items-center px-2 font-semibold tracking-tight no-underline">
-              {s.siteName}
+            <Link href={paths.home} aria-label={s.siteName} className="-mx-2 flex min-h-11 items-center px-2 no-underline">
+              <Wordmark />
             </Link>
             <LanguageSwitch lang={lang} label={s.languageSwitch.label} toLang={s.languageSwitch.lang} />
           </div>
