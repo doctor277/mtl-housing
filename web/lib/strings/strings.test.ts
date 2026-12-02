@@ -41,10 +41,23 @@ describe("strings", () => {
     expect(strings.detail.manyUnreachable(15, 120)).toBe("15% of homes here are more than 2 hours away by transit.");
     expect(strings.detail.overMax(90)).toBe("more than 90 min");
     expect(strings.detail.overMax(60)).toBe("more than 1 hour");
-    expect(strings.results.groupHint.over(10)).toBe("Up to 10% over your budget.");
-    expect(strings.results.noneFits(3, 30, 10)).toBe("The 3 neighbourhoods within 30 min are all more than 10% over your budget.");
-    expect(strings.results.hiddenOverBudget(4, 10)).toBe("4 more neighbourhoods are more than 10% over your budget.");
-    expect(strings.results.hiddenOverBudget(1, 10)).toBe("1 more neighbourhood is more than 10% over your budget.");
+  });
+
+  it("names the three budget groups and the map popup's line in the owner's words (M6c.2)", () => {
+    expect(strings.results.groups).toMatchObject({
+      fits: "Within your budget",
+      over: "Above your budget",
+      noData: "Too little data to compare",
+    });
+    expect(strings.resultsMap.groupLine.over).toBe("Estimated above budget");
+    expect(strings.resultsMap.notInResults(45)).toBe("Over 45 min");
+  });
+
+  it("names a picked building with its campus (M6c.2)", () => {
+    const building = strings.commute.buildingShort("udem_roger_gaudry", "Pavillon Roger-Gaudry");
+    expect(strings.commute.withBuilding("UdeM", building)).toBe("UdeM (Roger-Gaudry)");
+    expect(strings.form.building.legend("UdeM")).toBe("UdeM building");
+    expect(strings.results.noneWithin(20, "UdeM (Roger-Gaudry)")).toBe("No neighbourhood is within 20 min of UdeM (Roger-Gaudry).");
   });
 
   it("keeps the owner's M4.2 wording for the commute detail", () => {
@@ -63,7 +76,6 @@ describe("strings", () => {
       ]),
     ).toBe("Roger-Gaudry: 27 min · Jean-Brillant: 28 min");
     expect(strings.detail.lowSample(2)).toBe("Few homes sampled here (2), so this is less certain.");
-    expect(strings.results.cheapest("Quartier A", "≈ $1,650")).toBe("Cheapest: Quartier A, ≈ $1,650.");
     expect(strings.results.sort.label).toBe("Sort by");
   });
 

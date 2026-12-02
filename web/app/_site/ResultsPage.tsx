@@ -7,23 +7,25 @@
 import type { Metadata, ResolvingMetadata } from "next";
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
-import { campusOptions, departureWindow } from "@/lib/commute";
+import { type BuildingOption, buildingOptions, type CommuteFile, campusOptions, departureWindow } from "@/lib/commute";
 import { loadCommute, loadHoods, loadRent } from "@/lib/data";
-import type { Lang } from "@/lib/localized";
+import { inLang, type Lang } from "@/lib/localized";
 import { PATHS } from "@/lib/routes";
 import {
   MAX_COMMUTE_MIN,
   nextMaxCommute,
+  parseBuilding,
   parseOpen,
   parseSearch,
   parseSort,
   parseView,
   type ResultsView,
+  type Search,
   type SearchField,
   searchQuery,
 } from "@/lib/search";
 import { sharePreview, summaryLine } from "@/lib/share";
-import { buildShortlist, type GroupKey, SLIGHTLY_OVER_PCT, type ShortlistItem, type SortKey } from "@/lib/shortlist";
+import { buildShortlist, type GroupKey, type ShortlistItem, type SortKey } from "@/lib/shortlist";
 import { getStrings, type Strings } from "@/lib/strings";
 import { pageMetadata } from "./metadata";
 import HoodCard, { type CardContext } from "./results/HoodCard";
@@ -33,6 +35,31 @@ import ShareLink from "./results/ShareLink";
 import SearchForm from "./SearchForm";
 
 type Params = Promise<Record<string, string | string[] | undefined>>;
+
+/** The search with its building (M6c.2: UdeM's, from `building=`), and the campus as the page
+ * names it in commute statements: "UdeM", or "UdeM (Roger-Gaudry)" with a picked building. */
+function withBuilding(
+  search: Search,
+  params: Awaited<Params>,
+  commute: CommuteFile,
+  campusLabel: string,
+  s: Strings,
+): { search: Search; buildings: BuildingOption[]; picked: { id: string; name: string } | null; label: string } {
+  const buildings = buildingOptions(commute.meta, search.campus);
+  const slug = parseBuilding(
+    params,
+    buildings.map((b) => b.slug),
+  );
+  const b = buildings.find((o) => o.slug === slug);
+  if (!b) return { search, buildings, picked: null, label: campusLabel };
+  const name = inLang(b.name, s.lang);
+  return {
+    search: { ...search, building: b.slug },
+    buildings,
+    picked: { id: b.id, name },
+    label: s.commute.withBuilding(campusLabel, s.commute.buildingShort(b.id, name)),
+  };
+}
 
 /** Link previews (M5.1, decision 4): the search's own title and description, in the page's
  * language, with the same search in the other language as its alternate. An invalid search
@@ -51,9 +78,10 @@ export async function resultsMetadata(
     campuses.map((c) => c.key),
   );
   if (!parsed.ok) return pageMetadata(lang, "results", `${s.results.title} · ${s.siteName}`);
-  const search = parsed.search;
+  const campusLabel = campuses.find((c) => c.key === parsed.search.campus)!.label;
+  const { search, label } = withBuilding(parsed.search, params, commute, campusLabel, s);
   const query = searchQuery(search, parseSort(params), parseView(params));
-  const { title, description } = sharePreview(search, campuses.find((c) => c.key === search.campus)!.label, s);
+  const { title, description } = sharePreview(search, label, s);
   return {
     // The browser tab keeps the site name; the preview title doesn't (it shows og:site_name;
     // owner, M5.3b).
@@ -103,11 +131,21 @@ export default function ResultsPage({ lang, searchParams }: { lang: Lang; search
 /** Two or more links drawn like the form's choices; the current one is ink. The label sits on
  * its own line above them, so longer French labels never push a choice onto a row of its own,
  * and the buttons of every toggle line up (Impeccable, M5.3b). */
-function LinkToggle({ label, options }: { label: string; options: { href: string; text: string; current: boolean }[] }) {
+function LinkToggle({
+  label,
+  options,
+  grid,
+}: {
+  label: string;
+  options: { href: string; text: string; current: boolean }[];
+  /** Equal columns, one row (UdeM's three buildings, M6c.2): labels wrap inside their button
+   * instead of one button wrapping onto a row of its own, as in the form. */
+  grid?: string;
+}) {
   return (
     <nav aria-label={label}>
       <p className="text-sm text-ink-muted">{label}</p>
-      <div className="mt-1 flex flex-wrap gap-2">
+      <div className={`mt-1 gap-2 ${grid ? `grid ${grid}` : "flex flex-wrap"}`}>
         {options.map((o) => (
         <Link
           key={o.href}
@@ -116,6 +154,8 @@ function LinkToggle({ label, options }: { label: string; options: { href: string
           replace
           scroll={false}
           className={`flex min-h-11 items-center rounded-control border px-3 no-underline transition-colors duration-150 ease-out ${
+            grid ? "justify-center py-1 text-center leading-tight text-balance" : ""
+          } ${
             o.current ? "border-ink bg-ink font-semibold text-white" : "border-control bg-surface hover:bg-hover active:bg-hover"
           }`}
           >
@@ -199,17 +239,19 @@ async function ResultsBody({ lang, searchParams }: { lang: Lang; searchParams: P
     );
   }
 
-  const search = parsed.search;
+  const campusLabel = campuses.find((c) => c.key === parsed.search.campus)!.label;
+  // `label` names the campus in commute statements; with a picked building, it says which.
+  const { search, buildings, picked, label } = withBuilding(parsed.search, params, commute, campusLabel, s);
   const sort = parseSort(params);
   const view = parseView(params);
   const openId = parseOpen(params);
   const list = buildShortlist(hoods, commute, rent, search, sort);
-  const campusLabel = campuses.find((c) => c.key === search.campus)!.label;
   const sizeLabel = s.form.size.labels[search.size];
   const ctx: CardContext = {
     s,
     campus: search.campus,
     campusMeta: commute.meta.campuses[search.campus],
+    building: picked,
     commuteMeta: commute.meta,
     rentMeta: rent.meta,
     campusLabel,
@@ -229,15 +271,10 @@ async function ResultsBody({ lang, searchParams }: { lang: Lang; searchParams: P
   // Cheapest first only with a budget and something to sort (decisions 1, 8).
   const sortable = list.mode === "budget" && list.groups.some((g) => g.key !== "noData");
   // No results: one tap to the same search with the next max commute (M6c.1). None at the
-  // longest: "Change search" is the way out there (owner). When the budget is what empties
-  // the list, only if the longer commute brings results (pr-reviewer: else it's another
-  // empty page).
+  // longest: "Change search" is the way out there (owner). Only the commute can empty the
+  // list now (M6c.2: rent never hides a neighbourhood).
   const nextMax = nextMaxCommute(search.maxCommute);
-  const nextHelps =
-    nextMax !== null &&
-    (list.withinCommute === 0 ||
-      buildShortlist(hoods, commute, rent, { ...search, maxCommute: nextMax }, sort).groups.length > 0);
-  const tryNext = nextMax !== null && nextHelps && (
+  const tryNext = nextMax !== null && (
     <Link
       href={`${resultsPath}?${searchQuery({ ...search, maxCommute: nextMax }, sort, view)}`}
       className="mt-4 inline-flex h-12 items-center rounded-control bg-ink px-6 font-semibold text-white no-underline transition-colors duration-150 ease-out hover:bg-ink-hover active:bg-ink-hover"
@@ -246,11 +283,34 @@ async function ResultsBody({ lang, searchParams }: { lang: Lang; searchParams: P
     </Link>
   );
   const hasRents = list.mode !== "room" && list.groups.some((g) => g.items.some((i) => i.rent !== null));
+  // "Change search" offers UdeM's buildings whichever campus is searched now: they show once
+  // UdeM is picked there (CSS only).
+  const udem = buildingOptions(commute.meta, "udem");
+  const udemForm =
+    udem.length > 0
+      ? {
+          legend: s.form.building.legend(campuses.find((c) => c.key === "udem")!.label),
+          options: udem.map((b) => ({ value: b.slug, label: s.commute.buildingShort(b.id, inLang(b.name, lang)) })),
+        }
+      : undefined;
   const headings: Record<GroupKey, string> = t.groups;
-  const hints: Partial<Record<GroupKey, string>> = {
-    over: t.groupHint.over(SLIGHTLY_OVER_PCT),
-    noData: t.groupHint.noData,
-  };
+  const hints: Partial<Record<GroupKey, string>> = { noData: t.groupHint.noData };
+  // UdeM's building (M6c.2, owner): at the top of the results, kept in the URL; the fastest
+  // building per home is the default and writes no parameter.
+  const buildingToggle = buildings.length > 0 && (
+    <LinkToggle
+      label={s.form.building.legend(campusLabel)}
+      grid="grid-cols-3 sm:max-w-md"
+      options={[
+        { slug: undefined, text: s.form.building.fastest },
+        ...buildings.map((b) => ({ slug: b.slug, text: s.commute.buildingShort(b.id, inLang(b.name, lang)) })),
+      ].map((o) => ({
+        href: `${resultsPath}?${searchQuery({ ...search, building: o.slug }, sort, view)}`,
+        text: o.text,
+        current: o.slug === search.building,
+      }))}
+    />
+  );
   const sortToggle = (
     <LinkToggle
       label={t.sort.label}
@@ -275,7 +335,7 @@ async function ResultsBody({ lang, searchParams }: { lang: Lang; searchParams: P
   return (
     <>
       <h1 className="text-2xl leading-tight font-semibold tracking-tight">{t.title}</h1>
-      <p className="mt-2 text-ink-muted">{summaryLine(search, campusLabel, s)}</p>
+      <p className="mt-2 text-ink-muted">{summaryLine(search, label, s)}</p>
 
       {/* "Change search" and "Copy link" on one row, so the answer starts higher (design review
           DR5-1); the opened form takes the whole width and "Copy link" follows it. */}
@@ -290,6 +350,7 @@ async function ResultsBody({ lang, searchParams }: { lang: Lang; searchParams: P
             departure={departureWindow(commute.meta, s)}
             initial={search}
             roomNote={s.form.size.roomNote(rent.meta)}
+            udemBuildings={udemForm}
             sort={sort}
             submitLabel={t.update}
             className="mt-4 mb-4 border-b border-line pb-8"
@@ -305,6 +366,8 @@ async function ResultsBody({ lang, searchParams }: { lang: Lang; searchParams: P
           {list.roomWarning && <p>{t.roomWarning(s.format.rent(list.roomEstimate))}</p>}
         </div>
       )}
+
+      {buildingToggle && <div className="mt-4">{buildingToggle}</div>}
 
       {/* Stacked on phones; side by side from sm (DR5-1). Labels stay above (Impeccable). */}
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:gap-8">
@@ -342,9 +405,13 @@ async function ResultsBody({ lang, searchParams }: { lang: Lang; searchParams: P
 
       {view === "map" && (
         <ResultsMap
+          // A new map for each search: the map reads which neighbourhoods are in the results
+          // once, when it loads, and a link (building, "Try {next} min") keeps it mounted.
+          key={searchQuery(search)}
           lang={lang}
           campus={search.campus}
-          campusLabel={campusLabel}
+          building={picked?.id ?? null}
+          campusLabel={label}
           size={search.size === "room" ? null : search.size}
           maxCommute={search.maxCommute}
           maxTripMin={commute.meta.max_trip_min}
@@ -360,34 +427,22 @@ async function ResultsBody({ lang, searchParams }: { lang: Lang; searchParams: P
         />
       )}
 
+      {/* Empty only when nothing is within the max commute (M6c.2: never because of rent). */}
       {list.groups.length === 0 && (
         <div className="mt-8">
-          {list.withinCommute === 0 && list.tooFar === 0 ? (
-            <p className="font-semibold">{t.noCommuteData(campusLabel)}</p>
-          ) : list.withinCommute === 0 ? (
-            <>
-              <p className="font-semibold">{t.noneWithin(search.maxCommute, campusLabel)}</p>
-              {tryNext}
-            </>
+          {list.tooFar === 0 ? (
+            <p className="font-semibold">{t.noCommuteData(label)}</p>
           ) : (
             <>
-              <p className="font-semibold">{t.noneFits(list.withinCommute, search.maxCommute, SLIGHTLY_OVER_PCT)}</p>
-              {list.cheapestHidden && (
-                <p className="mt-1">{t.cheapest(list.cheapestHidden.name, s.format.rent(list.cheapestHidden.rent))}</p>
-              )}
-              <p className="mt-1">{t.tryBudget(list.withinCommute)}</p>
+              <p className="font-semibold">{t.noneWithin(search.maxCommute, label)}</p>
               {tryNext}
             </>
           )}
         </div>
       )}
 
-      {list.groups.length > 0 && list.hiddenOverBudget > 0 && (
-        <p className="mt-6 text-sm text-ink-muted">{t.hiddenOverBudget(list.hiddenOverBudget, SLIGHTLY_OVER_PCT)}</p>
-      )}
-
       {list.hiddenNoCommute > 0 && (
-        <p className="mt-6 text-sm text-ink-muted">{t.hiddenNoCommute(list.hiddenNoCommute, campusLabel)}</p>
+        <p className="mt-6 text-sm text-ink-muted">{t.hiddenNoCommute(list.hiddenNoCommute, label)}</p>
       )}
     </>
   );

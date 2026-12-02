@@ -4,9 +4,12 @@ import {
   type CampusMeta,
   type CampusResult,
   type CommuteFile,
+  buildingOptions,
+  buildingSlug,
   campusFeatureProps,
   campusOptions,
   departureWindow,
+  searchTimes,
 } from "@/lib/commute";
 
 // Clearly fake fixtures (CLAUDE.md): campuses A/B, buildings X/Y.
@@ -70,5 +73,43 @@ describe("campus picker and departure window", () => {
       status_b: "over_max",
       status_c: "no_data",
     });
+  });
+
+  it("gives each building its own properties too, keyed by building id (M6c.2)", () => {
+    const a = { ...result(20, false), by_destination: { a_x: { ...result(22.5, false), fastest_share: 1 }, a_y: { ...result(null, true), fastest_share: 0 } } };
+    expect(campusFeatureProps({ a }, ["a"])).toEqual({
+      status_a: "ok",
+      median_a: 20,
+      status_a_x: "ok",
+      median_a_x: 22.5,
+      status_a_y: "over_max",
+    });
+  });
+});
+
+describe("buildings (M6c.2)", () => {
+  const meta = { campuses: { a: TWO, b: ONE } } as unknown as CommuteFile["meta"];
+
+  it("names a building in the URL by its id without the campus, dashes for underscores", () => {
+    expect(buildingSlug("udem", "udem_roger_gaudry")).toBe("roger-gaudry");
+    expect(buildingSlug("udem", "udem_jean_brillant")).toBe("jean-brillant");
+  });
+
+  it("offers a choice only for a campus with more than one building, in file order", () => {
+    expect(buildingOptions(meta, "a").map((b) => [b.slug, b.id])).toEqual([
+      ["x", "a_x"],
+      ["y", "a_y"],
+    ]);
+    expect(buildingOptions(meta, "b")).toEqual([]);
+    expect(buildingOptions(meta, "missing")).toEqual([]);
+  });
+
+  it("uses the chosen building's own times and flags, else the campus's (fastest)", () => {
+    const y = { ...result(41, false), flags: ["many_unreachable"], unreachable_share: 0.2, fastest_share: 0 };
+    const r = { ...result(30, false), by_destination: { a_y: y } };
+    expect(searchTimes(r, null)).toBe(r);
+    expect(searchTimes(r, "a_y")).toBe(y);
+    expect(searchTimes(r, "a_x")).toBeUndefined();
+    expect(searchTimes(undefined, "a_y")).toBeUndefined();
   });
 });

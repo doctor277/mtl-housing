@@ -74,14 +74,10 @@ describe("rentGroup (owner's M4 decision 2: compare the rounded rent the user se
     expect(rentGroup(1400, 1399)).toBe("over");
   });
 
-  it("puts just under and exactly 10% over as slightly over, just over 10% as hidden", () => {
-    // $1,500 budget: 10% over is $1,650.
-    expect(rentGroup(1625, 1500)).toBe("over");
+  it("puts every rent above the budget in one group, however far above (M6c.2: never hidden)", () => {
     expect(rentGroup(1650, 1500)).toBe("over");
-    expect(rentGroup(1675, 1500)).toBe("hidden");
-    // $1,325 budget: 10% over is $1,457.50, so $1,450 is in and $1,475 is out.
-    expect(rentGroup(1450, 1325)).toBe("over");
-    expect(rentGroup(1475, 1325)).toBe("hidden");
+    expect(rentGroup(1675, 1500)).toBe("over");
+    expect(rentGroup(5000, 1000)).toBe("over");
   });
 
   it("can't check a missing rent", () => {
@@ -90,19 +86,19 @@ describe("rentGroup (owner's M4 decision 2: compare the rounded rent the user se
 });
 
 describe("buildShortlist", () => {
-  it("groups by budget: fits, then slightly over, then not enough data", () => {
+  it("groups by budget: at or below, above, then too little data to compare; none hidden for rent", () => {
     const { hoods, commute, rent } = fixture([
       ["A", 20, 1400], // exactly at budget
-      ["B", 25, 1500], // slightly over (≤ 1540)
-      ["C", 30, 1550], // more than 10% over: hidden
-      ["D", 35, null], // not enough data
+      ["B", 25, 1500], // above
+      ["C", 30, 3000], // far above: still shown (M6c.2)
+      ["D", 35, null], // too little data
       ["E", 40, 1200],
     ]);
     const s = buildShortlist(hoods, commute, rent, search(), "commute");
     expect(s.mode).toBe("budget");
-    expect(ids(s)).toEqual({ fits: ["A", "E"], over: ["B"], noData: ["D"] });
-    expect(s.hiddenOverBudget).toBe(1);
-    expect(s.cheapestHidden).toEqual({ name: "Quartier C", rent: 1550 });
+    expect(ids(s)).toEqual({ fits: ["A", "E"], over: ["B", "C"], noData: ["D"] });
+    expect(s.withinCommute).toBe(5);
+    expect(s.excluded).toEqual({});
   });
 
   it("with no budget: one list by commute, no groups; 'Not enough data' stays in commute order", () => {
@@ -115,7 +111,6 @@ describe("buildShortlist", () => {
     expect(s.mode).toBe("noBudget");
     expect(ids(s)).toEqual({ all: ["A", "B", "C"] });
     expect(s.groups[0].items[0]).toMatchObject({ id: "A", rent: null, label: "none" });
-    expect(s.hiddenOverBudget).toBe(0);
     // No budget means commute order (decision 8), even if sort=rent is in the URL.
     expect(ids(buildShortlist(hoods, commute, rent, search({ budget: null }), "rent"))).toEqual({ all: ["A", "B", "C"] });
   });
@@ -150,11 +145,11 @@ describe("buildShortlist", () => {
       ["A", 20, 1000], // in
       ["B", 50, 1000], // too far
       ["C", "over", 1000], // more than 2 h: too far
-      ["D", 20, 3000], // more than 10% over budget
-      ["E", 20, 1500], // slightly over: in
+      ["D", 20, 3000], // far over budget: in (M6c.2)
+      ["E", "absent", 1500], // no commute data
     ]);
     const s = buildShortlist(hoods, commute, rent, search(), "commute");
-    expect(s.excluded).toEqual({ B: "tooFar", C: "tooFar", D: "overBudget" });
+    expect(s.excluded).toEqual({ B: "tooFar", C: "tooFar", E: "noCommute" });
   });
 
   it("sorts by commute within each group, then by name", () => {
@@ -196,7 +191,6 @@ describe("buildShortlist", () => {
     expect(ids(low)).toEqual({ all: ["B", "C", "A"] }); // every one, by commute, "rent" sort ignored
     expect(low.roomWarning).toBe(true);
     expect(low.roomEstimate).toBe(999);
-    expect(low.hiddenOverBudget).toBe(0);
 
     expect(buildShortlist(hoods, commute, rent, search({ size: "room", budget: 999 }), "commute").roomWarning).toBe(false);
     expect(buildShortlist(hoods, commute, rent, search({ size: "room", budget: null }), "commute").roomWarning).toBe(false);
@@ -208,23 +202,30 @@ describe("buildShortlist", () => {
       ["B", 60, 1000],
     ]);
     const s = buildShortlist(hoods, commute, rent, search(), "commute");
-    expect(s.groups).toEqual([]);
+    expect(ids(s)).toEqual({ over: ["A"] });
     expect(s.withinCommute).toBe(1);
-    expect(s.hiddenOverBudget).toBe(1);
-    expect(s.cheapestHidden).toEqual({ name: "Quartier A", rent: 3000 });
+    expect(buildShortlist(hoods, commute, rent, search({ maxCommute: 20 }), "commute").groups.map((g) => g.key)).toEqual(["over"]);
   });
 
-  it("names the cheapest neighbourhood hidden for budget, then the faster one", () => {
+  it("with a building picked, uses that building's own times (M6c.2)", () => {
     const { hoods, commute, rent } = fixture([
-      ["A", 30, 2000],
-      ["B", 20, 1800],
-      ["C", 10, 1800], // same rent as B, faster
-      ["D", 40, 1000], // fits
+      ["A", 20, 1000],
+      ["B", 30, 1000],
+      ["C", 25, 1000],
     ]);
-    const s = buildShortlist(hoods, commute, rent, search(), "commute");
-    expect(s.hiddenOverBudget).toBe(3);
-    expect(s.cheapestHidden).toEqual({ name: "Quartier C", rent: 1800 });
-    expect(buildShortlist(hoods, commute, rent, search({ budget: null }), "commute").cheapestHidden).toBeNull();
+    // Fastest: A 20, B 30, C 25. Building Y: A 50 (too far), B 31.6 (shows 32), C absent.
+    const results = commute.results as Record<string, Record<string, CampusResult>>;
+    results.A[CAMPUS].by_destination = { z_y: { ...commuteResult(50), fastest_share: 0 } };
+    results.B[CAMPUS].by_destination = { z_y: { ...commuteResult(31.6), fastest_share: 0 } };
+    commute.meta.campuses = {
+      [CAMPUS]: { name: { en: "Z", fr: "Z" }, destinations: ["z_x", "z_y"].map((id) => ({ id, name: { en: id, fr: id }, lat: 0, lon: 0, access_adjustment_min: 0 })) },
+    };
+    const s = buildShortlist(hoods, commute, rent, search({ building: "y" }), "commute");
+    expect(ids(s)).toEqual({ fits: ["B"] });
+    expect(s.groups[0].items[0]).toMatchObject({ minutes: 32, median: 31.6 });
+    expect(s.excluded).toEqual({ A: "tooFar", C: "noCommute" });
+    // An unknown building falls back to the campus times.
+    expect(ids(buildShortlist(hoods, commute, rent, search({ building: "nope" }), "commute"))).toEqual({ fits: ["A", "C", "B"] });
   });
 
   it("carries what a card shows: rounded minutes, rent and its label", () => {
@@ -234,12 +235,11 @@ describe("buildShortlist", () => {
   });
 });
 
-describe("outLegend (M6c.1)", () => {
+describe("outLegend (M6c.1; M6c.2: rent never greys)", () => {
   it("names only the reasons on the map", () => {
-    expect(outLegend({})).toEqual({ light: null, noCommute: false });
-    expect(outLegend({ A: "tooFar" })).toEqual({ light: "tooFar", noCommute: false });
-    expect(outLegend({ A: "overBudget" })).toEqual({ light: "overBudget", noCommute: false });
-    expect(outLegend({ A: "tooFar", B: "overBudget", C: "noCommute" })).toEqual({ light: "both", noCommute: true });
-    expect(outLegend({ C: "noCommute" })).toEqual({ light: null, noCommute: true });
+    expect(outLegend({})).toEqual({ tooFar: false, noCommute: false });
+    expect(outLegend({ A: "tooFar" })).toEqual({ tooFar: true, noCommute: false });
+    expect(outLegend({ A: "tooFar", C: "noCommute" })).toEqual({ tooFar: true, noCommute: true });
+    expect(outLegend({ C: "noCommute" })).toEqual({ tooFar: false, noCommute: true });
   });
 });

@@ -213,11 +213,13 @@ shape, Québec formats in French); the design system is described in `web/DESIGN
   shows the Greater Montréal room rent before the budget), then the commute ripple (choose a
   campus and the island lights up by median commute; a max-commute slider with a live count,
   the same setting as the form's) and an example search.
-- Results: the shortlist. Neighbourhoods within the max commute, grouped by budget (within
-  budget / slightly over / not enough data), fastest commute or cheapest rent first; each card
-  opens a detail panel (commute range, buildings, rent basis, sources). Rules: `web/lib/shortlist.ts`.
-  - `view=map`: the same results on a map (commute or rent colours, the rest greyed with the
-    reason in its popup). The list stays the default. Basemap: OpenFreeMap (no API key).
+- Results: the shortlist. Every neighbourhood within the max commute, grouped by budget
+  (within budget / above budget / too little data to compare; rent never hides one), fastest
+  commute or cheapest rent first; each card opens a detail panel (commute range, buildings,
+  rent basis, sources). For UdeM, the times can be to one building (`building=`) instead of
+  the fastest one per home. Rules: `web/lib/shortlist.ts`.
+  - `view=map`: the same results on a map (commute or rent colours; what's over the max
+    commute is greyed with the reason in its popup). The list stays the default. Basemap: OpenFreeMap (no API key).
   - `open=<id>`: opens that card (the map popup's "Show details").
   - "Copy link" copies the clean link of the search (no empty `budget=`, no `open=`; `view` and
     `sort` kept), and the address bar shows the same. Link previews are text only: the

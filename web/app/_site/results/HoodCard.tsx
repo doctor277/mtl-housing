@@ -3,7 +3,14 @@
 // CMHC basis, source, data dates). A native <details>: opening it needs no script of its own
 // (the results page as a whole needs JavaScript, see web/DESIGN.md). Wording in the page's
 // language (ctx.s, M5.3b).
-import { type CampusMeta, type CampusResult, type CommuteFile, departureWindow, type TimeBlock } from "@/lib/commute";
+import {
+  type CampusMeta,
+  type CampusResult,
+  type CommuteFile,
+  departureWindow,
+  searchTimes,
+  type TimeBlock,
+} from "@/lib/commute";
 import { inLang } from "@/lib/localized";
 import { isLowReliability, type RentEntry, type RentMeta } from "@/lib/rent";
 import type { ShortlistItem } from "@/lib/shortlist";
@@ -16,6 +23,9 @@ export interface CardContext {
   /** Short campus name, "UdeM". */
   campusLabel: string;
   campusMeta: CampusMeta;
+  /** The picked building (M6c.2): its id and full name in the page's language; null = the
+   * fastest building for each home. */
+  building: { id: string; name: string } | null;
   commuteMeta: CommuteFile["meta"];
   rentMeta: RentMeta;
   sizeLabel: string;
@@ -39,20 +49,27 @@ function CommuteDetail({ r, ctx, minutes }: { r: CampusResult; ctx: CardContext;
   const max = ctx.commuteMeta.max_trip_min;
   const dests = ctx.campusMeta.destinations;
   const { start, end } = departureWindow(ctx.commuteMeta, s);
-  const target = dests.length > 1 ? t.toClosestBuilding(ctx.campusLabel) : t.toPlace(inLang(dests[0].name, s.lang));
+  const target = ctx.building
+    ? t.toPlace(ctx.building.name)
+    : dests.length > 1
+      ? t.toClosestBuilding(ctx.campusLabel)
+      : t.toPlace(inLang(dests[0].name, s.lang));
+  // The picked building's own range and flags (M6c.2); the shortlist only shows a card when
+  // they exist.
+  const b = searchTimes(r, ctx.building?.id ?? null)!;
   // p10 ≤ median ≤ the max commute, so p10 is always a number here.
-  const lines: string[] = [t.median(minutes, target, start, end), t.range(Math.round(r.p10!), wholeMinutes(r.p90), max)];
+  const lines: string[] = [t.median(minutes, target, start, end), t.range(Math.round(b.p10!), wholeMinutes(b.p90), max)];
   if (dests.length > 1) {
     const parts = dests.flatMap((d) => {
-      const b = r.by_destination[d.id];
-      const time = b ? buildingTime(b, max, s) : null;
+      const one = r.by_destination[d.id];
+      const time = one ? buildingTime(one, max, s) : null;
       return time ? [{ name: inLang(d.name, s.lang), time }] : [];
     });
     if (parts.length) lines.push(t.buildings(parts));
   }
-  if (r.flags.includes("low_sample")) lines.push(t.lowSample(r.n_points));
-  if (r.flags.includes("many_unreachable") && r.unreachable_share !== null) {
-    lines.push(t.manyUnreachable(Math.round(r.unreachable_share * 100), max));
+  if (b.flags.includes("low_sample")) lines.push(t.lowSample(r.n_points));
+  if (b.flags.includes("many_unreachable") && b.unreachable_share !== null) {
+    lines.push(t.manyUnreachable(Math.round(b.unreachable_share * 100), max));
   }
   return (
     <section>

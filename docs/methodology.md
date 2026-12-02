@@ -153,7 +153,7 @@ UdeM result (4.0 km/h, adjustments +1.9 / −2.4):
   - the fastest-building `median`, `p10` and `p90`;
   - `n_points`, `n_unreachable`, `unreachable_share` and `flags`;
   - `rule: "fastest_destination"`;
-  - `by_destination`: each building's own `median`, `p10` and `p90`, `n_unreachable` and `fastest_share`.
+  - `by_destination`: each building's own `median`, `p10` and `p90`, `n_unreachable`, `unreachable_share`, `fastest_share` and `flags` (same rules as above, for that building alone). The results use them when a UdeM building is picked (`building=roger-gaudry` or `jean-brillant`; M6c.2); the default is the fastest building for each home.
 - **Missing values are JSON `null`, never `NaN`.** The writer refuses NaN/Infinity.
   - A time over 120 min is `null` **and** its name is listed in `over_max`, so the site shows "more than 2 h".
   - A `null` not listed in `over_max` means no data.

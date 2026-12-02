@@ -1,6 +1,7 @@
 // The search the first screen submits (a plain GET form, which submits without JavaScript;
 // the results page itself needs it):
-// /results?campus=<id>&size=<size>&budget=<dollars>&max=<minutes>. Budget is optional.
+// /results?campus=<id>&size=<size>&budget=<dollars>&max=<minutes>. Budget is optional; the
+// results' "Change search" also sends building=<slug> for UdeM (M6c.2).
 // Wording lives in lib/strings; this file only checks values.
 
 import type { BedroomType } from "./rent";
@@ -35,6 +36,9 @@ export interface Search {
   size: SearchSize;
   budget: number | null;
   maxCommute: MaxCommute;
+  /** One building of a campus with several (M6c.2: UdeM), by its URL value
+   * (lib/commute.ts buildingSlug); absent = the fastest building for each home. */
+  building?: string;
 }
 
 export type SearchField = "campus" | "size" | "budget" | "maxCommute";
@@ -81,12 +85,13 @@ export function parseSearch(params: Params, campusIds: readonly string[]): Parse
 /** Results as cards (default) or on the map (M4 decision 9: the map is never the default). */
 export type ResultsView = "list" | "map";
 
-/** The query string for a search, with the form's own parameter names; `sort` and `view` only
- * when they aren't the defaults. */
+/** The query string for a search, with the form's own parameter names; `building`, `sort` and
+ * `view` only when they aren't the defaults. */
 export function searchQuery(s: Search, sort: SortKey = "commute", view: ResultsView = "list"): string {
   const p = new URLSearchParams({ campus: s.campus, size: s.size });
   if (s.budget !== null) p.set("budget", String(s.budget));
   p.set("max", String(s.maxCommute));
+  if (s.building !== undefined) p.set("building", s.building);
   if (sort !== "commute") p.set("sort", sort);
   if (view !== "list") p.set("view", view);
   return p.toString();
@@ -96,6 +101,17 @@ export function searchQuery(s: Search, sort: SortKey = "commute", view: ResultsV
  * Not a form field, so anything else falls back to the default instead of an error. */
 export function parseSort(params: Params): SortKey {
   return single(params, "sort") === "rent" ? "rent" : "commute";
+}
+
+/** The URL value for "the fastest building for each home", the default (owner, M6c.2). */
+export const FASTEST_BUILDING = "fastest";
+
+/** `building=<slug>` when it names one of `slugs` (the campus's buildings), else undefined =
+ * the fastest building. Like the sort, a value the campus doesn't have falls back to the
+ * default instead of an error: only "Change search" and the results' own links write it. */
+export function parseBuilding(params: Params, slugs: readonly string[]): string | undefined {
+  const b = single(params, "building");
+  return b !== undefined && slugs.includes(b) ? b : undefined;
 }
 
 /** `view=map`, else the cards. Not a form field: anything else falls back to the default. */

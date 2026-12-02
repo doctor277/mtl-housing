@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_COMMUTE_MIN, nextMaxCommute, parseOpen, parseSearch, parseSort, parseView, SEARCH_SIZES, searchQuery } from "./search";
+import { MAX_COMMUTE_MIN, nextMaxCommute, parseBuilding, parseOpen, parseSearch, parseSort, parseView, SEARCH_SIZES, searchQuery } from "./search";
 
 // Fake campus ids: the parser only checks membership in the list it is given.
 const CAMPUSES = ["a", "b"];
@@ -97,6 +97,28 @@ describe("searchQuery", () => {
     expect(searchQuery({ campus: "b", size: "room", budget: null, maxCommute: 60 })).toBe(
       "campus=b&size=room&max=60",
     );
+  });
+});
+
+describe("building (M6c.2)", () => {
+  const search = { campus: "a", size: "1br" as const, budget: 1500, maxCommute: 45 as const };
+
+  it("writes building= after max, only when one building is picked", () => {
+    expect(searchQuery({ ...search, building: "x" }, "rent", "map")).toBe(
+      "campus=a&size=1br&budget=1500&max=45&building=x&sort=rent&view=map",
+    );
+    expect(searchQuery(search)).not.toContain("building");
+  });
+
+  it("reads a building the campus has; fastest, unknown or repeated means fastest", () => {
+    const slugs = ["x", "y"];
+    expect(parseBuilding({ building: "y" }, slugs)).toBe("y");
+    expect(parseBuilding({ building: "fastest" }, slugs)).toBeUndefined();
+    expect(parseBuilding({}, slugs)).toBeUndefined();
+    expect(parseBuilding({ building: "z" }, slugs)).toBeUndefined();
+    expect(parseBuilding({ building: ["x", "x"] }, slugs)).toBeUndefined();
+    // A campus with one building has no choice: the parameter is ignored.
+    expect(parseBuilding({ building: "x" }, [])).toBeUndefined();
   });
 });
 

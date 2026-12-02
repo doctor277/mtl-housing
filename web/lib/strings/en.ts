@@ -50,6 +50,11 @@ const CAMPUS_SHORT: Record<string, string> = {
   concordia_sgw: "Concordia SGW",
 };
 
+const BUILDING_SHORT: Record<string, string> = {
+  udem_roger_gaudry: "Roger-Gaudry",
+  udem_jean_brillant: "Jean-Brillant",
+};
+
 const SIZE_LABELS = { room: "Room", studio: "Studio", "1br": "3½", "2br": "4½" } satisfies Record<SearchSize, string>;
 
 // --- rent lines (approved wording: docs/methodology.md, Rent, "What the site shows") ----------
@@ -218,6 +223,13 @@ export const en = {
   },
   form: {
     campus: { legend: "Campus" },
+    /** One building of a campus with several (M6c.2): on the results and in "Change search",
+     * never on the first screen (owner). */
+    building: {
+      legend: (campus: string) => `${campus} building`,
+      hint: "Fastest: each home’s time is to whichever building it reaches first.",
+      fastest: "Fastest",
+    },
     size: {
       legend: "Size",
       /** Owner's short form (design review DR5-5, M5.3b). */
@@ -266,16 +278,16 @@ export const en = {
      * area shows that area's estimate; the few split between areas get a blend. */
     sameAreaRent:
       "Neighbourhoods in the same CMHC area share one rent estimate, so several can show the same rent.",
-    /** Group headings ("all": no budget, or rooms; read by screen readers only). Owner's words for "over" and "noData". */
+    /** Group headings ("all": no budget, or rooms; read by screen readers only). Owner's three
+     * groups (M6c.2): nothing is hidden for rent. */
     groups: {
       /** Screen-reader heading for the one list (no budget, or rooms). */
       all: "Shortlist",
       fits: "Within your budget",
-      over: "Slightly over budget",
-      noData: "Not enough data",
+      over: "Above your budget",
+      noData: "Too little data to compare",
     },
     groupHint: {
-      over: (pct: number) => `Up to ${pct}% over your budget.`,
       noData: "We can’t check these against your budget: there isn’t enough rent data for this size.",
     },
     showMore: (n: number) => `Show ${n} more`,
@@ -290,17 +302,6 @@ export const en = {
     /** The button under "no neighbourhood within" (M6c.1): the same search, next max commute. */
     tryMax: (min: MaxCommute) => `Try ${min} min`,
     noCommuteData: (campus: string) => `There is no commute data to ${campus} for these neighbourhoods.`,
-    noneFits: (n: number, max: number, pct: number) =>
-      n === 1
-        ? `The one neighbourhood within ${max} min is more than ${pct}% over your budget.`
-        : `The ${n} neighbourhoods within ${max} min are all more than ${pct}% over your budget.`,
-    cheapest: (name: string, rent: string) => `Cheapest: ${name}, ${rent}.`,
-    hiddenOverBudget: (n: number, pct: number) =>
-      n === 1
-        ? `1 more neighbourhood is more than ${pct}% over your budget.`
-        : `${n} more neighbourhoods are more than ${pct}% over your budget.`,
-    tryBudget: (n: number): string =>
-      n === 1 ? "Try a higher budget, or leave it empty to see it." : "Try a higher budget, or leave it empty to see them all.",
     invalidTitle: "This search can’t be used",
     invalid: {
       campus: "Pick one of the campuses.",
@@ -356,6 +357,10 @@ export const en = {
   /** Commute wording shared by the map, the cards and the form. */
   commute: {
     campusShort: (id: string, fullName: string) => CAMPUS_SHORT[id] ?? fullName,
+    /** A building on its own, for the building choice (M6c.2): "Roger-Gaudry". */
+    buildingShort: (id: string, fullName: string) => BUILDING_SHORT[id] ?? fullName,
+    /** The campus with one picked building, wherever the campus is named: "UdeM (Roger-Gaudry)". */
+    withBuilding: (campus: string, building: string) => `${campus} (${building})`,
     classLabels: commuteClassLabels,
   },
   /** Link previews of a search (M5.1): text only, no image. */
@@ -401,7 +406,7 @@ export const en = {
       walking: (kmh: number) =>
         `Walking is counted at ${kmh} km/h, in line with the walking times Google Maps gives.`,
       closest: (campus: string, buildings: string) =>
-        `For ${campus}, each home’s time is to whichever of ${buildings} it reaches first. A class in another building can add a few minutes.`,
+        `For ${campus}, each home’s time is to whichever of ${buildings} it reaches first. A class in another building can add a few minutes. On the results, you can pick one building instead.`,
       adjustmentsLead:
         "Times to these buildings include a small fixed correction for the walk between the metro platform and the building entrance, which the trip planner gets wrong. It was set by comparing with Google Maps:",
       adjustment: (building: string, signed: string) => `${building}: ${signed}`,
@@ -424,8 +429,8 @@ export const en = {
     shortlist: {
       heading: "The shortlist",
       maxCommute: "Only neighbourhoods within your max commute are shown.",
-      budget: (pct: number) =>
-        `With a budget, they are grouped: within your budget, slightly over (up to ${pct}% over) and not enough data. Neighbourhoods more than ${pct}% over are left out, and the page says how many. The rent compared is the rounded one you see.`,
+      budget:
+        "With a budget, they are grouped: within your budget, above it, and too little data to compare. Rent never takes a neighbourhood off the list. The rent compared is the rounded one you see.",
       noBudget: "Without a budget, they are listed by commute.",
       rooms: "Rooms have one Greater Montréal figure, so they are listed by commute and the budget doesn’t filter them.",
     },
@@ -584,10 +589,16 @@ export const en = {
     rentLegend: (size: string) => `Rent for a ${size}, compared with the Montréal asking rent`,
     inResults: "In your results: dark outline",
     pin: "Pin: the campus building the times are measured to",
-    /** The light grey (M6c.1: apart from "no commute data"): over the max commute, and while
-     * the budget still hides neighbourhoods, over budget too. */
-    notInResults: (max: number, kind: "tooFar" | "overBudget" | "both") =>
-      kind === "both" ? `Over ${max} min, or over budget` : kind === "tooFar" ? `Over ${max} min` : "Over budget",
+    /** The light grey (M6c.1: apart from "no commute data"): over the max commute. Rent never
+     * greys a neighbourhood (M6c.2). */
+    notInResults: (max: number) => `Over ${max} min`,
+    /** The popup's first line for a result, by budget group; "over" is the owner's wording
+     * (M6c.2). */
+    groupLine: {
+      fits: "Within your budget",
+      over: "Estimated above budget",
+      noData: "Too little data to compare",
+    },
     /** The no-data grey: no commute time to this campus. */
     noCommuteData: "No commute data",
     showDetails: "Show details",
@@ -595,7 +606,6 @@ export const en = {
     numbers: (minutes: string, rent: string | null) => (rent ? `${minutes} · ${rent}` : minutes),
     out: {
       tooFar: (max: number, campus: string) => `Not in your results: more than ${max} min from ${campus}.`,
-      overBudget: (pct: number) => `Not in your results: more than ${pct}% over your budget.`,
       noCommute: (campus: string) => `Not in your results: no commute data to ${campus}.`,
       /** No reason known: say only what is certain. */
       unknown: "Not in your results.",

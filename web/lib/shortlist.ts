@@ -1,8 +1,8 @@
 // The shortlist (M4.2): which neighbourhoods a search shows, in which group, in which order.
-// Rules: docs/ROADMAP.md, "M4 decisions" 1–5 and 8. Pure functions, no text: wording lives
-// in lib/strings.
+// Rules: docs/ROADMAP.md, "M4 decisions" 1–5 and 8; M6c.2: rent never hides a neighbourhood,
+// only the max commute does. Pure functions, no text: wording lives in lib/strings.
 
-import type { CommuteFile } from "./commute";
+import { buildingOptions, type CommuteFile, searchTimes } from "./commute";
 import type { BedroomType, LabelKey, RentFile } from "./rent";
 import type { Search } from "./search";
 
@@ -15,10 +15,8 @@ export interface Hood {
 
 export type SortKey = "commute" | "rent";
 
-/** "Slightly over budget" reaches this many percent above the budget (decision 2). */
-export const SLIGHTLY_OVER_PCT = 10;
-
-/** "fits" / "over" / "noData" with a budget; "all" without one, and for rooms. */
+/** With a budget (M6c.2, owner): "fits" at or below it, "over" above it however far, "noData"
+ * too little data to compare. "all" without a budget, and for rooms. */
 export type GroupKey = "fits" | "over" | "all" | "noData";
 
 export interface ShortlistItem extends Hood {
@@ -31,38 +29,27 @@ export interface ShortlistItem extends Hood {
   label: LabelKey | null;
 }
 
-export type ExcludedReason = "tooFar" | "overBudget" | "noCommute";
+/** Why a neighbourhood is left out: only the commute (M6c.2: never the rent). */
+export type ExcludedReason = "tooFar" | "noCommute";
 
 /** The results map's legend rows for what's left out (M6c.1), from the reasons actually on the
- * map: the light grey says what it covers (over the max, over budget, or both), the no-data
- * grey shows only when some neighbourhood has no commute data. */
-export function outLegend(excluded: Record<string, ExcludedReason>): {
-  light: "tooFar" | "overBudget" | "both" | null;
-  noCommute: boolean;
-} {
+ * map: the light grey for over the max, the no-data grey only when some neighbourhood has no
+ * commute data. */
+export function outLegend(excluded: Record<string, ExcludedReason>): { tooFar: boolean; noCommute: boolean } {
   const reasons = new Set(Object.values(excluded));
-  const far = reasons.has("tooFar");
-  const budget = reasons.has("overBudget");
-  return {
-    light: far && budget ? "both" : far ? "tooFar" : budget ? "overBudget" : null,
-    noCommute: reasons.has("noCommute"),
-  };
+  return { tooFar: reasons.has("tooFar"), noCommute: reasons.has("noCommute") };
 }
 
 export interface Shortlist {
   mode: "budget" | "noBudget" | "room";
   /** Non-empty groups, in display order. */
   groups: { key: GroupKey; items: ShortlistItem[] }[];
-  /** Neighbourhoods within the max commute (shown or hidden by budget). */
+  /** Neighbourhoods within the max commute: every one is shown. */
   withinCommute: number;
   /** Over the max commute, including "more than 2 h". */
   tooFar: number;
   /** No commute data for this campus: hidden, and said so under the results (decision 4). */
   hiddenNoCommute: number;
-  /** More than 10% over the budget: hidden, with a count line (decision 2). */
-  hiddenOverBudget: number;
-  /** The cheapest of those (then fastest), named when nothing else is left. */
-  cheapestHidden: { name: string; rent: number } | null;
   /** Why each neighbourhood left out is out (the map view's popups). */
   excluded: Record<string, ExcludedReason>;
   /** Rooms: the one Greater Montréal figure, and whether it is above the budget (decision 5). */
@@ -71,13 +58,10 @@ export interface Shortlist {
 }
 
 /** Where a rent goes against a budget (decision 2). `rent` is the rounded rent the user sees.
- * "over" is budget < rent ≤ budget × 1.10, computed in integers (rent·100 ≤ budget·110) so
- * no float rounding can move the edge. */
-export function rentGroup(rent: number | null, budget: number): "fits" | "over" | "hidden" | "noData" {
+ * Anything above the budget is "over", however far (M6c.2: never hidden). */
+export function rentGroup(rent: number | null, budget: number): "fits" | "over" | "noData" {
   if (rent === null) return "noData";
-  if (rent <= budget) return "fits";
-  if (rent * 100 <= budget * (100 + SLIGHTLY_OVER_PCT)) return "over";
-  return "hidden";
+  return rent <= budget ? "fits" : "over";
 }
 
 const byName = (a: ShortlistItem, b: ShortlistItem) => a.name.localeCompare(b.name, "fr");
@@ -100,17 +84,16 @@ export function buildShortlist(
     withinCommute: 0,
     tooFar: 0,
     hiddenNoCommute: 0,
-    hiddenOverBudget: 0,
-    cheapestHidden: null,
     excluded: {},
     roomEstimate: room ? rent.meta.room.estimate : null,
     roomWarning: room && search.budget !== null && search.budget < rent.meta.room.estimate,
   };
 
+  // The picked building's own times (M6c.2); an unknown one means the campus's.
+  const building = buildingOptions(commute.meta, search.campus).find((b) => b.slug === search.building)?.id ?? null;
   const groups: Record<GroupKey, ShortlistItem[]> = { fits: [], over: [], all: [], noData: [] };
-  let cheapest: ShortlistItem | null = null;
   for (const hood of hoods) {
-    const c = commute.results[hood.id]?.[search.campus];
+    const c = searchTimes(commute.results[hood.id]?.[search.campus], building);
     if (!c || (c.median === null && !c.over_max.includes("median"))) {
       out.hiddenNoCommute++;
       out.excluded[hood.id] = "noCommute";
@@ -137,21 +120,8 @@ export function buildShortlist(
       groups.all.push(item);
       continue;
     }
-    if (item.rent === null) {
-      groups.noData.push(item);
-      continue;
-    }
-    const g = rentGroup(item.rent, search.budget);
-    if (g !== "hidden") {
-      groups[g as "fits" | "over"].push(item);
-      continue;
-    }
-    out.hiddenOverBudget++;
-    out.excluded[hood.id] = "overBudget";
-    if (!cheapest || byRent(item, cheapest) < 0) cheapest = item;
+    groups[rentGroup(item.rent, search.budget)].push(item);
   }
-
-  if (cheapest) out.cheapestHidden = { name: cheapest.name, rent: cheapest.rent! };
 
   const order: GroupKey[] = mode === "budget" ? ["fits", "over", "noData"] : ["all"];
   for (const key of order) {

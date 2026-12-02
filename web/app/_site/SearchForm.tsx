@@ -7,7 +7,7 @@
 import Form from "next/form";
 import type { Lang } from "@/lib/localized";
 import { PATHS } from "@/lib/routes";
-import { BUDGET_EXAMPLE, MAX_COMMUTE_MIN, SEARCH_SIZES, type Search } from "@/lib/search";
+import { BUDGET_EXAMPLE, FASTEST_BUILDING, MAX_COMMUTE_MIN, SEARCH_SIZES, type Search } from "@/lib/search";
 import type { SortKey } from "@/lib/shortlist";
 import { getStrings } from "@/lib/strings";
 
@@ -72,6 +72,7 @@ export default function SearchForm({
   className = "mt-8",
   id,
   roomNote,
+  udemBuildings,
 }: {
   lang: Lang;
   campuses: Option[];
@@ -87,6 +88,9 @@ export default function SearchForm({
   /** The Greater Montréal room benchmark (strings form.size.roomNote), shown before the budget
    * once "Room" is picked (M6c.1). */
   roomNote: string;
+  /** UdeM's buildings (M6c.2), results' "Change search" only: never on the first screen
+   * (owner). Shown while UdeM is picked. */
+  udemBuildings?: { legend: string; options: Option[] };
 }) {
   const s = getStrings(lang);
   const t = s.form;
@@ -100,6 +104,20 @@ export default function SearchForm({
         columns="grid-cols-3"
         checked={initial?.campus}
       />
+      {/* CSS only (:has), like the room note: shown while UdeM is picked. Hidden, it still sends
+          building=…, which the results ignore for a campus without that building. */}
+      {udemBuildings && (
+        <div className="hidden group-has-[input[name=campus][value=udem]:checked]/form:block">
+          <Choice
+            name="building"
+            legend={udemBuildings.legend}
+            hint={t.building.hint}
+            options={[{ value: FASTEST_BUILDING, label: t.building.fastest }, ...udemBuildings.options]}
+            columns="grid-cols-3"
+            checked={initial?.building ?? FASTEST_BUILDING}
+          />
+        </div>
+      )}
       <Choice
         name="size"
         legend={t.size.legend}

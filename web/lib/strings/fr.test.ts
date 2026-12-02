@@ -44,7 +44,11 @@ describe("French strings", () => {
     expect(fr.format.longDate("2026-11-24")).toBe("mardi 24 novembre 2026");
     expect(fr.format.date("2026-11-19T21:22:20Z")).toBe("19 novembre 2026");
     expect(fr.example.label("UdeM", "3½", 1500, 45)).toBe(`UdeM, 3½, 1${NB}500${NB}$, 45 min`);
-    expect(fr.results.groupHint.over(10)).toBe(`Jusqu’à 10${NB}% au-dessus de votre budget.`);
+    // A picked building (M6c.2): the article stays ("de l’UdeM (Roger-Gaudry)").
+    expect(fr.results.noneWithin(20, fr.commute.withBuilding("UdeM", "Roger-Gaudry"))).toBe(
+      "Aucun quartier n’est à moins de 20 min de l’UdeM (Roger-Gaudry).",
+    );
+    expect(fr.form.building.legend("UdeM")).toBe("Pavillon de l’UdeM");
     expect(fr.map.popup.signedMin(1.9)).toBe("+1,9 min");
     expect(fr.map.popup.signedMin(-2.4)).toBe("−2,4 min");
     expect(fr.howItWorks.commute.walking(4)).toContain("4 km/h");

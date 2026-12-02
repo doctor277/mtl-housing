@@ -63,23 +63,24 @@ function noResidentsPopup(props: QuartierProps, mode: Mode, names: Map<string, s
 }
 
 /** Wraps a fill colour so neighbourhoods outside the results (results view only) are grey:
- * light grey when over the max commute (or the budget), the no-data grey when there's no
- * commute time to this campus (M6c.1: the legend tells the two apart). */
-function withResults(colour: unknown[], campus: string): ExpressionSpecification {
+ * light grey when over the max commute, the no-data grey when there's no commute time to
+ * this campus or building (M6c.1: the legend tells the two apart). Rent never greys one
+ * (M6c.2). `key` is the campus id, or the picked building's id (status_<key>). */
+function withResults(colour: unknown[], key: string): ExpressionSpecification {
   return [
     "case",
     ["==", ["coalesce", ["get", "in_results"], true], false],
-    ["match", ["get", `status_${campus}`], "no_data", NO_DATA_COLOUR, NOT_IN_RESULTS_COLOUR],
+    ["match", ["get", `status_${key}`], "no_data", NO_DATA_COLOUR, NOT_IN_RESULTS_COLOUR],
     colour,
   ] as unknown as ExpressionSpecification;
 }
 
-function commuteColour(campus: string): ExpressionSpecification {
+function commuteColour(key: string): ExpressionSpecification {
   // ["step", input, colour0, edge1, colour1, ...]; built in a loop, so TS can't check the
   // tuple shape.
   const step = [
     "step",
-    ["get", `median_${campus}`],
+    ["get", `median_${key}`],
     COMMUTE_COLOURS[0],
     ...BIN_UPPER_MIN.flatMap((upper, i) => [upper + 0.5, COMMUTE_COLOURS[i + 1]]),
   ];
@@ -87,8 +88,8 @@ function commuteColour(campus: string): ExpressionSpecification {
     "case",
     ["==", ["coalesce", ["get", "no_residents"], false], true],
     NO_RESIDENTS_COLOUR,
-    ["match", ["get", `status_${campus}`], "ok", step, "over_max", OVER_MAX_COLOUR, NO_DATA_COLOUR],
-  ], campus);
+    ["match", ["get", `status_${key}`], "ok", step, "over_max", OVER_MAX_COLOUR, NO_DATA_COLOUR],
+  ], key);
 }
 
 /** 8×8 diagonal hatch: a dark and a light line side by side, so it shows on pale and
@@ -107,7 +108,7 @@ function hatchImage(): { width: number; height: number; data: Uint8Array } {
   return { width: n, height: n, data };
 }
 
-function rentColour(size: ShownSize, campus: string): ExpressionSpecification {
+function rentColour(size: ShownSize, key: string): ExpressionSpecification {
   const bin = ["get", `rent_bin_${size}`];
   return withResults(
     [
@@ -118,7 +119,7 @@ function rentColour(size: ShownSize, campus: string): ExpressionSpecification {
       RENT_NO_DATA_COLOUR,
       ["match", bin, ...RENT_COLOURS.flatMap((colour, i) => [i, colour]), RENT_NO_DATA_COLOUR],
     ],
-    campus,
+    key,
   );
 }
 
@@ -149,6 +150,7 @@ export default function QuartierMap({
   mode,
   size,
   campus,
+  building = null,
   results,
 }: {
   /** The page's language (M5.3b): popups, pins and errors in it. */
@@ -156,8 +158,12 @@ export default function QuartierMap({
   mode: Mode;
   size: ShownSize;
   campus: string;
+  /** The picked building's id (M6c.2): its times colour the map and only its pin shows.
+   * null: the campus's times (the fastest building per home) and every building's pin. */
+  building?: string | null;
   results: ResultsLayer;
 }) {
+  const key = building ?? campus;
   const t = getStrings(lang).map;
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
@@ -165,10 +171,10 @@ export default function QuartierMap({
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // The click handler is registered once; it reads the current choice from here.
-  const view = useRef({ mode, size, campus, results, lang });
+  const view = useRef({ mode, size, campus, building, key, results, lang });
   useEffect(() => {
-    view.current = { mode, size, campus, results, lang };
-  }, [mode, size, campus, results, lang]);
+    view.current = { mode, size, campus, building, key, results, lang };
+  }, [mode, size, campus, building, key, results, lang]);
 
   useEffect(() => {
     let map: MlMap | undefined;
@@ -235,20 +241,20 @@ export default function QuartierMap({
         map.addSource("quartiers", { type: "geojson", data: geo });
         map.addImage(HATCH, hatchImage());
 
-        const { mode: m, size: s, campus: c } = view.current;
+        const { mode: m, size: s, campus: c, building: b, key: k } = view.current;
         map.addLayer({
           id: "commute-fill",
           type: "fill",
           source: "quartiers",
           layout: { visibility: m === "commute" ? "visible" : "none" },
-          paint: { "fill-color": commuteColour(c), "fill-opacity": 0.6 },
+          paint: { "fill-color": commuteColour(k), "fill-opacity": 0.6 },
         });
         map.addLayer({
           id: "rent-fill",
           type: "fill",
           source: "quartiers",
           layout: { visibility: m === "rent" ? "visible" : "none" },
-          paint: { "fill-color": rentColour(s, c), "fill-opacity": RENT_FILL_OPACITY },
+          paint: { "fill-color": rentColour(s, k), "fill-opacity": RENT_FILL_OPACITY },
         });
         map.addLayer({
           id: "rent-low-hatch",
@@ -281,12 +287,12 @@ export default function QuartierMap({
           paint: { "line-color": "#0f172a", "line-width": 1.5 },
         });
 
-        // Only the searched campus is marked.
+        // Only the searched campus is marked; with a picked building, only that building.
         const meta = commute.meta.campuses[c];
         const vl = view.current.lang;
         const vt = getStrings(vl).map;
         if (meta) {
-          for (const d of meta.destinations) {
+          for (const d of meta.destinations.filter((d) => b === null || d.id === b)) {
             // Ink, not MapLibre's teal (blue is for links and the rent map's cheaper classes);
             // smaller, so UdeM's two buildings stay two pins at phone zoom.
             new maplibregl.Marker({ color: CAMPUS_MARKER_COLOUR, scale: 0.7 })
@@ -357,13 +363,13 @@ export default function QuartierMap({
     map.setLayoutProperty("commute-fill", "visibility", mode === "commute" ? "visible" : "none");
     map.setLayoutProperty("rent-fill", "visibility", rentVis);
     map.setLayoutProperty("rent-low-hatch", "visibility", rentVis);
-    map.setPaintProperty("commute-fill", "fill-color", commuteColour(campus));
-    map.setPaintProperty("rent-fill", "fill-color", rentColour(size, campus));
+    map.setPaintProperty("commute-fill", "fill-color", commuteColour(key));
+    map.setPaintProperty("rent-fill", "fill-color", rentColour(size, key));
     map.setFilter("rent-low-hatch", lowFilter(size));
     // An open popup describes the previous mode, size or campus: close it.
     popupRef.current?.remove();
     popupRef.current = null;
-  }, [ready, mode, size, campus]);
+  }, [ready, mode, size, key]);
 
   return (
     <>

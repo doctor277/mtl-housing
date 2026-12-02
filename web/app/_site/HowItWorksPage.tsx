@@ -8,7 +8,6 @@ import { loadCommute, loadRent } from "@/lib/data";
 import { inLang, type Lang } from "@/lib/localized";
 import type { LabelKey } from "@/lib/rent";
 import { PATHS } from "@/lib/routes";
-import { SLIGHTLY_OVER_PCT } from "@/lib/shortlist";
 import { getStrings } from "@/lib/strings";
 import { hitAreaLink } from "./linkStyles";
 import Section from "./Section";
@@ -86,7 +85,7 @@ export default async function HowItWorksPage({ lang }: { lang: Lang }) {
 
       <Section heading={t.shortlist.heading}>
         <p>{t.shortlist.maxCommute}</p>
-        <p>{t.shortlist.budget(SLIGHTLY_OVER_PCT)}</p>
+        <p>{t.shortlist.budget}</p>
         <p>{t.shortlist.noBudget}</p>
         <p>{t.shortlist.rooms}</p>
       </Section>
