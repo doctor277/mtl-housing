@@ -385,6 +385,12 @@ async function ResultsBody({ lang, searchParams }: { lang: Lang; searchParams: P
         </p>
       )}
 
+      {/* Nothing fits the budget: say it before the list opens on "Above your budget"
+          (Impeccable, M6c.2). In both views: the map's colours don't say it either. */}
+      {list.mode === "budget" && list.groups.length > 0 && !list.groups.some((g) => g.key === "fits") && (
+        <p className="mt-6 font-semibold">{t.noneFitsBudget(search.maxCommute)}</p>
+      )}
+
       {view === "list" &&
         list.groups.map((g) => (
           <Group

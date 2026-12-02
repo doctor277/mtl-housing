@@ -302,6 +302,9 @@ export const en = {
     /** The button under "no neighbourhood within" (M6c.1): the same search, next max commute. */
     tryMax: (min: MaxCommute) => `Try ${min} min`,
     noCommuteData: (campus: string) => `There is no commute data to ${campus} for these neighbourhoods.`,
+    /** Above the groups when none fits the budget (M6c.2, Impeccable): the list then opens on
+     * "Above your budget", and this says so first. */
+    noneFitsBudget: (max: number) => `No neighbourhood within ${max} min has an estimated rent within your budget.`,
     invalidTitle: "This search can’t be used",
     invalid: {
       campus: "Pick one of the campuses.",

@@ -352,6 +352,7 @@ export const fr: Strings = {
     noneWithin: (max: number, campus: string) => `Aucun quartier n’est à moins de ${max} min ${de(inText(campus))}.`,
     tryMax: (min: MaxCommute) => `Essayer ${min}${NB}min`,
     noCommuteData: (campus: string) => `Il n’y a pas de temps de trajet vers ${inText(campus)} pour ces quartiers.`,
+    noneFitsBudget: (max: number) => `Aucun quartier à moins de ${max} min n’a un loyer estimé dans votre budget.`,
     invalidTitle: "Cette recherche ne peut pas être utilisée",
     invalid: {
       campus: "Choisissez un des campus.",

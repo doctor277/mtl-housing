@@ -50,6 +50,7 @@ describe("strings", () => {
       noData: "Too little data to compare",
     });
     expect(strings.resultsMap.groupLine.over).toBe("Estimated above budget");
+    expect(strings.results.noneFitsBudget(30)).toBe("No neighbourhood within 30 min has an estimated rent within your budget.");
     expect(strings.resultsMap.notInResults(45)).toBe("Over 45 min");
   });
 
