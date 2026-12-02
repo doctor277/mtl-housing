@@ -29,13 +29,19 @@ interface HoodProps extends Hood {
   no_residents: boolean;
 }
 
-/** Neighbourhoods with residents (the park quartier has none), properties only. */
-export async function loadHoods(): Promise<Hood[]> {
+async function loadHoodProps(): Promise<HoodProps[]> {
   "use cache";
   cacheLife("max");
   const geo = await readJson<{ features: { properties: HoodProps }[] }>("neighbourhoods.geojson");
-  return geo.features
-    .map((f) => f.properties)
-    .filter((p) => !p.no_residents)
-    .map(({ id, name, borough }) => ({ id, name, borough }));
+  return geo.features.map((f) => f.properties);
+}
+
+/** Neighbourhoods with residents (the park quartier has none), properties only. */
+export async function loadHoods(): Promise<Hood[]> {
+  return (await loadHoodProps()).filter((p) => !p.no_residents).map(({ id, name, borough }) => ({ id, name, borough }));
+}
+
+/** How many neighbourhoods nobody lives in (the park quartier): no commute figure there. */
+export async function countNoResidents(): Promise<number> {
+  return (await loadHoodProps()).filter((p) => p.no_residents).length;
 }

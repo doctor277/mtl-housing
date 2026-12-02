@@ -76,8 +76,9 @@ class Layout:
     pin_area: float  # marker area in points² (1 pt = 100/72 px at 100 dpi)
     pin_ring: float
     edge: float
-    # Settled at a max commute (the ripple's first paint): neighbourhoods over it, and those
-    # without data or residents, in the island's neutral grey; None draws every class.
+    # Settled at a max commute (the ripple's first paint): neighbourhoods over it in the
+    # island's neutral grey, those without a commute figure in the no-data grey (M6c.1); None
+    # draws every class.
     max_min: int | None = None
     # The campus pin: ink like the site's maps; plum only on the ripple (owner's three uses).
     pin_colour: str = INK
@@ -87,6 +88,20 @@ class Layout:
 NEUTRAL = "#e2e8f0"
 # The first screen's starting max commute: the example search's (web/lib/search.ts).
 HERO_MAX_MIN = 45
+# The ripple's codes for a neighbourhood without a median (hero.json, CommuteRipple.tsx): no
+# commute figure (nobody lives there, or no data), drawn in the maps' no-data grey; over the
+# trip limit, drawn like any neighbourhood over the max. The key tells the two apart (M6c.1).
+HERO_NO_DATA = -1
+HERO_OVER_LIMIT = -2
+
+
+def hero_median(result: dict | None, no_residents: bool) -> float:
+    """One neighbourhood's median for the ripple, or one of the codes above."""
+    if no_residents or not result:
+        return HERO_NO_DATA
+    if result.get("median") is None:
+        return HERO_OVER_LIMIT if "median" in result.get("over_max", []) else HERO_NO_DATA
+    return result["median"]
 
 
 # The link preview: a pin about 46 px across, so it still reads at the ~300 px of a chat
@@ -94,9 +109,10 @@ HERO_MAX_MIN = 45
 PREVIEW = Layout(SIZE_PX, (0.02, 0.03, 0.96, 0.94), 1000, 4, 0.8)
 # The first screen's hero (M6a.2, owner): the island alone, cropped tight, shown about 358 px
 # wide on a phone (half of 720, for sharp 2× screens), so the pin is about 16 px there.
+# 9:4, shorter than the 9:5 of M6a.2 so the map sits closer under the search (M6c.1, owner).
 # It is drawn settled at HERO_MAX_MIN, so first paint equals the live ripple's end state and
 # matches the key under it (Impeccable, M6a.2); white edges as on the live map.
-HERO = Layout((720, 400), (0.0, 0.01, 1.0, 0.98), 520, 3, 0.6, HERO_MAX_MIN, BRAND)
+HERO = Layout((720, 320), (0.0, 0.01, 1.0, 0.98), 520, 3, 0.6, HERO_MAX_MIN, BRAND)
 HERO_TARGET = config.REPO_ROOT / "web" / "public" / "images" / "commute-udem-hero.png"
 
 
@@ -114,9 +130,11 @@ def render(
         r = results.get(qid, {}).get(CAMPUS)
         if layout.max_min is None:
             return NO_RESIDENTS_COLOUR if no_residents else commute_colour(r)
-        within = not no_residents and r and r["median"] is not None
+        m = hero_median(r, no_residents)
+        if m == HERO_NO_DATA:
+            return NO_DATA_COLOUR
         # Within the max by the shortlist's rule: round(median) <= max, i.e. median < max + .5.
-        return commute_colour(r) if within and r["median"] < layout.max_min + 0.5 else NEUTRAL
+        return commute_colour(r) if 0 <= m < layout.max_min + 0.5 else NEUTRAL
 
     gdf["colour"] = [
         colour(qid, nr)
@@ -162,7 +180,7 @@ def hero_features(
     commute_json: Path = config.WEB_DATA_DIR / "commute.json",
 ) -> dict:
     """The ripple's data: each neighbourhood's simplified outline and its median commute to
-    every campus (-1: no residents or no data, drawn as nothing)."""
+    every campus, or a code for none (hero_median)."""
     from shapely import set_precision
 
     gdf = gpd.read_file(geojson)
@@ -178,12 +196,11 @@ def hero_features(
     for (_, row), geom in zip(gdf.iterrows(), geoms, strict=True):
         if geom.is_empty:
             continue
-        medians = {}
-        for c in campuses:
-            r = commute["results"].get(row["id"], {}).get(c)
-            ok = not row["no_residents"] and r and r["median"] is not None
-            medians[c] = r["median"] if ok else -1
-        props = {"id": row["id"], **{f"m_{c}": m for c, m in medians.items()}}
+        results = commute["results"].get(row["id"], {})
+        props = {
+            "id": row["id"],
+            **{f"m_{c}": hero_median(results.get(c), row["no_residents"]) for c in campuses},
+        }
         features.append(
             {"type": "Feature", "properties": props, "geometry": geom.__geo_interface__}
         )

@@ -93,6 +93,19 @@ export function rippleCount(medians: number[], max: number): number {
   return medians.filter((m) => m < max + 0.5).length;
 }
 
+/** How many neighbourhoods the ripple draws as "no commute data" for one campus (M6c.1): those
+ * nobody lives in, and those with residents but no median that aren't over the trip limit
+ * (the pipeline's og_image.hero_median). Over the trip limit counts as over the max. */
+export function rippleNoData(commute: CommuteFile, residentIds: string[], noResidents: number, campus: string): number {
+  return (
+    noResidents +
+    residentIds.filter((id) => {
+      const r = commute.results[id]?.[campus];
+      return !r || (r.median === null && !r.over_max.includes("median"));
+    }).length
+  );
+}
+
 /** Campuses present in commute.json, in file order, with short labels ("UdeM"). */
 export function campusOptions(commute: CommuteFile, s: Strings): { key: string; label: string }[] {
   return Object.entries(commute.meta.campuses).map(([key, c]) => ({

@@ -263,8 +263,9 @@ export const fr: Strings = {
       count: (n: number, max: number, campus: string) =>
         `${n} ${n === 1 ? "quartier" : "quartiers"} à ${max}${NB}min ou moins de ${inText(campus)}`,
       clock: (min: number) => `≤${NB}${min}${NB}min`,
-      overMax: (max: number) => `Plus de ${max}${NB}min, ou pas de données`,
-      unavailable: "Carte indisponible, utilisez le formulaire ci-dessous.",
+      overMax: (max: number) => `Plus de ${max}${NB}min`,
+      noData: "Pas de données de trajet",
+      unavailable: "Carte indisponible, utilisez le formulaire ci-dessus.",
       note: (day: string, start: string, end: string) =>
         `Trajet médian en transport collectif depuis chaque quartier, de ${start} à ${end} le ${day}.`,
     },
@@ -282,6 +283,8 @@ export const fr: Strings = {
         `4½${NB}: 2 chambres`,
       ]),
       labels: SIZE_LABELS,
+      roomNote: (meta: RentMeta) =>
+        `Chambres${NB}: pas d’estimation par quartier. Le loyer moyen demandé pour une chambre dans le Grand Montréal est d’environ ${money(meta.room.estimate)} par mois (Statistique Canada, ${quarter(meta.statcan.quarter)}).`,
     },
     budget: {
       label: "Budget par mois",
@@ -336,7 +339,7 @@ export const fr: Strings = {
         ? `1 quartier n’est pas affiché${NB}: il n’y a pas de temps de trajet vers ${inText(campus)} pour ce quartier.`
         : `${n} quartiers ne sont pas affichés${NB}: il n’y a pas de temps de trajet vers ${inText(campus)} pour ces quartiers.`,
     noneWithin: (max: number, campus: string) => `Aucun quartier n’est à moins de ${max} min ${de(inText(campus))}.`,
-    tryLonger: "Essayez un trajet maximal plus long.",
+    tryMax: (min: MaxCommute) => `Essayer ${min}${NB}min`,
     noCommuteData: (campus: string) => `Il n’y a pas de temps de trajet vers ${inText(campus)} pour ces quartiers.`,
     noneFits: (n: number, max: number, p: number) =>
       n === 1
@@ -600,7 +603,7 @@ export const fr: Strings = {
       notAffiliated:
         "Ce site n’est affilié ni à l’UdeM, ni à McGill, ni à Concordia, ni à la STM, ni au REM, ni à exo, ni à la SCHL, ni à Statistique Canada.",
       analytics:
-        "Les visites sont comptées avec Vercel Web Analytics, sans témoins (cookies) ni donnée qui vous identifie. Les visiteurs sont distingués par un code qui change toutes les 24 heures, et seuls des totaux sont conservés.",
+        "Les visites sont comptées avec Vercel Web Analytics, sans témoins (cookies) ni donnée qui vous identifie. Les visiteurs sont distingués par un code qui change toutes les 24 heures, et seuls des totaux sont conservés. Seule la page est enregistrée, jamais ce que vous avez cherché.",
       contactLead: `Questions ou corrections${NB}: `,
     },
   },
@@ -611,7 +614,9 @@ export const fr: Strings = {
     rentLegend: (size: string) => `Loyer d’un ${size.toLowerCase()}, comparé au loyer demandé à Montréal`,
     inResults: `Dans vos résultats${NB}: contour foncé`,
     pin: `Épingle${NB}: le pavillon du campus vers lequel les temps sont mesurés`,
-    notInResults: "Hors de vos résultats",
+    notInResults: (max: number, overBudget: boolean) =>
+      overBudget ? `Plus de ${max}${NB}min, ou au-dessus du budget` : `Plus de ${max}${NB}min`,
+    noCommuteData: "Pas de données de trajet",
     showDetails: "Voir les détails",
     numbers: (minutes: string, rent: string | null) => (rent ? `${minutes} · ${rent}` : minutes),
     out: {

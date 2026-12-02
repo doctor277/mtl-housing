@@ -227,7 +227,17 @@ async function ResultsBody({ lang, searchParams }: { lang: Lang; searchParams: P
   );
   // Cheapest first only with a budget and something to sort (decisions 1, 8).
   const sortable = list.mode === "budget" && list.groups.some((g) => g.key !== "noData");
-  const longest = MAX_COMMUTE_MIN[MAX_COMMUTE_MIN.length - 1];
+  // No results: one tap to the same search with the next max commute (M6c.1). None at the
+  // longest: "Change search" is the way out there (owner).
+  const nextMax = MAX_COMMUTE_MIN[MAX_COMMUTE_MIN.indexOf(search.maxCommute) + 1];
+  const tryNext = nextMax !== undefined && (
+    <Link
+      href={`${resultsPath}?${searchQuery({ ...search, maxCommute: nextMax }, sort, view)}`}
+      className="mt-4 inline-flex h-12 items-center rounded-control bg-ink px-6 font-semibold text-white no-underline transition-colors duration-150 ease-out hover:bg-ink-hover active:bg-ink-hover"
+    >
+      {t.tryMax(nextMax)}
+    </Link>
+  );
   const hasRents = list.mode !== "room" && list.groups.some((g) => g.items.some((i) => i.rent !== null));
   const headings: Record<GroupKey, string> = t.groups;
   const hints: Partial<Record<GroupKey, string>> = {
@@ -272,6 +282,7 @@ async function ResultsBody({ lang, searchParams }: { lang: Lang; searchParams: P
             campuses={campuses.map((c) => ({ value: c.key, label: c.label }))}
             departure={departureWindow(commute.meta, s)}
             initial={search}
+            roomNote={s.form.size.roomNote(rent.meta)}
             sort={sort}
             submitLabel={t.update}
             className="mt-4 mb-4 border-b border-line pb-8"
@@ -349,7 +360,7 @@ async function ResultsBody({ lang, searchParams }: { lang: Lang; searchParams: P
           ) : list.withinCommute === 0 ? (
             <>
               <p className="font-semibold">{t.noneWithin(search.maxCommute, campusLabel)}</p>
-              {search.maxCommute !== longest && <p className="mt-1">{t.tryLonger}</p>}
+              {tryNext}
             </>
           ) : (
             <>
@@ -358,6 +369,7 @@ async function ResultsBody({ lang, searchParams }: { lang: Lang; searchParams: P
                 <p className="mt-1">{t.cheapest(list.cheapestHidden.name, s.format.rent(list.cheapestHidden.rent))}</p>
               )}
               <p className="mt-1">{t.tryBudget(list.withinCommute)}</p>
+              {tryNext}
             </>
           )}
         </div>

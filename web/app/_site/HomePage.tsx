@@ -3,8 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import heroMap from "@/public/images/commute-udem-hero.png";
-import { campusOptions, departureWindow, rippleMedians } from "@/lib/commute";
-import { loadCommute } from "@/lib/data";
+import { campusOptions, departureWindow, rippleMedians, rippleNoData } from "@/lib/commute";
+import { countNoResidents, loadCommute, loadHoods, loadRent } from "@/lib/data";
 import type { Lang } from "@/lib/localized";
 import { PATHS } from "@/lib/routes";
 import { EXAMPLE_SEARCH, MAX_COMMUTE_MIN, searchQuery } from "@/lib/search";
@@ -18,7 +18,13 @@ const FORM_ID = "search";
 
 export default async function HomePage({ lang }: { lang: Lang }) {
   const s = getStrings(lang);
-  const commute = await loadCommute();
+  const [commute, rent, hoods, noResidents] = await Promise.all([
+    loadCommute(),
+    loadRent(),
+    loadHoods(),
+    countNoResidents(),
+  ]);
+  const residentIds = hoods.map((h) => h.id);
   const campuses = campusOptions(commute, s);
   // The example link appears only if its campus is in the data (and it has a budget).
   const exampleCampus = campuses.find((c) => c.key === EXAMPLE_SEARCH.campus);
@@ -31,6 +37,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
     // One pin per campus, its first building, as in the static picture (Impeccable, M6a.2).
     pin: [commute.meta.campuses[c.key].destinations[0].lon, commute.meta.campuses[c.key].destinations[0].lat],
     medians: rippleMedians(commute, c.key),
+    noData: rippleNoData(commute, residentIds, noResidents, c.key),
   }));
   const exampleLabel =
     exampleCampus &&
@@ -47,9 +54,19 @@ export default async function HomePage({ lang }: { lang: Lang }) {
         {s.home.title}
       </h1>
       <p className="mt-3 max-w-prose text-ink-muted">{s.home.intro(Object.keys(commute.results).length)}</p>
-      {/* The commute ripple (M6a.2, owner): the signature moment. First paint is the static
-          picture (real UdeM medians, drawn by the pipeline's og-image step with the map's own
-          classes); the live map takes its place once MapLibre has loaded. */}
+      {/* The search first, under the headline, so a phone shows it on first load (M6c.1,
+          owner); nothing preselected. */}
+      <SearchForm
+        id={FORM_ID}
+        lang={lang}
+        campuses={campuses.map((c) => ({ value: c.key, label: c.label }))}
+        departure={departure}
+        roomNote={s.form.size.roomNote(rent.meta)}
+        className="mt-6"
+      />
+      {/* The commute ripple (M6a.2, owner) right below the form: the signature moment. First
+          paint is the static picture (real UdeM medians, drawn by the pipeline's og-image step
+          with the map's own classes); the live map takes its place once MapLibre has loaded. */}
       <CommuteRipple
         lang={lang}
         campuses={rippleCampuses}
@@ -81,12 +98,6 @@ export default async function HomePage({ lang }: { lang: Lang }) {
           </Link>
         </p>
       )}
-      <SearchForm
-        id={FORM_ID}
-        lang={lang}
-        campuses={campuses.map((c) => ({ value: c.key, label: c.label }))}
-        departure={departure}
-      />
     </>
   );
 }

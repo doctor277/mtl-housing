@@ -99,13 +99,16 @@ Chosen from two options (`docs/design-options/m6a-2/OPTIONS.md`): option B.
 - **Wordmark:** "Habiter" in bold ink, then "MTL" in white caps on a plum tag (4 px radius,
   half the control radius, so it reads as a label, not a button). The same in both languages;
   the link's accessible name is "Habiter MTL".
-- **Commute ripple (the first screen's signature moment):** under the intro, three campus
-  buttons, the island, then the max-commute slider, the live count in semibold ("46 quartiers
-  à 45 min ou moins de l’UdeM"), a swatch key of only the colours on screen plus the grey, a
-  one-line data note and the credit line.
+- **Commute ripple (the first screen's signature moment):** right below the search form (the
+  form comes first, under the intro, so a phone shows it on first load: M6c.1, owner), three
+  campus buttons, the island (9:4, shorter than M6a.2's 9:5), then the max-commute slider, the
+  live count in semibold ("46 quartiers à 45 min ou moins de l’UdeM"), a swatch key of only
+  the colours on screen plus the greys, a one-line data note and the credit line.
   - The island is always drawn: one neutral grey (`--color-line`) for anything not lit (not
-    reached yet, over the max, no residents or no data), white edges. Colour means "reached,
-    and within the max" (Impeccable).
+    reached yet, or over the max), white edges. Colour means "reached, and within the max"
+    (Impeccable). Neighbourhoods with no commute figure (no residents, or no data) are the
+    maps' no-data grey from the start, with their own key entry: "over the max" and "no
+    commute data" are never one swatch (M6c.1). The results map splits its grey the same way.
   - Choosing a campus lights the island up neighbourhood by neighbourhood in order of their
     median commute, in their true colours, over 1.8 s (ease-out) out to the highest median,
     with a small "≤ N min" clock while it fills; then what is over the max fades to grey over

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { WORDMARK } from "../app/_site/Wordmark";
 import { BRAND_COLOUR, NEUTRAL_COLOUR, PAPER_COLOUR } from "./brand";
-import { type CommuteFile, rippleCount, rippleMedians } from "./commute";
+import { type CommuteFile, rippleCount, rippleMedians, rippleNoData } from "./commute";
 import { getStrings } from "./strings";
 
 const css = readFileSync(fileURLToPath(new URL("../app/globals.css", import.meta.url)), "utf8");
@@ -42,6 +42,19 @@ describe("commute ripple", () => {
     expect(rippleCount([44.6, 45.4], 45)).toBe(2);
     expect(rippleCount([45.5], 45)).toBe(0);
     expect(rippleCount([45.4, 45.5, 60], 45)).toBe(1);
+  });
+
+  it("counts no commute data apart from over the trip limit (M6c.1)", () => {
+    const file = {
+      results: {
+        a: { z: { median: 12.4, over_max: [] } },
+        b: { z: { median: null, over_max: ["median"] } }, // over the trip limit: "over the max"
+        c: { z: { median: null, over_max: [] } }, // no data
+        d: {}, // no result for this campus: no data
+      },
+    } as unknown as CommuteFile;
+    expect(rippleNoData(file, ["a", "b", "c", "d"], 0, "z")).toBe(2);
+    expect(rippleNoData(file, ["a", "b"], 1, "z")).toBe(1); // one neighbourhood nobody lives in
   });
 
   it("says one neighbourhood, not one neighbourhoods (owner, M6a.2)", () => {

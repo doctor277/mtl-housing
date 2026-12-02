@@ -62,12 +62,14 @@ function noResidentsPopup(props: QuartierProps, mode: Mode, names: Map<string, s
   return `${escapeHtml(t.popup.noResidents(mode))}<br>${escapeHtml(t.popup.partOf(parent))}`;
 }
 
-/** Wraps a fill colour so neighbourhoods outside the results (results view only) are grey. */
-function withResults(colour: unknown[]): ExpressionSpecification {
+/** Wraps a fill colour so neighbourhoods outside the results (results view only) are grey:
+ * light grey when over the max commute (or the budget), the no-data grey when there's no
+ * commute time to this campus (M6c.1: the legend tells the two apart). */
+function withResults(colour: unknown[], campus: string): ExpressionSpecification {
   return [
     "case",
     ["==", ["coalesce", ["get", "in_results"], true], false],
-    NOT_IN_RESULTS_COLOUR,
+    ["match", ["get", `status_${campus}`], "no_data", NO_DATA_COLOUR, NOT_IN_RESULTS_COLOUR],
     colour,
   ] as unknown as ExpressionSpecification;
 }
@@ -86,7 +88,7 @@ function commuteColour(campus: string): ExpressionSpecification {
     ["==", ["coalesce", ["get", "no_residents"], false], true],
     NO_RESIDENTS_COLOUR,
     ["match", ["get", `status_${campus}`], "ok", step, "over_max", OVER_MAX_COLOUR, NO_DATA_COLOUR],
-  ]);
+  ], campus);
 }
 
 /** 8×8 diagonal hatch: a dark and a light line side by side, so it shows on pale and
@@ -105,16 +107,19 @@ function hatchImage(): { width: number; height: number; data: Uint8Array } {
   return { width: n, height: n, data };
 }
 
-function rentColour(size: ShownSize): ExpressionSpecification {
+function rentColour(size: ShownSize, campus: string): ExpressionSpecification {
   const bin = ["get", `rent_bin_${size}`];
-  return withResults([
-    "case",
-    ["==", ["coalesce", ["get", "no_residents"], false], true],
-    NO_RESIDENTS_COLOUR,
-    ["<", bin, 0],
-    RENT_NO_DATA_COLOUR,
-    ["match", bin, ...RENT_COLOURS.flatMap((colour, i) => [i, colour]), RENT_NO_DATA_COLOUR],
-  ]);
+  return withResults(
+    [
+      "case",
+      ["==", ["coalesce", ["get", "no_residents"], false], true],
+      NO_RESIDENTS_COLOUR,
+      ["<", bin, 0],
+      RENT_NO_DATA_COLOUR,
+      ["match", bin, ...RENT_COLOURS.flatMap((colour, i) => [i, colour]), RENT_NO_DATA_COLOUR],
+    ],
+    campus,
+  );
 }
 
 const lowFilter = (size: ShownSize): ExpressionSpecification => [
@@ -243,7 +248,7 @@ export default function QuartierMap({
           type: "fill",
           source: "quartiers",
           layout: { visibility: m === "rent" ? "visible" : "none" },
-          paint: { "fill-color": rentColour(s), "fill-opacity": RENT_FILL_OPACITY },
+          paint: { "fill-color": rentColour(s, c), "fill-opacity": RENT_FILL_OPACITY },
         });
         map.addLayer({
           id: "rent-low-hatch",
@@ -353,7 +358,7 @@ export default function QuartierMap({
     map.setLayoutProperty("rent-fill", "visibility", rentVis);
     map.setLayoutProperty("rent-low-hatch", "visibility", rentVis);
     map.setPaintProperty("commute-fill", "fill-color", commuteColour(campus));
-    map.setPaintProperty("rent-fill", "fill-color", rentColour(size));
+    map.setPaintProperty("rent-fill", "fill-color", rentColour(size, campus));
     map.setFilter("rent-low-hatch", lowFilter(size));
     // An open popup describes the previous mode, size or campus: close it.
     popupRef.current?.remove();
