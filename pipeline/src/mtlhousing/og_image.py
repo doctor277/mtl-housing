@@ -89,15 +89,24 @@ NEUTRAL = "#e2e8f0"
 # The first screen's starting max commute: the example search's (web/lib/search.ts).
 HERO_MAX_MIN = 45
 # The ripple's codes for a neighbourhood without a median (hero.json, CommuteRipple.tsx): no
-# commute figure (nobody lives there, or no data), drawn in the maps' no-data grey; over the
-# trip limit, drawn like any neighbourhood over the max. The key tells the two apart (M6c.1).
+# commute data, drawn in the maps' no-data grey; over the trip limit, drawn like any
+# neighbourhood over the max; nobody lives there (the park), drawn as on the results map,
+# light grey with a dashed outline (owner, #26). The key tells them apart (M6c.1).
 HERO_NO_DATA = -1
 HERO_OVER_LIMIT = -2
+HERO_NO_RESIDENTS = -3
+# The results map's no-residents outline (QuartierMap.tsx "no-residents-line": #333, 1.5 px,
+# dashes 2 × width): about 1 px on the hero, which a phone shows at half size.
+PARK_LINE = "#333333"
+PARK_LINE_WIDTH = 1.4  # points: 2 px at 100 dpi, so 1 CSS px on screen
+PARK_DASHES = (0, (2, 2))
 
 
 def hero_median(result: dict | None, no_residents: bool) -> float:
     """One neighbourhood's median for the ripple, or one of the codes above."""
-    if no_residents or not result:
+    if no_residents:
+        return HERO_NO_RESIDENTS
+    if not result:
         return HERO_NO_DATA
     if result.get("median") is None:
         return HERO_OVER_LIMIT if "median" in result.get("over_max", []) else HERO_NO_DATA
@@ -131,6 +140,8 @@ def render(
         if layout.max_min is None:
             return NO_RESIDENTS_COLOUR if no_residents else commute_colour(r)
         m = hero_median(r, no_residents)
+        if m == HERO_NO_RESIDENTS:
+            return NO_RESIDENTS_COLOUR
         if m == HERO_NO_DATA:
             return NO_DATA_COLOUR
         # Within the max by the shortlist's rule: round(median) <= max, i.e. median < max + .5.
@@ -150,6 +161,13 @@ def render(
     ax = fig.add_axes(layout.axes)
     ax.set_facecolor(PAPER)
     gdf.plot(ax=ax, color=gdf["colour"], edgecolor=edge_colour, linewidth=layout.edge)
+    if layout.max_min is not None:
+        # The hero only: the park's dashed outline, as on the results map (owner, #26).
+        park = gdf[gdf["no_residents"].fillna(False).astype(bool)]
+        if not park.empty:
+            park.boundary.plot(
+                ax=ax, color=PARK_LINE, linewidth=PARK_LINE_WIDTH, linestyle=PARK_DASHES
+            )
     ax.scatter(
         pin.x,
         pin.y,

@@ -54,8 +54,8 @@ describe("commute ripple", () => {
         d: {}, // no result for this campus: no data
       },
     } as unknown as CommuteFile;
-    expect(rippleNoData(file, ["a", "b", "c", "d"], 0, "z")).toBe(2);
-    expect(rippleNoData(file, ["a", "b"], 1, "z")).toBe(1); // one neighbourhood nobody lives in
+    expect(rippleNoData(file, ["a", "b", "c", "d"], "z")).toBe(2);
+    expect(rippleNoData(file, ["a", "b"], "z")).toBe(0);
   });
 
   it("words the room note as the owner approved (M6c.1)", () => {

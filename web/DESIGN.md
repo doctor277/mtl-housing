@@ -106,9 +106,11 @@ Chosen from two options (`docs/design-options/m6a-2/OPTIONS.md`): option B.
   the colours on screen plus the greys, a one-line data note and the credit line.
   - The island is always drawn: one neutral grey (`--color-line`) for anything not lit (not
     reached yet, or over the max), white edges. Colour means "reached, and within the max"
-    (Impeccable). Neighbourhoods with no commute figure (no residents, or no data) are the
-    maps' no-data grey from the start, with their own key entry: "over the max" and "no
-    commute data" are never one swatch (M6c.1). The results map splits its grey the same way.
+    (Impeccable). Neighbourhoods with residents but no commute data are the maps' no-data
+    grey from the start, with their own key entry: "over the max" and "no commute data" are
+    never one swatch (M6c.1). The results map splits its grey the same way. The park nobody
+    lives in (Parc Jean-Drapeau) looks as on the results map, light grey with a dashed dark
+    outline, keyed "No residents (park)" (owner, #26).
   - Choosing a campus lights the island up neighbourhood by neighbourhood in order of their
     median commute, in their true colours, over 1.8 s (ease-out) out to the highest median,
     with a small "≤ N min" clock while it fills; then what is over the max fades to grey over

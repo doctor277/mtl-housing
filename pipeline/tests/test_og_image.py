@@ -69,7 +69,9 @@ def test_the_ripple_data_carries_commute_json_medians():
         p = f["properties"]
         for c in campuses:
             r = commute["results"].get(p["id"], {}).get(c)
-            if p["id"] in no_residents or not r:
+            if p["id"] in no_residents:
+                expected = -3
+            elif not r:
                 expected = -1
             elif r["median"] is None:
                 expected = -2 if "median" in r["over_max"] else -1
@@ -82,11 +84,19 @@ def test_the_ripple_data_carries_commute_json_medians():
 def test_the_ripple_tells_over_the_limit_from_no_data():
     # M6c.1: the key separates "over the max" (neutral grey) from "no commute data" (no-data
     # grey); CommuteRipple.tsx reads these two codes. Fake results.
-    assert (og_image.HERO_NO_DATA, og_image.HERO_OVER_LIMIT) == (-1, -2)
+    assert (og_image.HERO_NO_DATA, og_image.HERO_OVER_LIMIT, og_image.HERO_NO_RESIDENTS) == (
+        -1,
+        -2,
+        -3,
+    )
     ripple = (WEB / "app" / "_site" / "CommuteRipple.tsx").read_text(encoding="utf-8")
     assert "HERO_NO_DATA = -1" in ripple
+    assert "HERO_NO_RESIDENTS = -3" in ripple
+    # The park looks as on the results map (owner, #26).
+    quartier_map = (WEB / "app" / "QuartierMap.tsx").read_text(encoding="utf-8")
+    assert '"line-color": "#333", "line-width": 1.5, "line-dasharray": [2, 2]' in quartier_map
     assert og_image.hero_median({"median": 12.3, "over_max": []}, False) == 12.3
-    assert og_image.hero_median({"median": 12.3, "over_max": []}, True) == -1
+    assert og_image.hero_median({"median": 12.3, "over_max": []}, True) == -3
     assert og_image.hero_median(None, False) == -1
     assert og_image.hero_median({"median": None, "over_max": []}, False) == -1
     assert og_image.hero_median({"median": None, "over_max": ["median"]}, False) == -2

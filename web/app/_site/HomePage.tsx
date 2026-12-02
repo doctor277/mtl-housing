@@ -37,7 +37,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
     // One pin per campus, its first building, as in the static picture (Impeccable, M6a.2).
     pin: [commute.meta.campuses[c.key].destinations[0].lon, commute.meta.campuses[c.key].destinations[0].lat],
     medians: rippleMedians(commute, c.key),
-    noData: rippleNoData(commute, residentIds, noResidents, c.key),
+    noData: rippleNoData(commute, residentIds, c.key),
   }));
   const exampleLabel =
     exampleCampus &&
@@ -78,6 +78,7 @@ export default async function HomePage({ lang }: { lang: Lang }) {
         day={s.format.longDate(commute.meta.analysis_date)}
         departure={departure}
         maxTripMin={commute.meta.max_trip_min}
+        noResidents={noResidents}
       >
         <Image
           src={heroMap}
