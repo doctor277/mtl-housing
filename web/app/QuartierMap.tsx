@@ -70,7 +70,8 @@ function withResults(colour: unknown[], key: string): ExpressionSpecification {
   return [
     "case",
     ["==", ["coalesce", ["get", "in_results"], true], false],
-    ["match", ["get", `status_${key}`], "no_data", NO_DATA_COLOUR, NOT_IN_RESULTS_COLOUR],
+    // A quartier with no result for the campus has no status_<building> at all: no data too.
+    ["match", ["coalesce", ["get", `status_${key}`], "no_data"], "no_data", NO_DATA_COLOUR, NOT_IN_RESULTS_COLOUR],
     colour,
   ] as unknown as ExpressionSpecification;
 }
