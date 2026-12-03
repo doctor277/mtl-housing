@@ -198,7 +198,37 @@ Estimate = (CMHC neighbourhood average ÷ CMHC Montréal average) × StatCan Mon
 - **Old-stock areas likely look cheaper than new listings** (e.g. Plateau-Mont-Royal, Rosemont).
 - **New-build areas, with more recent leases, likely look pricier** (e.g. the West Island).
 
-This hasn't been measured yet, so how large the effect is in each area is unknown. Scaling to StatCan's asking rents fixes the citywide level, not this pattern. The site says so on its sources and limitations page (`/sources`, M5.2). A possible correction, using CMHC rents of vacant units, is the optional M2.7 in `docs/ROADMAP.md`.
+Scaling to StatCan's asking rents fixes the citywide level, not this pattern. Since M6c.3 the pattern is checked against CMHC's asking rents, zone by zone (next section); no estimate is corrected. The site says so on its sources and limitations page (`/sources`).
+
+### Checked against asking rents (M6c.3)
+`python -m mtlhousing vacant-check` (after `rent`) writes `web/public/data/vacant_check.json`, shown on `/sources`. It changes no estimate.
+
+**What is compared.** CMHC's Rental Market Survey Data Tables (Montréal, published 2025-12-11, source 12 in `DATA_SOURCES.md`) give, for the same October 2025 survey and the same Row / Apartment universe, the average rent of **vacant units** by zone and bedroom type (table 3.1.9). CMHC calls it the "asking" rent: what the owner asks for the unit. For each of the 18 zones on the island and each of the site's sizes (studio, 1 and 2 bedrooms):
+- vacant ratio = zone vacant rent ÷ Montréal CMA vacant rent;
+- all-unit ratio = zone average rent ÷ CMA average rent (table 3.1.2, which the check requires to equal the HMIP export our estimates use, zone by zone and grade by grade).
+
+Our estimate is StatCan's CMA asking rent × the all-unit ratio (of the neighbourhood, or the zone). If the zone's asking rents follow its vacant ratio instead, our estimates there are off by the gap = vacant ratio ÷ all-unit ratio − 1. Ratios, not dollars: the citywide level is StatCan's job. The file also lists each zone's quartiers and the range of the ratios their estimates use.
+
+**When they "agree".** CMHC grades each value by its coefficient of variation (CV): a ≤ 2.5%, b ≤ 5%, c ≤ 7.5%, d ≤ 10% (RMS methodology, "Reliability codes for averages and totals"). The check takes each grade's upper bound for the four values in the comparison, combines them as sqrt(sum of CV²) and multiplies by 1.96 (about 95%), on a log scale. A gap within that margin is "agrees"; beyond it, "higher" (asking rents relatively higher, our estimates likely low there) or "lower" (likely high). Using the bounds makes "agrees" generous: a "higher" or "lower" is a difference the survey's precision doesn't explain. A suppressed value (`**`) at either end gives "not enough data". Grade d values are compared, with their wider margin.
+
+**Result (October 2025).** Across the CMA, vacant units ask more than the average of all units: studio +7.7%, 1 bedroom +18.8%, 2 bedrooms +35.0%. Zone by zone:
+
+| Size | Agree | Asking relatively higher | Asking relatively lower | Not enough data |
+|---|---|---|---|---|
+| Studio | 9 | 0 | 1 | 8 |
+| 1 bedroom | 12 | 0 | 2 | 4 |
+| 2 bedrooms | 7 | 0 | 4 | 7 |
+
+- **No zone has asking rents relatively higher** than its average rents suggest. At the zone level, the check finds no sign of the old-lease effect described above, including in the Plateau-Mont-Royal (1 bedroom −15%, studio −8%) and Rosemont/La Petite-Patrie (studio −17%), both within their margins.
+- **Relatively lower** (our estimates likely high there): Sud-Ouest/Verdun studio (−27%); Montréal-Nord 1 bedroom (−24%); Pointe-aux-Trembles/Montréal-Est 1 and 2 bedrooms (−21%, −25%); LaSalle, Notre-Dame-de-Grâce/Côte-Saint-Luc and Sainte-Geneviève/Senneville 2 bedrooms (−20%, −20%, −25%).
+
+**Limits.**
+- **Few vacant units.** With 2.9% of units vacant (CMA, October 2025, table 3.1.1 of the same workbook), many cells are suppressed (19 of 54 here) and the rest are often graded c or d, so the margins are wide (±14% to ±35%). "Agrees" means "no difference the survey can see", not "equal".
+- **Zones, not neighbourhoods.** A zone groups several of CMHC's neighbourhoods; a pattern inside a zone (old stock on one side, new buildings on the other) can't show.
+- **Where units are vacant.** The CMA vacant average is weighted by where units are vacant, which favours zones and buildings with more turnover or new construction; StatCan's asking rent, which sets our level, is weighted by listings in a similar way. The comparison assumes the two weightings are alike; they come from different surveys.
+- **October, not July.** The survey counts units vacant in the first two weeks of October, not the July 1 moving season.
+- **Asking, not signed.** A vacant unit's rent is what the owner asks; the signed rent may differ.
+- **Purpose-built rentals only**, as for every CMHC figure here: no condos rented by their owners, no rooms.
 
 Montréal CMA average asking rent, 2026 Q2: studio $1,250, 1 bedroom (3½) $1,480, 2 bedrooms (4½) $1,820, 3+ bedrooms $2,260.
 

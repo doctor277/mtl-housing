@@ -1,0 +1,1220 @@
+{
+ "meta": {
+  "method_version": "1.0",
+  "survey": "October 2025",
+  "product": "Rental Market Survey Data Tables 2025, Montréal",
+  "tables": {
+   "vacant": "3.1.9",
+   "all": "3.1.2"
+  },
+  "structure": "Row / Apartment",
+  "published": "2025-12-11",
+  "z": 1.96,
+  "grade_max_cv": {
+   "a": 0.025,
+   "b": 0.05,
+   "c": 0.075,
+   "d": 0.1
+  },
+  "units": [
+   "studio",
+   "1br",
+   "2br"
+  ]
+ },
+ "cma": {
+  "studio": {
+   "vacant_grade": "b",
+   "all_grade": "a",
+   "premium": 0.077
+  },
+  "1br": {
+   "vacant_grade": "b",
+   "all_grade": "a",
+   "premium": 0.188
+  },
+  "2br": {
+   "vacant_grade": "b",
+   "all_grade": "a",
+   "premium": 0.35
+  }
+ },
+ "zones": [
+  {
+   "zone": "Downtown Montréal/Îles-des-Soeurs",
+   "number": 1,
+   "quartiers": [
+    {
+     "id": "37",
+     "name": "Vieux-Montréal"
+    },
+    {
+     "id": "38",
+     "name": "René-Lévesque"
+    },
+    {
+     "id": "39",
+     "name": "Montagne"
+    },
+    {
+     "id": "65",
+     "name": "Ile-des-Soeurs"
+    }
+   ],
+   "by_unit": {
+    "studio": {
+     "vacant_ratio": 1.304,
+     "all_ratio": 1.262,
+     "gap": 0.034,
+     "margin": 0.168,
+     "result": "agree",
+     "ours": {
+      "min": 1.088,
+      "max": 1.284,
+      "n": 4
+     }
+    },
+    "1br": {
+     "vacant_ratio": 1.427,
+     "all_ratio": 1.413,
+     "gap": 0.01,
+     "margin": 0.168,
+     "result": "agree",
+     "ours": {
+      "min": 1.231,
+      "max": 1.452,
+      "n": 4
+     }
+    },
+    "2br": {
+     "vacant_ratio": 1.445,
+     "all_ratio": 1.554,
+     "gap": -0.07,
+     "margin": 0.193,
+     "result": "agree",
+     "ours": {
+      "min": 1.155,
+      "max": 1.672,
+      "n": 4
+     }
+    }
+   }
+  },
+  {
+   "zone": "Sud-Ouest/Verdun",
+   "number": 2,
+   "quartiers": [
+    {
+     "id": "47",
+     "name": "Pointe-Saint-Charles"
+    },
+    {
+     "id": "48",
+     "name": "Côte-Saint-Paul"
+    },
+    {
+     "id": "49",
+     "name": "Ville-Émard"
+    },
+    {
+     "id": "50",
+     "name": "Saint-Henri"
+    },
+    {
+     "id": "51",
+     "name": "Petite-Bourgogne"
+    },
+    {
+     "id": "64",
+     "name": "Verdun-Centre"
+    },
+    {
+     "id": "66",
+     "name": "Desmarchais-Crawford"
+    }
+   ],
+   "by_unit": {
+    "studio": {
+     "vacant_ratio": 0.766,
+     "all_ratio": 1.056,
+     "gap": -0.274,
+     "margin": 0.347,
+     "result": "lower",
+     "ours": {
+      "min": 0.792,
+      "max": 1.184,
+      "n": 7
+     }
+    },
+    "1br": {
+     "vacant_ratio": 1.281,
+     "all_ratio": 1.062,
+     "gap": 0.206,
+     "margin": 0.231,
+     "result": "agree",
+     "ours": {
+      "min": 0.977,
+      "max": 1.062,
+      "n": 7
+     }
+    },
+    "2br": {
+     "vacant_ratio": null,
+     "all_ratio": 0.999,
+     "gap": null,
+     "margin": null,
+     "result": "no_data",
+     "ours": {
+      "min": 0.904,
+      "max": 0.999,
+      "n": 7
+     }
+    }
+   }
+  },
+  {
+   "zone": "LaSalle",
+   "number": 3,
+   "quartiers": [
+    {
+     "id": "67",
+     "name": "Cecil-P.-Newman"
+    },
+    {
+     "id": "68",
+     "name": "Sault-Saint-Louis"
+    }
+   ],
+   "by_unit": {
+    "studio": {
+     "vacant_ratio": null,
+     "all_ratio": 0.858,
+     "gap": null,
+     "margin": null,
+     "result": "no_data",
+     "ours": {
+      "min": 0.858,
+      "max": 0.858,
+      "n": 2
+     }
+    },
+    "1br": {
+     "vacant_ratio": 0.939,
+     "all_ratio": 0.96,
+     "gap": -0.022,
+     "margin": 0.209,
+     "result": "agree",
+     "ours": {
+      "min": 0.96,
+      "max": 0.96,
+      "n": 2
+     }
+    },
+    "2br": {
+     "vacant_ratio": 0.798,
+     "all_ratio": 1.002,
+     "gap": -0.204,
+     "margin": 0.231,
+     "result": "lower",
+     "ours": {
+      "min": 1.002,
+      "max": 1.002,
+      "n": 2
+     }
+    }
+   }
+  },
+  {
+   "zone": "ND-de-Grâce/Ct-St-Luc etc.",
+   "number": 4,
+   "quartiers": [
+    {
+     "id": "44",
+     "name": "Upper Lachine"
+    },
+    {
+     "id": "45",
+     "name": "Loyola"
+    },
+    {
+     "id": "46",
+     "name": "Côte-Saint-Antoine"
+    },
+    {
+     "id": "81",
+     "name": "Westmount"
+    },
+    {
+     "id": "82",
+     "name": "Hampstead"
+    },
+    {
+     "id": "83",
+     "name": "Côte-Saint-Luc"
+    },
+    {
+     "id": "84",
+     "name": "Montréal-Ouest"
+    }
+   ],
+   "by_unit": {
+    "studio": {
+     "vacant_ratio": 0.915,
+     "all_ratio": 0.867,
+     "gap": 0.056,
+     "margin": 0.138,
+     "result": "agree",
+     "ours": {
+      "min": 0.842,
+      "max": 1.058,
+      "n": 7
+     }
+    },
+    "1br": {
+     "vacant_ratio": 0.961,
+     "all_ratio": 0.994,
+     "gap": -0.033,
+     "margin": 0.138,
+     "result": "agree",
+     "ours": {
+      "min": 0.903,
+      "max": 1.161,
+      "n": 7
+     }
+    },
+    "2br": {
+     "vacant_ratio": 0.873,
+     "all_ratio": 1.088,
+     "gap": -0.197,
+     "margin": 0.168,
+     "result": "lower",
+     "ours": {
+      "min": 0.968,
+      "max": 1.328,
+      "n": 7
+     }
+    }
+   }
+  },
+  {
+   "zone": "Ct-des-Neiges/Mt-Royal/Outremont",
+   "number": 5,
+   "quartiers": [
+    {
+     "id": "40",
+     "name": "Snowdon"
+    },
+    {
+     "id": "41",
+     "name": "Édouard-Montpetit"
+    },
+    {
+     "id": "42",
+     "name": "Parc-Kent"
+    },
+    {
+     "id": "43",
+     "name": "Savane"
+    },
+    {
+     "id": "74",
+     "name": "Outremont"
+    },
+    {
+     "id": "93",
+     "name": "Mont-Royal"
+    }
+   ],
+   "by_unit": {
+    "studio": {
+     "vacant_ratio": null,
+     "all_ratio": 0.971,
+     "gap": null,
+     "margin": null,
+     "result": "no_data",
+     "ours": {
+      "min": 0.955,
+      "max": 0.971,
+      "n": 6
+     }
+    },
+    "1br": {
+     "vacant_ratio": 1.005,
+     "all_ratio": 1.013,
+     "gap": -0.008,
+     "margin": 0.193,
+     "result": "agree",
+     "ours": {
+      "min": 0.993,
+      "max": 1.013,
+      "n": 6
+     }
+    },
+    "2br": {
+     "vacant_ratio": 0.914,
+     "all_ratio": 1.051,
+     "gap": -0.131,
+     "margin": 0.193,
+     "result": "agree",
+     "ours": {
+      "min": 1.002,
+      "max": 1.051,
+      "n": 6
+     }
+    }
+   }
+  },
+  {
+   "zone": "Plateau-Mont-Royal",
+   "number": 6,
+   "quartiers": [
+    {
+     "id": "31",
+     "name": "Lorimier"
+    },
+    {
+     "id": "32",
+     "name": "Parc-Lafontaine"
+    },
+    {
+     "id": "33",
+     "name": "Parc-Laurier"
+    },
+    {
+     "id": "34",
+     "name": "Mile End"
+    },
+    {
+     "id": "35",
+     "name": "Saint-Louis"
+    },
+    {
+     "id": "36",
+     "name": "Milton-Parc"
+    }
+   ],
+   "by_unit": {
+    "studio": {
+     "vacant_ratio": 0.989,
+     "all_ratio": 1.078,
+     "gap": -0.082,
+     "margin": 0.193,
+     "result": "agree",
+     "ours": {
+      "min": 1.078,
+      "max": 1.078,
+      "n": 6
+     }
+    },
+    "1br": {
+     "vacant_ratio": 0.975,
+     "all_ratio": 1.148,
+     "gap": -0.15,
+     "margin": 0.231,
+     "result": "agree",
+     "ours": {
+      "min": 1.148,
+      "max": 1.148,
+      "n": 6
+     }
+    },
+    "2br": {
+     "vacant_ratio": null,
+     "all_ratio": null,
+     "gap": null,
+     "margin": null,
+     "result": "no_data",
+     "ours": {
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    }
+   }
+  },
+  {
+   "zone": "Villeray/St-Michel/Pc-Extension",
+   "number": 7,
+   "quartiers": [
+    {
+     "id": "07",
+     "name": "Sainte-Lucie"
+    },
+    {
+     "id": "08",
+     "name": "René-Goupil"
+    },
+    {
+     "id": "09",
+     "name": "Gabriel-Sagard"
+    },
+    {
+     "id": "10",
+     "name": "François-Perrault"
+    },
+    {
+     "id": "11",
+     "name": "Parc-Extension"
+    },
+    {
+     "id": "12",
+     "name": "Parc-Jarry"
+    },
+    {
+     "id": "13",
+     "name": "Crémazie"
+    }
+   ],
+   "by_unit": {
+    "studio": {
+     "vacant_ratio": null,
+     "all_ratio": 0.798,
+     "gap": null,
+     "margin": null,
+     "result": "no_data",
+     "ours": {
+      "min": 0.733,
+      "max": 0.901,
+      "n": 7
+     }
+    },
+    "1br": {
+     "vacant_ratio": 0.955,
+     "all_ratio": 0.823,
+     "gap": 0.161,
+     "margin": 0.231,
+     "result": "agree",
+     "ours": {
+      "min": 0.823,
+      "max": 0.901,
+      "n": 7
+     }
+    },
+    "2br": {
+     "vacant_ratio": null,
+     "all_ratio": 1.039,
+     "gap": null,
+     "margin": null,
+     "result": "no_data",
+     "ours": {
+      "min": 1.039,
+      "max": 1.039,
+      "n": 7
+     }
+    }
+   }
+  },
+  {
+   "zone": "Hochelaga-Maisonneuve",
+   "number": 8,
+   "quartiers": [
+    {
+     "id": "27",
+     "name": "Hochelaga"
+    },
+    {
+     "id": "28",
+     "name": "Maisonneuve"
+    },
+    {
+     "id": "29",
+     "name": "Préfontaine"
+    },
+    {
+     "id": "30",
+     "name": "Sainte-Marie"
+    }
+   ],
+   "by_unit": {
+    "studio": {
+     "vacant_ratio": 0.927,
+     "all_ratio": 0.941,
+     "gap": -0.015,
+     "margin": 0.231,
+     "result": "agree",
+     "ours": {
+      "min": 0.897,
+      "max": 0.974,
+      "n": 4
+     }
+    },
+    "1br": {
+     "vacant_ratio": null,
+     "all_ratio": 1.039,
+     "gap": null,
+     "margin": null,
+     "result": "no_data",
+     "ours": {
+      "min": 1.01,
+      "max": 1.063,
+      "n": 4
+     }
+    },
+    "2br": {
+     "vacant_ratio": null,
+     "all_ratio": 0.976,
+     "gap": null,
+     "margin": null,
+     "result": "no_data",
+     "ours": {
+      "min": 0.969,
+      "max": 0.99,
+      "n": 4
+     }
+    }
+   }
+  },
+  {
+   "zone": "Rosemont/La Petite-Patrie",
+   "number": 9,
+   "quartiers": [
+    {
+     "id": "14",
+     "name": "Saint-Édouard"
+    },
+    {
+     "id": "15",
+     "name": "Père-Marquette"
+    },
+    {
+     "id": "16",
+     "name": "Louis-Hébert"
+    },
+    {
+     "id": "17",
+     "name": "Étienne Desmarteaux"
+    },
+    {
+     "id": "18",
+     "name": "Vieux-Rosemont"
+    },
+    {
+     "id": "19",
+     "name": "Petite-Côte"
+    },
+    {
+     "id": "20",
+     "name": "Marie-Victorin"
+    }
+   ],
+   "by_unit": {
+    "studio": {
+     "vacant_ratio": 0.836,
+     "all_ratio": 1.005,
+     "gap": -0.168,
+     "margin": 0.209,
+     "result": "agree",
+     "ours": {
+      "min": 1.005,
+      "max": 1.005,
+      "n": 7
+     }
+    },
+    "1br": {
+     "vacant_ratio": 0.964,
+     "all_ratio": 0.933,
+     "gap": 0.033,
+     "margin": 0.278,
+     "result": "agree",
+     "ours": {
+      "min": 0.933,
+      "max": 0.933,
+      "n": 7
+     }
+    },
+    "2br": {
+     "vacant_ratio": null,
+     "all_ratio": 1.001,
+     "gap": null,
+     "margin": null,
+     "result": "no_data",
+     "ours": {
+      "min": 1.001,
+      "max": 1.001,
+      "n": 7
+     }
+    }
+   }
+  },
+  {
+   "zone": "Anjou/Saint-Léonard",
+   "number": 10,
+   "quartiers": [
+    {
+     "id": "62",
+     "name": "Port-Maurice"
+    },
+    {
+     "id": "63",
+     "name": "Grande-Prairie"
+    },
+    {
+     "id": "73",
+     "name": "Anjou"
+    }
+   ],
+   "by_unit": {
+    "studio": {
+     "vacant_ratio": 0.792,
+     "all_ratio": 0.687,
+     "gap": 0.154,
+     "margin": 0.308,
+     "result": "agree",
+     "ours": {
+      "min": 0.687,
+      "max": 0.704,
+      "n": 3
+     }
+    },
+    "1br": {
+     "vacant_ratio": null,
+     "all_ratio": 0.746,
+     "gap": null,
+     "margin": null,
+     "result": "no_data",
+     "ours": {
+      "min": 0.676,
+      "max": 0.889,
+      "n": 3
+     }
+    },
+    "2br": {
+     "vacant_ratio": 0.775,
+     "all_ratio": 0.831,
+     "gap": -0.067,
+     "margin": 0.231,
+     "result": "agree",
+     "ours": {
+      "min": 0.831,
+      "max": 0.935,
+      "n": 3
+     }
+    }
+   }
+  },
+  {
+   "zone": "Montréal-Nord",
+   "number": 11,
+   "quartiers": [
+    {
+     "id": "60A",
+     "name": "Ouest"
+    },
+    {
+     "id": "60B",
+     "name": "Centre-Nord"
+    },
+    {
+     "id": "60C",
+     "name": "Centre"
+    },
+    {
+     "id": "61",
+     "name": "Est"
+    }
+   ],
+   "by_unit": {
+    "studio": {
+     "vacant_ratio": 0.743,
+     "all_ratio": 0.797,
+     "gap": -0.068,
+     "margin": 0.193,
+     "result": "agree",
+     "ours": {
+      "min": 0.797,
+      "max": 0.797,
+      "n": 4
+     }
+    },
+    "1br": {
+     "vacant_ratio": 0.703,
+     "all_ratio": 0.928,
+     "gap": -0.243,
+     "margin": 0.193,
+     "result": "lower",
+     "ours": {
+      "min": 0.928,
+      "max": 0.928,
+      "n": 4
+     }
+    },
+    "2br": {
+     "vacant_ratio": 0.71,
+     "all_ratio": 0.837,
+     "gap": -0.151,
+     "margin": 0.193,
+     "result": "agree",
+     "ours": {
+      "min": 0.837,
+      "max": 0.837,
+      "n": 4
+     }
+    }
+   }
+  },
+  {
+   "zone": "Ahuntsic/Cartierville",
+   "number": 12,
+   "quartiers": [
+    {
+     "id": "01",
+     "name": "Cartierville"
+    },
+    {
+     "id": "02",
+     "name": "Nouveau-Bordeaux"
+    },
+    {
+     "id": "03",
+     "name": "Nicolas-Viel"
+    },
+    {
+     "id": "04",
+     "name": "Sault-au-Récollet"
+    },
+    {
+     "id": "05",
+     "name": "Saint-Sulpice"
+    },
+    {
+     "id": "06",
+     "name": "La Visitation"
+    }
+   ],
+   "by_unit": {
+    "studio": {
+     "vacant_ratio": 0.835,
+     "all_ratio": 0.764,
+     "gap": 0.093,
+     "margin": 0.193,
+     "result": "agree",
+     "ours": {
+      "min": 0.726,
+      "max": 0.775,
+      "n": 6
+     }
+    },
+    "1br": {
+     "vacant_ratio": 0.877,
+     "all_ratio": 0.825,
+     "gap": 0.063,
+     "margin": 0.193,
+     "result": "agree",
+     "ours": {
+      "min": 0.815,
+      "max": 0.828,
+      "n": 6
+     }
+    },
+    "2br": {
+     "vacant_ratio": 0.829,
+     "all_ratio": 0.938,
+     "gap": -0.116,
+     "margin": 0.231,
+     "result": "agree",
+     "ours": {
+      "min": 0.82,
+      "max": 0.958,
+      "n": 6
+     }
+    }
+   }
+  },
+  {
+   "zone": "Saint-Laurent",
+   "number": 13,
+   "quartiers": [
+    {
+     "id": "55",
+     "name": "Chameran/Montpellier"
+    },
+    {
+     "id": "56",
+     "name": "Grenet"
+    },
+    {
+     "id": "57",
+     "name": "Dutrisac"
+    },
+    {
+     "id": "58",
+     "name": "Bois-Francs"
+    },
+    {
+     "id": "59",
+     "name": "Du College/Hodge"
+    }
+   ],
+   "by_unit": {
+    "studio": {
+     "vacant_ratio": null,
+     "all_ratio": 0.899,
+     "gap": null,
+     "margin": null,
+     "result": "no_data",
+     "ours": {
+      "min": 0.899,
+      "max": 0.899,
+      "n": 5
+     }
+    },
+    "1br": {
+     "vacant_ratio": 1.219,
+     "all_ratio": 1.028,
+     "gap": 0.185,
+     "margin": 0.209,
+     "result": "agree",
+     "ours": {
+      "min": 1.028,
+      "max": 1.028,
+      "n": 5
+     }
+    },
+    "2br": {
+     "vacant_ratio": 1.054,
+     "all_ratio": 1.014,
+     "gap": 0.039,
+     "margin": 0.209,
+     "result": "agree",
+     "ours": {
+      "min": 1.014,
+      "max": 1.014,
+      "n": 5
+     }
+    }
+   }
+  },
+  {
+   "zone": "Dorval/Lachine/Saint-Pierre",
+   "number": 14,
+   "quartiers": [
+    {
+     "id": "69",
+     "name": "Lachine-Ouest"
+    },
+    {
+     "id": "70",
+     "name": "Vieux-Lachine - Saint-Pierre"
+    },
+    {
+     "id": "85",
+     "name": "Dorval"
+    }
+   ],
+   "by_unit": {
+    "studio": {
+     "vacant_ratio": null,
+     "all_ratio": 0.876,
+     "gap": null,
+     "margin": null,
+     "result": "no_data",
+     "ours": {
+      "min": 0.812,
+      "max": 0.876,
+      "n": 3
+     }
+    },
+    "1br": {
+     "vacant_ratio": 0.781,
+     "all_ratio": 0.865,
+     "gap": -0.097,
+     "margin": 0.209,
+     "result": "agree",
+     "ours": {
+      "min": 0.799,
+      "max": 0.945,
+      "n": 3
+     }
+    },
+    "2br": {
+     "vacant_ratio": null,
+     "all_ratio": 0.845,
+     "gap": null,
+     "margin": null,
+     "result": "no_data",
+     "ours": {
+      "min": 0.809,
+      "max": 0.933,
+      "n": 3
+     }
+    }
+   }
+  },
+  {
+   "zone": "Baie-d'Urfé/Beaconsfield etc.",
+   "number": 15,
+   "quartiers": [
+    {
+     "id": "86",
+     "name": "Pointe-Claire"
+    },
+    {
+     "id": "87",
+     "name": "Beaconsfield"
+    },
+    {
+     "id": "88",
+     "name": "Baie-D'Urfé"
+    },
+    {
+     "id": "90",
+     "name": "Kirkland"
+    },
+    {
+     "id": "91",
+     "name": "Sainte-Anne-de-Bellevue"
+    }
+   ],
+   "by_unit": {
+    "studio": {
+     "vacant_ratio": null,
+     "all_ratio": 0.847,
+     "gap": null,
+     "margin": null,
+     "result": "no_data",
+     "ours": {
+      "min": 0.83,
+      "max": 0.853,
+      "n": 5
+     }
+    },
+    "1br": {
+     "vacant_ratio": null,
+     "all_ratio": 1.272,
+     "gap": null,
+     "margin": null,
+     "result": "no_data",
+     "ours": {
+      "min": 0.99,
+      "max": 1.332,
+      "n": 5
+     }
+    },
+    "2br": {
+     "vacant_ratio": 1.157,
+     "all_ratio": 1.307,
+     "gap": -0.114,
+     "margin": 0.193,
+     "result": "agree",
+     "ours": {
+      "min": 0.999,
+      "max": 1.386,
+      "n": 5
+     }
+    }
+   }
+  },
+  {
+   "zone": "Sainte-Geneviève/Senneville etc.",
+   "number": 16,
+   "quartiers": [
+    {
+     "id": "71",
+     "name": "Pierrefonds-Ouest"
+    },
+    {
+     "id": "72",
+     "name": "Pierrefonds-Est"
+    },
+    {
+     "id": "75",
+     "name": "L'Île-Bizard–Sainte-Geneviève"
+    },
+    {
+     "id": "89",
+     "name": "Dollard-Des Ormeaux"
+    },
+    {
+     "id": "92",
+     "name": "Senneville"
+    }
+   ],
+   "by_unit": {
+    "studio": {
+     "vacant_ratio": 0.794,
+     "all_ratio": 0.925,
+     "gap": -0.142,
+     "margin": 0.231,
+     "result": "agree",
+     "ours": {
+      "min": 0.907,
+      "max": 0.936,
+      "n": 5
+     }
+    },
+    "1br": {
+     "vacant_ratio": 0.864,
+     "all_ratio": 0.939,
+     "gap": -0.08,
+     "margin": 0.193,
+     "result": "agree",
+     "ours": {
+      "min": 0.892,
+      "max": 1.057,
+      "n": 5
+     }
+    },
+    "2br": {
+     "vacant_ratio": 0.8,
+     "all_ratio": 1.064,
+     "gap": -0.248,
+     "margin": 0.209,
+     "result": "lower",
+     "ours": {
+      "min": 1.048,
+      "max": 1.064,
+      "n": 5
+     }
+    }
+   }
+  },
+  {
+   "zone": "Mercier",
+   "number": 17,
+   "quartiers": [
+    {
+     "id": "21",
+     "name": "Louis-Riel"
+    },
+    {
+     "id": "22",
+     "name": "Dupéré"
+    },
+    {
+     "id": "23",
+     "name": "Tétreaultville"
+    },
+    {
+     "id": "24",
+     "name": "Beaurivage"
+    },
+    {
+     "id": "25",
+     "name": "Guybourg"
+    },
+    {
+     "id": "26",
+     "name": "Longue-Pointe"
+    }
+   ],
+   "by_unit": {
+    "studio": {
+     "vacant_ratio": null,
+     "all_ratio": 0.815,
+     "gap": null,
+     "margin": null,
+     "result": "no_data",
+     "ours": {
+      "min": 0.815,
+      "max": 0.815,
+      "n": 6
+     }
+    },
+    "1br": {
+     "vacant_ratio": 1.095,
+     "all_ratio": null,
+     "gap": null,
+     "margin": null,
+     "result": "no_data",
+     "ours": {
+      "min": null,
+      "max": null,
+      "n": 0
+     }
+    },
+    "2br": {
+     "vacant_ratio": null,
+     "all_ratio": 0.9,
+     "gap": null,
+     "margin": null,
+     "result": "no_data",
+     "ours": {
+      "min": 0.9,
+      "max": 0.9,
+      "n": 6
+     }
+    }
+   }
+  },
+  {
+   "zone": "Pte-aux-Trembles/Montréal-E etc.",
+   "number": 18,
+   "quartiers": [
+    {
+     "id": "52",
+     "name": "Marc-Aurèle-Fortin"
+    },
+    {
+     "id": "53",
+     "name": "Rivière-des-Prairies"
+    },
+    {
+     "id": "54",
+     "name": "Pointe-aux-Trembles"
+    },
+    {
+     "id": "80",
+     "name": "Montréal-Est"
+    }
+   ],
+   "by_unit": {
+    "studio": {
+     "vacant_ratio": null,
+     "all_ratio": 0.759,
+     "gap": null,
+     "margin": null,
+     "result": "no_data",
+     "ours": {
+      "min": 0.759,
+      "max": 0.759,
+      "n": 4
+     }
+    },
+    "1br": {
+     "vacant_ratio": 0.686,
+     "all_ratio": 0.864,
+     "gap": -0.206,
+     "margin": 0.168,
+     "result": "lower",
+     "ours": {
+      "min": 0.862,
+      "max": 0.864,
+      "n": 4
+     }
+    },
+    "2br": {
+     "vacant_ratio": 0.657,
+     "all_ratio": 0.876,
+     "gap": -0.25,
+     "margin": 0.193,
+     "result": "lower",
+     "ours": {
+      "min": 0.785,
+      "max": 0.974,
+      "n": 4
+     }
+    }
+   }
+  }
+ ],
+ "summary": {
+  "studio": {
+   "agree": 9,
+   "higher": 0,
+   "lower": 1,
+   "no_data": 8
+  },
+  "1br": {
+   "agree": 12,
+   "higher": 0,
+   "lower": 2,
+   "no_data": 4
+  },
+  "2br": {
+   "agree": 7,
+   "higher": 0,
+   "lower": 4,
+   "no_data": 7
+  }
+ }
+}

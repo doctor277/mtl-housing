@@ -404,6 +404,25 @@ def step_rent_export() -> None:
         print(f"  [{n['kind']}] {n.get('quartier_name') or 'island'}: {n['text']['en']}")
 
 
+def step_vacant_check() -> None:
+    from mtlhousing import vacant_check
+
+    out = vacant_check.run()
+    print(f"{len(out['zones'])} island zones -> {vacant_check.VACANT_CHECK_JSON}")
+    for unit, cma in out["cma"].items():
+        print(f"  CMA {unit:7s} vacant units ask {cma['premium']:+.1%} vs all units")
+    for unit, counts in out["summary"].items():
+        print(f"  {unit:7s} {counts}")
+    for z in out["zones"]:
+        cells = []
+        for unit, r in z["by_unit"].items():
+            if r["result"] == "no_data":
+                cells.append(f"{unit} --")
+            else:
+                cells.append(f"{unit} {r['result']} {r['gap']:+.0%} (±{r['margin']:.0%})")
+        print(f"  {z['number']:2d} {z['zone'][:34]:34s} " + " | ".join(cells))
+
+
 STEPS = {
     "boundaries": step_boundaries,
     "sample-points": step_sample_points,
@@ -421,6 +440,7 @@ STEPS = {
     "crosswalk-check": step_crosswalk_check,
     "rent": step_rent,
     "rent-export": step_rent_export,
+    "vacant-check": step_vacant_check,
     "og-image": step_og_image,
     "refresh-feeds": step_refresh_feeds,
     "refresh": step_refresh,

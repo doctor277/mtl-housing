@@ -40,6 +40,13 @@ CMHC_RENT_CSV = {
     "neighbourhood": RAW_DIR / "cmhc" / "cmhc_rms_2025-10_avg_rent_by_neighbourhood.csv",
     "zone": RAW_DIR / "cmhc" / "cmhc_rms_2025-10_avg_rent_by_zone.csv",
 }
+# Same survey, CMHC's Rental Market Survey Data Tables (Excel, Montréal, published
+# 2025-12-11): tables 3.1.9 (rents of vacant and occupied units by zone) and 3.1.2. Only used
+# by vacant_check, which compares ratios and never changes an estimate (M6c.3).
+CMHC_DATA_TABLES_XLSX = RAW_DIR / "cmhc" / "cmhc_rms_2025-10_data_tables_montreal.xlsx"
+CMHC_DATA_TABLES_PUBLISHED = "2025-12-11"
+# vacant_check: "agree" = within this many standard errors, from CMHC's grade bounds (~95%).
+VACANT_CHECK_Z = 1.96
 # Same survey, rental universe (number of units). Only used to check the crosswalk.
 CMHC_UNIVERSE_CSV = {
     "zone": RAW_DIR / "cmhc" / "cmhc_universe_by_zone.csv",

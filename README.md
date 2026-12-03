@@ -161,6 +161,7 @@ python -m mtlhousing access-check --campus udem   :: R5 platform -> building wal
 python -m mtlhousing crosswalk-check  :: quartier -> CMHC neighbourhood -> zone, checked against CMHC unit counts (exit 1 on a problem)
 python -m mtlhousing rent             :: rent estimate per quartier and bedroom type -> data/interim/rent_by_quartier.csv
 python -m mtlhousing rent-export      :: re-checks the crosswalk, rounds to $25 -> web/public/data/rent.json (committed)
+python -m mtlhousing vacant-check     :: after `rent`: CMHC asking (vacant-unit) rent ratios vs all-unit ratios per island zone -> web/public/data/vacant_check.json (committed; changes no estimate)
 python -m mtlhousing og-image         :: link-preview map (UdeM commute colours) -> web/app/(fr)/ and (en)/en/opengraph-image.png; the commute ripple's picture and data -> web/public/images/commute-udem-hero.png, web/public/data/hero.json
 python -m mtlhousing validate-out-of-sample --batch 2   :: a committed out-of-sample batch -> its results file, written once
 python -m mtlhousing validate-out-of-sample --batch 1 --route O3 --out data\interim\o3.csv   :: one route, reference only
