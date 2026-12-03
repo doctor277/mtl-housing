@@ -20,6 +20,12 @@
    "studio",
    "1br",
    "2br"
+  ],
+  "sources": [
+   {
+    "en": "Adapted from Canada Mortgage and Housing Corporation, Rental Market Survey Data Tables, October 2025. This does not constitute an endorsement by Canada Mortgage and Housing Corporation of this product.",
+    "fr": "Adaptation de données de la Société canadienne d’hypothèques et de logement, Tableaux de données tirés de l’Enquête sur les logements locatifs, octobre 2025. La présente ne constitue en aucun cas un appui de la Société canadienne d’hypothèques et de logement envers ce produit."
+   }
   ]
  },
  "cma": {

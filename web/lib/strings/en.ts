@@ -172,6 +172,9 @@ export const en = {
     rent: rentAbout,
     /** A colon between a bold term and its text: ": " (French: non-breaking space before). */
     colon: ": ",
+    /** A share as a whole percent: "18%"; signed: "+18%", "−24%" (a true minus sign). */
+    pct: (share: number) => `${Math.round(Math.abs(share) * 100)}%`,
+    signedPct: (share: number) => `${share < 0 ? "−" : "+"}${Math.round(Math.abs(share) * 100)}%`,
     /** "7:30" from minutes after midnight (commute.json departure window). */
     clock: (minutes: number) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`,
     /** "Tuesday, December 1, 2026" from "2026-12-01" (noon UTC avoids a day shift). */
@@ -455,7 +458,7 @@ export const en = {
       heading: "Known limitations",
       oldLeases: {
         heading: "Rents in older areas may look low",
-        text: "CMHC’s average rents include long-time tenants, who usually pay less than someone signing a lease today. So neighbourhoods with many older buildings, such as the Plateau-Mont-Royal or Rosemont, likely look cheaper than their listings, and areas with more new buildings, such as the West Island, likely look pricier. Scaling to Statistics Canada’s current asking rents fixes the citywide level, not this pattern. How large the effect is in each neighbourhood hasn’t been measured yet.",
+        text: "CMHC’s average rents include long-time tenants, who usually pay less than someone signing a lease today. So neighbourhoods with many older buildings, such as the Plateau-Mont-Royal or Rosemont, likely look cheaper than their listings, and areas with more new buildings, such as the West Island, likely look pricier. Scaling to Statistics Canada’s current asking rents fixes the citywide level, not this pattern. How it compares with CMHC’s asking rents, zone by zone, is under “Checked against asking rents” below.",
       },
       concordiaEast: {
         heading: "Concordia: trips arriving from the east",
@@ -528,6 +531,42 @@ export const en = {
       /** A note about one neighbourhood: "Baie-D'Urfé: Linked to …" (text from rent.json). */
       crosswalkNote: (neighbourhood: string | undefined, text: string) => (neighbourhood ? `${neighbourhood}: ${text}` : text),
     },
+    /** The zone check against CMHC's asking rents (M6c.3, owner: ratios compared, published
+     * with its limits). Numbers from vacant_check.json. */
+    asking: {
+      heading: "Checked against asking rents",
+      what: (period: string) =>
+        `CMHC also publishes the average rent of units that were vacant in ${period}: what their owners were asking. For each CMHC zone on the island, we compared how its asking rent stands against Montréal’s with how its average rent does, which is what our estimates use. This check changes no estimate.`,
+      citywide: (studio: string, oneBed: string, twoBed: string) =>
+        `Across Montréal, vacant units asked more than the average of all units: ${studio} for a studio, ${oneBed} for a 3½, ${twoBed} for a 4½. Our estimates already scale to today’s asking rents across Montréal; this check is about the differences between areas.`,
+      summary: (total: number, zones: number, compared: number, agree: number) =>
+        `Of ${total} comparisons (${zones} zones, 3 sizes), ${compared} had enough data, and ${agree} of those agree within the survey’s margin of error.`,
+      higherLead: (n: number) =>
+        n === 0
+          ? "In none are asking rents relatively higher than the average rents suggest."
+          : `In ${n}, asking rents are relatively higher, so our estimates there are likely low:`,
+      lowerLead: (n: number) =>
+        n === 0
+          ? "In none are they relatively lower."
+          : `In ${n}, asking rents are relatively lower, so our estimates there may be high:`,
+      /** "CMHC zone <zone> (<its neighbourhoods>): 3½ −21% (margin ±17%), 4½ −25% (±19%)" */
+      finding: (zone: string, neighbourhoods: string[], cells: string[]) =>
+        `CMHC zone ${zone} (${andList(neighbourhoods)}): ${cells.join(", ")}`,
+      /** One size in a finding; the first says "margin", the others only "±". */
+      cell: (size: string, gap: string, margin: string, first: boolean) =>
+        `${size} ${gap} (${first ? "margin " : ""}±${margin})`,
+      sizes: { studio: "studio", "1br": "3½", "2br": "4½" },
+      noData: (n: number) =>
+        `The other ${n} have too little data: CMHC doesn’t publish a zone’s vacant-unit rent when too few units were vacant.`,
+      limitsLead: "What this check can’t tell you:",
+      limits: [
+        "“Agree” means no difference the survey can see, not an equal rent. With few vacant units, the margins are wide.",
+        "A zone groups several neighbourhoods, so a difference inside a zone doesn’t show.",
+        "Montréal’s vacant-unit average leans toward the zones and buildings with the most vacant units. The comparison assumes Statistics Canada’s asking rents, which set our level, lean the same way.",
+        "The survey counts units vacant in early October, not during the July 1 moves, and an asking rent isn’t always the rent signed.",
+      ],
+      methodLink: "How the check works, in the project’s methodology on GitHub",
+    },
     list: {
       heading: "Sources",
       lead: "All the data is free and open. No listing sites are used.",
@@ -562,6 +601,11 @@ export const en = {
           publisher: "Statistics Canada",
         },
         cmhc: { name: "Rental Market Survey: average rents and rental-unit counts by area", publisher: "CMHC" },
+        cmhcTables: {
+          name: "Rental Market Survey Data Tables: rents of vacant units by zone (table 3.1.9)",
+          publisher: "CMHC",
+          note: "Used only for the check above, never to compute a rent.",
+        },
         statcanRent: {
           name: "Asking rents, table 46-10-0092-01 (experimental estimates)",
           publisher: "Statistics Canada",
@@ -573,6 +617,7 @@ export const en = {
         downloaded: (date: string) => `Downloaded ${date}.`,
         census: "2021 Census.",
         cmhc: (period: string) => `${period} survey.`,
+        cmhcTables: (period: string, published: string) => `${period} survey, published ${published}.`,
         statcanRent: (quarter: string, released: string) => `${quarter}, released ${released}.`,
       },
       creditsLead: "Credits, as the publishers ask:",

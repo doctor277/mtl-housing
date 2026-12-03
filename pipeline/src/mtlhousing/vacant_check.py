@@ -30,7 +30,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from mtlhousing import cmhc_vacant, config
+from mtlhousing import cmhc_vacant, config, i18n
 
 UNITS = ("studio", "1br", "2br")  # the site's sizes
 RESULTS = ("agree", "higher", "lower", "no_data")
@@ -195,7 +195,22 @@ def meta() -> dict:
         "z": config.VACANT_CHECK_Z,
         "grade_max_cv": cmhc_vacant.GRADE_MAX_CV,
         "units": list(UNITS),
+        "sources": [CREDIT],
     }
+
+
+# CMHC's licence notice, word for word, as in rent_export.sources; the product's names are
+# its data-tables pages' titles (EN "Rental Market Survey Data Tables", FR "Tableaux de
+# données tirés de l’Enquête sur les logements locatifs", both checked 2026-12-03).
+CREDIT = i18n.text(
+    "Adapted from Canada Mortgage and Housing Corporation, Rental Market Survey Data Tables, "
+    f"{config.CMHC_RMS_PERIOD}. This does not constitute an endorsement by Canada Mortgage "
+    "and Housing Corporation of this product.",
+    "Adaptation de données de la Société canadienne d’hypothèques et de logement, Tableaux de "
+    "données tirés de l’Enquête sur les logements locatifs, "
+    f"{i18n.period_fr(config.CMHC_RMS_PERIOD)}. La présente ne constitue en aucun cas un appui "
+    "de la Société canadienne d’hypothèques et de logement envers ce produit.",
+)
 
 
 def run(path: Path = VACANT_CHECK_JSON) -> dict:

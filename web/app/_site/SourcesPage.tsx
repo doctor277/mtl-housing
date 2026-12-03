@@ -4,10 +4,11 @@
 // lib/sources.ts (checked by its test against the files it cites); wording in lib/strings, in
 // each language (M5.3b), with the publishers' French pages linked from the French page.
 import { campusOptions, departureWindow } from "@/lib/commute";
-import { loadCommute, loadRent } from "@/lib/data";
+import { loadCommute, loadRent, loadVacantCheck } from "@/lib/data";
 import { inLang, type Lang } from "@/lib/localized";
 import {
   LICENCE_URLS,
+  METHODOLOGY_ASKING_URL,
   QUARTIERS_DOWNLOADED,
   SOURCES,
   type SourceId,
@@ -16,6 +17,7 @@ import {
   VALIDATION_URL,
 } from "@/lib/sources";
 import { getStrings } from "@/lib/strings";
+import { CHECK_UNITS, findings, totals, type Finding } from "@/lib/vacantCheck";
 import { hitAreaLink, hitAreaLinkSmall } from "./linkStyles";
 import Section from "./Section";
 
@@ -41,7 +43,7 @@ function Bullets({ items }: { items: string[] }) {
 export default async function SourcesPage({ lang }: { lang: Lang }) {
   const s = getStrings(lang);
   const t = s.sources;
-  const [commute, rent] = await Promise.all([loadCommute(), loadRent()]);
+  const [commute, rent, check] = await Promise.all([loadCommute(), loadRent(), loadVacantCheck()]);
   const meta = commute.meta;
   const r = rent.meta;
   const { start, end } = departureWindow(meta, s);
@@ -64,16 +66,30 @@ export default async function SourcesPage({ lang }: { lang: Lang }) {
     quartiers: d.downloaded(date(QUARTIERS_DOWNLOADED)),
     census: d.census,
     cmhc: d.cmhc(r.cmhc.period),
+    cmhcTables: d.cmhcTables(check.meta.survey, date(check.meta.published)),
     statcanRent: d.statcanRent(r.statcan.quarter, date(r.statcan.released)),
   };
   const groups: [string, SourceId[]][] = [
     [t.list.commuteHeading, ["stm", "rem", "exo", "osm", "quartiers", "census"]],
-    [t.list.rentHeading, ["cmhc", "statcanRent"]],
+    [t.list.rentHeading, ["cmhc", "statcanRent", "cmhcTables"]],
   ];
+
+  // The zone check against asking rents (M6c.3).
+  const a = t.asking;
+  const counts = totals(check);
+  const compared = counts.agree + counts.higher + counts.lower;
+  const findingLine = (f: Finding) =>
+    a.finding(
+      f.zone,
+      f.quartiers,
+      f.cells.map((c, i) => a.cell(a.sizes[c.unit], s.format.signedPct(c.gap), s.format.pct(c.margin), i === 0)),
+    );
+  const [higher, lower] = [findings(check, "higher"), findings(check, "lower")];
+  const premium = CHECK_UNITS.map((u) => s.format.signedPct(check.cma[u].premium)) as [string, string, string];
 
   // The attribution texts the pipeline writes into the data files (DATA_SOURCES.md wording),
   // once each: both files carry the same Ville de Montréal and census lines (M5.3a).
-  const credits = [...new Set([...r.sources, ...meta.sources].map((c) => inLang(c, lang)))];
+  const credits = [...new Set([...r.sources, ...check.meta.sources, ...meta.sources].map((c) => inLang(c, lang)))];
 
   const v = VALIDATION;
   const oos = VALIDATION.outOfSample;
@@ -162,6 +178,25 @@ export default async function SourcesPage({ lang }: { lang: Lang }) {
         />
         <p>{t.rent.crosswalkLead}</p>
         <Bullets items={r.crosswalk_notes.map((n) => t.rent.crosswalkNote(n.quartier_name, inLang(n.text, lang)))} />
+      </Section>
+
+      <Section heading={a.heading} id="asking-rents">
+        <p>{a.what(check.meta.survey)}</p>
+        <p>{a.citywide(...premium)}</p>
+        <p>{a.summary(check.zones.length * CHECK_UNITS.length, check.zones.length, compared, counts.agree)}</p>
+        {/* The leads count comparisons (zone and size), the bullets one line per zone. */}
+        <p>{a.higherLead(counts.higher)}</p>
+        {higher.length > 0 && <Bullets items={higher.map(findingLine)} />}
+        <p>{a.lowerLead(counts.lower)}</p>
+        {lower.length > 0 && <Bullets items={lower.map(findingLine)} />}
+        <p>{a.noData(counts.no_data)}</p>
+        <p>{a.limitsLead}</p>
+        <Bullets items={a.limits} />
+        <p className="text-sm text-ink-muted">
+          <a href={METHODOLOGY_ASKING_URL} className={hitAreaLinkSmall}>
+            {a.methodLink}
+          </a>
+        </p>
       </Section>
 
       <Section heading={t.list.heading} id="sources">

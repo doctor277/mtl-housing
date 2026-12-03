@@ -247,6 +247,9 @@ export const fr: Strings = {
     dollars,
     rent: rentAbout,
     colon: `${NB}: `,
+    /** "18 %"; signé : "+18 %", "−24 %" (vrai signe moins). */
+    pct: (share: number) => `${Math.round(Math.abs(share) * 100)}${NB}%`,
+    signedPct: (share: number) => `${share < 0 ? "−" : "+"}${Math.round(Math.abs(share) * 100)}${NB}%`,
     /** "7 h 30". */
     clock: (minutes: number) => `${Math.floor(minutes / 60)}${NB}h${NB}${String(minutes % 60).padStart(2, "0")}`,
     /** "mardi 1er décembre 2026". */
@@ -478,7 +481,7 @@ export const fr: Strings = {
       heading: "Limites connues",
       oldLeases: {
         heading: "Les loyers des quartiers plus anciens peuvent sembler bas",
-        text: "Les loyers moyens de la SCHL comprennent les locataires de longue date, qui paient généralement moins qu’une personne qui signe un bail aujourd’hui. Les quartiers où les immeubles anciens sont nombreux, comme le Plateau-Mont-Royal ou Rosemont, paraissent donc probablement moins chers que leurs annonces, et les secteurs aux immeubles plus récents, comme l’Ouest-de-l’Île, probablement plus chers. L’ajustement aux loyers demandés actuels de Statistique Canada corrige le niveau de l’ensemble de la ville, pas cet écart. Son ampleur dans chaque quartier n’a pas encore été mesurée.",
+        text: `Les loyers moyens de la SCHL comprennent les locataires de longue date, qui paient généralement moins qu’une personne qui signe un bail aujourd’hui. Les quartiers où les immeubles anciens sont nombreux, comme le Plateau-Mont-Royal ou Rosemont, paraissent donc probablement moins chers que leurs annonces, et les secteurs aux immeubles plus récents, comme l’Ouest-de-l’Île, probablement plus chers. L’ajustement aux loyers demandés actuels de Statistique Canada corrige le niveau de l’ensemble de la ville, pas cet écart. La comparaison avec les loyers demandés de la SCHL, zone par zone, est présentée plus bas, sous «${NB}Comparaison avec les loyers demandés${NB}».`,
       },
       concordiaEast: {
         heading: `Concordia${NB}: trajets arrivant de l’est`,
@@ -548,6 +551,38 @@ export const fr: Strings = {
       crosswalkNote: (neighbourhood: string | undefined, text: string) =>
         neighbourhood ? `${neighbourhood}${NB}: ${text}` : text,
     },
+    asking: {
+      heading: "Comparaison avec les loyers demandés",
+      what: (p: string) =>
+        `La SCHL publie aussi le loyer moyen des logements qui étaient vacants en ${period(p)}${NB}: ce que leurs propriétaires demandaient. Pour chaque zone de la SCHL sur l’île, on a comparé l’écart entre son loyer demandé et celui de Montréal à l’écart entre son loyer moyen et celui de Montréal, qui est ce qu’utilisent nos estimations. Cette comparaison ne change aucune estimation.`,
+      citywide: (studio: string, oneBed: string, twoBed: string) =>
+        `Dans l’ensemble de Montréal, les logements vacants étaient offerts plus cher que la moyenne de tous les logements${NB}: ${studio} pour un studio, ${oneBed} pour un 3½, ${twoBed} pour un 4½. Nos estimations sont déjà ajustées aux loyers demandés actuels pour l’ensemble de Montréal; cette comparaison porte sur les écarts entre les secteurs.`,
+      summary: (total: number, zones: number, compared: number, agree: number) =>
+        `Sur ${total} comparaisons (${zones} zones, 3 tailles), ${compared} avaient assez de données, et ${agree} d’entre elles concordent compte tenu de la marge d’erreur de l’enquête.`,
+      higherLead: (n: number) =>
+        n === 0
+          ? "Dans aucune, les loyers demandés ne sont relativement plus élevés que ce qu’indiquent les loyers moyens."
+          : `Dans ${n}, les loyers demandés sont relativement plus élevés; nos estimations y sont donc probablement basses${NB}:`,
+      lowerLead: (n: number) =>
+        n === 0
+          ? "Dans aucune, ils ne sont relativement plus bas."
+          : `Dans ${n}, les loyers demandés sont relativement plus bas; nos estimations y sont donc peut-être élevées${NB}:`,
+      finding: (zone: string, neighbourhoods: string[], cells: string[]) =>
+        `Zone de la SCHL ${zone} (${andList(neighbourhoods)})${NB}: ${cells.join(", ")}`,
+      cell: (size: string, gap: string, margin: string, first: boolean) =>
+        `${size} ${gap} (${first ? "marge " : ""}±${margin})`,
+      sizes: { studio: "studio", "1br": "3½", "2br": "4½" },
+      noData: (n: number) =>
+        `Les ${n} autres ont trop peu de données${NB}: la SCHL ne publie pas le loyer des logements vacants d’une zone quand trop peu de logements étaient vacants.`,
+      limitsLead: `Ce que cette comparaison ne peut pas dire${NB}:`,
+      limits: [
+        `«${NB}Concordent${NB}» veut dire qu’on ne voit pas d’écart dans l’enquête, pas que les loyers sont égaux. Avec peu de logements vacants, les marges sont larges.`,
+        "Une zone regroupe plusieurs quartiers; un écart à l’intérieur d’une zone n’apparaît donc pas.",
+        "La moyenne des logements vacants de Montréal penche vers les zones et les immeubles qui ont le plus de logements vacants. La comparaison suppose que les loyers demandés de Statistique Canada, qui fixent notre niveau, penchent de la même façon.",
+        "L’enquête compte les logements vacants au début d’octobre, pas pendant les déménagements du 1er juillet, et un loyer demandé n’est pas toujours le loyer signé.",
+      ],
+      methodLink: "Le fonctionnement de la comparaison, dans la méthodologie du projet sur GitHub (en anglais)",
+    },
     list: {
       heading: "Sources",
       lead: "Toutes les données sont gratuites et ouvertes. Aucun site d’annonces n’est utilisé.",
@@ -583,6 +618,11 @@ export const fr: Strings = {
           name: `Enquête sur les logements locatifs${NB}: loyers moyens et nombre de logements locatifs par secteur`,
           publisher: "SCHL",
         },
+        cmhcTables: {
+          name: `Tableaux de données tirés de l’Enquête sur les logements locatifs${NB}: loyers des logements vacants par zone (tableau 3.1.9)`,
+          publisher: "SCHL",
+          note: "Sert seulement à la comparaison ci-dessus, jamais à calculer un loyer.",
+        },
         statcanRent: {
           name: "Loyers demandés, tableau 46-10-0092-01 (estimations expérimentales)",
           publisher: "Statistique Canada",
@@ -594,6 +634,7 @@ export const fr: Strings = {
         downloaded: (date: string) => `Téléchargé le ${date}.`,
         census: "Recensement de 2021.",
         cmhc: (p: string) => `Enquête ${de(period(p))}.`,
+        cmhcTables: (p: string, published: string) => `Enquête ${de(period(p))}, publiée le ${published}.`,
         statcanRent: (q: string, released: string) => `${quarter(q)}, publié le ${released}.`,
       },
       creditsLead: `Mentions de source, comme les éditeurs les demandent${NB}:`,
