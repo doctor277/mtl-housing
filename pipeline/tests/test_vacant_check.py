@@ -23,7 +23,8 @@ def test_agrees_within_the_margin_cmhc_grades_allow():
 def test_a_lower_gap_is_beyond_the_lower_bound_not_the_upper_one():
     # A gap of -27% with a log margin of 0.30: inside ±35% (the upper side), but beyond the
     # lower bound, exp(-0.30) - 1 = -26%, so "lower". The bounds say which side holds.
-    r = vacant_check.compare(730, "d", 1000, "a", 1000, "d", 1000, "a", z=0.30 / math.sqrt(0.02 + 0.000625 * 2))
+    z = 0.30 / math.sqrt(0.10**2 + 0.025**2 + 0.10**2 + 0.025**2)  # grades d, a, d, a
+    r = vacant_check.compare(730, "d", 1000, "a", 1000, "d", 1000, "a", z=z)
     assert r["result"] == "lower"
     assert r["gap"] < r["margin_low"] < 0 < -r["gap"] < r["margin_high"]
 
