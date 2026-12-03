@@ -476,7 +476,7 @@ export const en = {
       method: (cmhcPeriod: string, statcanQuarter: string) =>
         `Each neighbourhood’s rent is CMHC’s average rent there (${cmhcPeriod}) divided by CMHC’s Montréal average, times Statistics Canada’s current Montréal asking rent (${statcanQuarter}).`,
       oldLeases:
-        "CMHC’s averages include long-time tenants, who usually pay less than a new tenant. Rents in neighbourhoods with older buildings may look lower than what you’ll find in listings.",
+        "CMHC’s averages include long-time tenants, who usually pay less than a new tenant. How that pattern compares with what landlords ask, zone by zone, is on the sources page.",
       rounding: (step: number) => `Rents are rounded to the nearest $${step} and shown with ≈.`,
       labelsLead: "When CMHC’s figure for a neighbourhood is missing or less reliable, the rent says so:",
       labels: {
@@ -506,9 +506,20 @@ export const en = {
     lead: "Where every number on this site comes from, how well it holds up, and what it can’t tell you.",
     limits: {
       heading: "Known limitations",
+      /** The old-lease limitation with what the check found (owner, #28): zone counts from
+       * vacant_check.json. */
       oldLeases: {
-        heading: "Rents in older areas may look low",
-        text: "CMHC’s average rents include long-time tenants, who usually pay less than someone signing a lease today. So neighbourhoods with many older buildings, such as the Plateau-Mont-Royal or Rosemont, likely look cheaper than their listings, and areas with more new buildings, such as the West Island, likely look pricier. Scaling to Statistics Canada’s current asking rents fixes the citywide level, not this pattern. How it compares with CMHC’s asking rents, zone by zone, is under “Checked against asking rents” below.",
+        heading: "Rents include old leases",
+        text: (period: string, higherZones: number, lowerZones: number) =>
+          `CMHC’s average rents include long-time tenants, who usually pay less than someone signing a lease today, so the pattern between neighbourhoods reflects existing leases, not only new ones. Scaling to Statistics Canada’s current asking rents fixes the citywide level, not this pattern. Checked against what landlords asked for vacant units in ${period}, zone by zone: ${
+            higherZones === 0
+              ? "no zone has asking rents relatively higher than our pattern"
+              : `in ${higherZones} ${higherZones === 1 ? "zone" : "zones"}, asking rents are relatively higher than our pattern, so our estimates there are likely low`
+          }; ${
+            lowerZones === 0
+              ? "none has them relatively lower"
+              : `in ${lowerZones} ${lowerZones === 1 ? "zone" : "zones"}, they’re relatively lower, so our estimates there may be high`
+          }. Details under “Checked against asking rents” below.`,
       },
       concordiaEast: {
         heading: "Concordia: trips arriving from the east",

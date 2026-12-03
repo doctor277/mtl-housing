@@ -194,11 +194,9 @@ Estimate = (CMHC neighbourhood average ÷ CMHC Montréal average) × StatCan Mon
 
 **Why two different dates.** StatCan's latest quarter is used because the site should show today's asking level. Asking rents fell 4–5% between 2025 Q4 and 2026 Q2 (1 bedroom: $1,550 → $1,480). This assumes the neighbourhood pattern of October 2025 still holds. The site shows both dates in the rent legend, and says there that the StatCan figures are experimental estimates. The quarter is one config value (`STATCAN_RENT_QUARTER`).
 
-**Known limitation: old leases.** CMHC's averages include long-time tenants, whose rents likely sit below what a new tenant would pay. So the neighbourhood pattern reflects existing leases, not only new ones:
-- **Old-stock areas likely look cheaper than new listings** (e.g. Plateau-Mont-Royal, Rosemont).
-- **New-build areas, with more recent leases, likely look pricier** (e.g. the West Island).
+**Known limitation: old leases.** CMHC's averages include long-time tenants, whose rents likely sit below what a new tenant would pay. So the neighbourhood pattern reflects existing leases, not only new ones, and scaling to StatCan's asking rents fixes the citywide level, not this pattern.
 
-Scaling to StatCan's asking rents fixes the citywide level, not this pattern. Since M6c.3 the pattern is checked against CMHC's asking rents, zone by zone (next section); no estimate is corrected. The site says so on its sources and limitations page (`/sources`).
+What the October 2025 check against CMHC's asking rents found (next section): **no zone where asking rents are relatively higher than our pattern**, so no sign at zone level that older areas look cheaper than their listings; and **6 zones where they're relatively lower**, so our estimates there may be high. No estimate is corrected. The site says so on its sources and limitations page (`/sources`), with the zone counts from `vacant_check.json`.
 
 ### Checked against asking rents (M6c.3)
 `python -m mtlhousing vacant-check` (after `rent`) writes `web/public/data/vacant_check.json`, shown on `/sources`. It changes no estimate.
@@ -219,7 +217,7 @@ Our estimate is StatCan's CMA asking rent × the all-unit ratio (of the neighbou
 | 1 bedroom | 12 | 0 | 2 | 4 |
 | 2 bedrooms | 7 | 0 | 4 | 7 |
 
-- **No zone has asking rents relatively higher** than its average rents suggest. At the zone level, the check finds no sign of the old-lease effect described above, including in the Plateau-Mont-Royal (1 bedroom −15%, studio −8%) and Rosemont/La Petite-Patrie (studio −17%), both within their margins.
+- **No zone has asking rents relatively higher** than its average rents suggest. At the zone level, the check finds no sign that older areas look cheaper than their listings, including in the Plateau-Mont-Royal (1 bedroom −15%, studio −8%) and Rosemont/La Petite-Patrie (studio −17%), both within their margins.
 - **Relatively lower** (our estimates likely high there): Sud-Ouest/Verdun studio (−27%); Montréal-Nord 1 bedroom (−24%); Pointe-aux-Trembles/Montréal-Est 1 and 2 bedrooms (−21%, −25%); LaSalle, Notre-Dame-de-Grâce/Côte-Saint-Luc and Sainte-Geneviève/Senneville 2 bedrooms (−20%, −20%, −25%).
 
 **Limits.**

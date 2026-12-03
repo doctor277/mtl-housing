@@ -101,7 +101,9 @@ export default async function SourcesPage({ lang }: { lang: Lang }) {
       <p className="mt-3 text-ink-muted">{t.lead}</p>
 
       <Section heading={t.limits.heading} id="limitations">
-        <Limitation heading={t.limits.oldLeases.heading}>{t.limits.oldLeases.text}</Limitation>
+        <Limitation heading={t.limits.oldLeases.heading}>
+          {t.limits.oldLeases.text(check.meta.survey, higher.length, lower.length)}
+        </Limitation>
         <Limitation heading={t.limits.concordiaEast.heading}>
           {t.limits.concordiaEast.text(v.concordiaPeelWalk)}
         </Limitation>

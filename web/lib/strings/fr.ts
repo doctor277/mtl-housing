@@ -498,7 +498,7 @@ export const fr: Strings = {
       method: (cmhcPeriod: string, statcanQuarter: string) =>
         `Le loyer de chaque quartier est le loyer moyen de la SCHL dans ce quartier (${period(cmhcPeriod)}) divisé par la moyenne de la SCHL pour Montréal, multiplié par le loyer demandé actuel à Montréal selon Statistique Canada (${quarter(statcanQuarter)}).`,
       oldLeases:
-        "Les moyennes de la SCHL comprennent les locataires de longue date, qui paient généralement moins qu’un nouveau locataire. Dans les quartiers aux immeubles plus anciens, les loyers peuvent sembler plus bas que ceux des annonces.",
+        "Les moyennes de la SCHL comprennent les locataires de longue date, qui paient généralement moins qu’un nouveau locataire. La comparaison de cet écart avec ce que demandent les propriétaires, zone par zone, se trouve sur la page des sources.",
       rounding: (step: number) => `Les loyers sont arrondis aux ${step}${NB}$ près et affichés avec ≈.`,
       labelsLead: `Quand la donnée de la SCHL pour un quartier manque ou est moins fiable, le loyer l’indique${NB}:`,
       labels: {
@@ -525,8 +525,17 @@ export const fr: Strings = {
     limits: {
       heading: "Limites connues",
       oldLeases: {
-        heading: "Les loyers des quartiers plus anciens peuvent sembler bas",
-        text: `Les loyers moyens de la SCHL comprennent les locataires de longue date, qui paient généralement moins qu’une personne qui signe un bail aujourd’hui. Les quartiers où les immeubles anciens sont nombreux, comme le Plateau-Mont-Royal ou Rosemont, paraissent donc probablement moins chers que leurs annonces, et les secteurs aux immeubles plus récents, comme l’Ouest-de-l’Île, probablement plus chers. L’ajustement aux loyers demandés actuels de Statistique Canada corrige le niveau de l’ensemble de la ville, pas cet écart. La comparaison avec les loyers demandés de la SCHL, zone par zone, est présentée plus bas, sous «${NB}Comparaison avec les loyers demandés${NB}».`,
+        heading: "Les loyers comprennent les anciens baux",
+        text: (p: string, higherZones: number, lowerZones: number) =>
+          `Les loyers moyens de la SCHL comprennent les locataires de longue date, qui paient généralement moins qu’une personne qui signe un bail aujourd’hui; l’écart entre les quartiers reflète donc les baux en cours, pas seulement les nouveaux. L’ajustement aux loyers demandés actuels de Statistique Canada corrige le niveau de l’ensemble de la ville, pas cet écart. Comparaison, zone par zone, avec ce que les propriétaires demandaient pour les logements vacants en ${period(p)}${NB}: ${
+            higherZones === 0
+              ? "aucune zone n’a des loyers demandés relativement plus élevés que ne le supposent nos estimations"
+              : `dans ${higherZones} ${higherZones === 1 ? "zone" : "zones"}, les loyers demandés sont relativement plus élevés que ne le supposent nos estimations, qui y sont donc probablement basses`
+          }; ${
+            lowerZones === 0
+              ? "aucune ne les a relativement plus bas"
+              : `dans ${lowerZones} ${lowerZones === 1 ? "zone" : "zones"}, ils sont relativement plus bas; nos estimations y sont donc peut-être élevées`
+          }. Les détails sont plus bas, sous «${NB}Comparaison avec les loyers demandés${NB}».`,
       },
       concordiaEast: {
         heading: `Concordia${NB}: trajets arrivant de l’est`,

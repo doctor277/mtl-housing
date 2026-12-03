@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { en, fr } from "./strings";
 import { CHECK_UNITS, findings, totals, type VacantCheckFile } from "./vacantCheck";
 
 const cell = (result: "agree" | "higher" | "lower" | "no_data", gap: number | null = null) => ({
@@ -50,6 +51,19 @@ describe("vacant-unit check (M6c.3)", () => {
     const two = structuredClone(file);
     two.zones[1].by_unit.studio = cell("lower", -0.2);
     expect(findings(two, "lower")[0].cells.map((c) => c.unit)).toEqual(["studio", "2br"]);
+  });
+
+  it("the old-lease limitation says what the check found, from its zone counts (owner, #28)", () => {
+    const say = (h: number, l: number) => [en, fr].map((s) => s.sources.limits.oldLeases.text("October 2025", h, l));
+    const [en0, fr0] = say(0, 6);
+    expect(en0).toContain("no zone has asking rents relatively higher than our pattern");
+    expect(en0).toContain("in 6 zones, they’re relatively lower, so our estimates there may be high");
+    expect(fr0).toContain("aucune zone n’a des loyers demandés relativement plus élevés");
+    expect(fr0).toContain("dans 6 zones, ils sont relativement plus bas");
+    const [en1] = say(1, 0);
+    expect(en1).toContain("in 1 zone, asking rents are relatively higher");
+    expect(en1).toContain("none has them relatively lower");
+    for (const t of [en0, fr0, en1]) expect(t).not.toMatch(/Plateau|Rosemont|West Island|Ouest-de-l’Île/);
   });
 
   it("counts every zone and size once", () => {
