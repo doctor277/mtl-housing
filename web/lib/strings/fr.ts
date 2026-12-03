@@ -352,6 +352,8 @@ export const fr: Strings = {
       n === 1
         ? `1 quartier n’est pas affiché${NB}: il n’y a pas de temps de trajet vers ${inText(campus)} pour ce quartier.`
         : `${n} quartiers ne sont pas affichés${NB}: il n’y a pas de temps de trajet vers ${inText(campus)} pour ces quartiers.`,
+    checkListingLead: "Vous avez trouvé un logement?",
+    checkListingLink: "Vérifier l’annonce avant de signer",
     noneWithin: (max: number, campus: string) => `Aucun quartier n’est à moins de ${max} min ${de(inText(campus))}.`,
     tryMax: (min: MaxCommute) => `Essayer ${min}${NB}min`,
     noCommuteData: (campus: string) => `Il n’y a pas de temps de trajet vers ${inText(campus)} pour ces quartiers.`,
@@ -430,6 +432,48 @@ export const fr: Strings = {
     navLabel: "À propos de ce site",
     howItWorks: "Comment ça marche",
     sources: "Sources",
+    checkListing: "Vérifier une annonce",
+  },
+  checkListing: {
+    title: "Vérifier une annonce",
+    lead: "Nos temps de trajet et nos loyers sont des estimations pour un quartier, pas pour un logement. Avant de signer, vérifiez le logement lui-même. Chaque point vient d’une page officielle, en lien sous le point.",
+    sourceLabel: `Source${NB}:`,
+    links: {
+      stmPlanner: `STM${NB}: Planifier un trajet`,
+      talLease: `Tribunal administratif du logement${NB}: Qu’est-ce qu’un bail?`,
+      talRent: `Tribunal administratif du logement${NB}: Paiement du loyer`,
+      talNewLessee: `Tribunal administratif du logement${NB}: Avis au nouveau locataire`,
+      spvmFraud: `Service de police de la Ville de Montréal (SPVM)${NB}: Fraude – Location d’un logement`,
+    },
+    trip: {
+      heading: "Vérifier le trajet depuis l’adresse",
+      text: (day: string) =>
+        `Nos temps sont ceux des logements d’un quartier, pour un seul matin (${day}). Votre trajet dépend de l’adresse exacte et de l’heure de vos cours. Dans le planificateur de la STM, entrez l’adresse, choisissez «${NB}Arrivée${NB}» et l’heure de votre premier cours, et essayez chaque jour où vous avez des cours. Le planificateur peut inclure le REM et les trains d’exo.`,
+    },
+    included: {
+      heading: "Demander ce que le loyer comprend",
+      text: "Demandez si le loyer comprend le chauffage, l’eau chaude et l’électricité, et vérifiez que le bail le dit. Le bail se fait sur le formulaire obligatoire du Tribunal administratif du logement.",
+    },
+    visit: {
+      heading: "Visiter avant de payer quoi que ce soit",
+      items: [
+        "Visitez le logement lui-même avant de signer, pas un logement voisin ou semblable.",
+        `Une fraude courante${NB}: un propriétaire qui est à l’étranger, ou qui ne veut pas se déplacer pour rien, demande un dépôt par virement avant la visite.`,
+        "L’annonce devrait donner l’adresse, et le propriétaire devrait répondre au téléphone, pas seulement par courriel. Une offre qui semble trop belle pour être vraie est probablement une fraude.",
+        "Si vous êtes victime de fraude, portez plainte au poste de police de votre quartier ou appelez le 911.",
+      ],
+      deposit:
+        "Un propriétaire ne peut pas exiger de dépôt, pour les clés ou autre chose, et ne peut exiger d’avance que le premier mois de loyer. Une clause du bail qui prévoit plus est sans effet.",
+    },
+    previousRent: {
+      heading: "Demander le loyer précédent",
+      notice:
+        "À la signature, le propriétaire doit vous remettre un avis écrit du loyer le plus bas payé pour ce logement dans les 12 mois avant le début de votre bail, ou du loyer fixé par le Tribunal (section G du formulaire de bail).",
+      deadlines:
+        "Si vous payez plus, vous avez 10 jours après la signature pour demander au Tribunal de fixer votre loyer. Si vous n’avez pas reçu l’avis, vous avez deux mois à partir du début du bail; si l’avis est faux, deux mois à partir du moment où vous l’apprenez.",
+    },
+    closing:
+      "Cette page résume les pages officielles en lien; ce n’est pas un avis juridique. En cas de différence, ce sont les pages officielles qui comptent.",
   },
   howItWorks: {
     title: "Comment ça marche",

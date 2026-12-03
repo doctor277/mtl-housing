@@ -27,6 +27,7 @@ import {
 import { sharePreview, summaryLine } from "@/lib/share";
 import { buildShortlist, type GroupKey, type ShortlistItem, type SortKey } from "@/lib/shortlist";
 import { getStrings, type Strings } from "@/lib/strings";
+import { hitAreaLink } from "./linkStyles";
 import { pageMetadata } from "./metadata";
 import HoodCard, { type CardContext } from "./results/HoodCard";
 import ResultsMap, { type MapItem } from "./results/ResultsMap";
@@ -450,6 +451,16 @@ async function ResultsBody({ lang, searchParams }: { lang: Lang; searchParams: P
 
       {list.hiddenNoCommute > 0 && (
         <p className="mt-6 text-sm text-ink-muted">{t.hiddenNoCommute(list.hiddenNoCommute, label)}</p>
+      )}
+
+      {/* One line to the listing page, under any results (M6c.3). */}
+      {list.groups.length > 0 && (
+        <p className="mt-8 border-t border-line pt-4">
+          {t.checkListingLead}{" "}
+          <Link href={PATHS[lang].checkListing} className={hitAreaLink}>
+            {t.checkListingLink}
+          </Link>
+        </p>
       )}
     </>
   );

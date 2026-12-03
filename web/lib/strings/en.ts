@@ -304,6 +304,9 @@ export const en = {
       `Typical room rent (${rent}) is above your budget, and we can’t tell where cheaper rooms are.`,
     hiddenNoCommute: (n: number, campus: string) =>
       `${n} ${n === 1 ? "neighbourhood is" : "neighbourhoods are"} not shown: there is no commute data to ${campus} for ${n === 1 ? "it" : "them"}.`,
+    /** Under the results (M6c.3): the lead, then a link to the listing page. */
+    checkListingLead: "Found an apartment?",
+    checkListingLink: "How to check the listing before you sign",
     noneWithin: (max: number, campus: string) => `No neighbourhood is within ${max} min of ${campus}.`,
     /** The button under "no neighbourhood within" (M6c.1): the same search, next max commute. */
     tryMax: (min: MaxCommute) => `Try ${min} min`,
@@ -398,6 +401,50 @@ export const en = {
     howItWorks: "How it works",
     /** Points to /sources (M5 decision 13). */
     sources: "Sources",
+    checkListing: "How to check a listing",
+  },
+  /** How to check a listing (M6c.3): advice from the official pages it links, nothing more. */
+  checkListing: {
+    title: "How to check a listing",
+    lead: "Our trip times and rents are estimates for a neighbourhood, not for an apartment. Before you sign, check the apartment itself. Each point comes from an official page, linked below it.",
+    sourceLabel: "Source:",
+    /** The linked pages, as their publishers title them. */
+    links: {
+      stmPlanner: "STM: Plan a trip",
+      talLease: "Tribunal administratif du logement: What is a lease?",
+      talRent: "Tribunal administratif du logement: Paying the rent",
+      talNewLessee: "Tribunal administratif du logement: Notice to a new lessee",
+      spvmFraud: "Montréal police (SPVM): Fraud – Apartment rental",
+    },
+    trip: {
+      heading: "Check the trip from the address",
+      text: (day: string) =>
+        `Our times are for a neighbourhood’s homes, on one morning (${day}). Your trip depends on the exact address and on when your classes start. In the STM’s trip planner, enter the address, choose “Arrival” and the time your first class starts, and try each day you have class. The planner can include the REM and exo trains.`,
+    },
+    included: {
+      heading: "Ask what the rent includes",
+      text: "Ask whether the rent includes heating, hot water and electricity, and check that the lease says so. Leases are made on the Tribunal administratif du logement’s mandatory form.",
+    },
+    visit: {
+      heading: "Visit before you pay anything",
+      items: [
+        "Visit the apartment itself before you sign, not a neighbouring or similar one.",
+        "A common scam: a landlord who is abroad, or doesn’t want to waste time, asks for a deposit by e-transfer before the visit.",
+        "The ad should give the address, and the landlord should answer by phone, not only by email. An offer that looks too good to be true is probably a scam.",
+        "If you’ve been defrauded, file a complaint at your neighbourhood police station or call 911.",
+      ],
+      deposit:
+        "A landlord can’t ask for a deposit, for the keys or anything else, and can ask in advance only for the first month’s rent. A clause in the lease that asks for more is invalid.",
+    },
+    previousRent: {
+      heading: "Ask for the previous rent",
+      notice:
+        "When you sign, the landlord must give you a written notice of the lowest rent paid for the apartment in the 12 months before your lease starts, or of the rent the Tribunal fixed (section G of the lease form).",
+      deadlines:
+        "If you pay more than that, you have 10 days after signing to ask the Tribunal to fix your rent. If you didn’t get the notice, you have two months from the start of the lease; if the notice was false, two months from when you find out.",
+    },
+    closing:
+      "This page sums up the official pages it links; it isn’t legal advice. Where they differ, the official pages count.",
   },
   /** /how-it-works (M4.3). Numbers come from the data files; sources, credits and limitations
    * are on /sources (M5.2). */
