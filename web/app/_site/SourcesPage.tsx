@@ -179,16 +179,18 @@ export default async function SourcesPage({ lang }: { lang: Lang }) {
                     <a href={sourceUrl(src, lang)} className={hitAreaLink}>
                       {item.name}
                     </a>
-                    <span className="block text-sm text-ink-muted">
+                    {/* Its links have the 44 px hit area of small text (owner, after #28); the
+                        8 px gap keeps it off the name's link above. */}
+                    <span className="mt-2 block text-sm text-ink-muted">
                       {item.publisherUrl ? (
-                        <a href={item.publisherUrl} className="text-link underline">
+                        <a href={item.publisherUrl} className={hitAreaLinkSmall}>
                           {item.publisher}
                         </a>
                       ) : (
                         item.publisher
                       )}
                       . {dates[id]} {t.list.licenceLabel}{" "}
-                      <a href={LICENCE_URLS[lang][src.licence]} className="text-link underline">
+                      <a href={LICENCE_URLS[lang][src.licence]} className={hitAreaLinkSmall}>
                         {t.list.licence[src.licence]}
                       </a>
                       .
