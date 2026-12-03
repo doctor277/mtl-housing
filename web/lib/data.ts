@@ -8,6 +8,7 @@ import path from "node:path";
 import type { CommuteFile } from "./commute";
 import type { RentFile } from "./rent";
 import type { Hood } from "./shortlist";
+import type { VacantCheckFile } from "./vacantCheck";
 
 async function readJson<T>(name: string): Promise<T> {
   return JSON.parse(await readFile(path.join(process.cwd(), "public", "data", name), "utf-8")) as T;
@@ -23,6 +24,13 @@ export async function loadRent(): Promise<RentFile> {
   "use cache";
   cacheLife("max");
   return readJson<RentFile>("rent.json");
+}
+
+/** The zone check against CMHC's asking rents (M6c.3), for /sources. */
+export async function loadVacantCheck(): Promise<VacantCheckFile> {
+  "use cache";
+  cacheLife("max");
+  return readJson<VacantCheckFile>("vacant_check.json");
 }
 
 interface HoodProps extends Hood {

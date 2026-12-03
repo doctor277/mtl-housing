@@ -54,6 +54,9 @@ export default async function SiteFrame({ lang, children }: { lang: Lang; childr
               <Link href={paths.sources} className={footerLink}>
                 {s.footer.sources}
               </Link>
+              <Link href={paths.checkListing} className={footerLink}>
+                {s.footer.checkListing}
+              </Link>
             </nav>
           </div>
         </footer>

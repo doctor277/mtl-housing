@@ -3,6 +3,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   LICENCE_URLS,
+  METHODOLOGY_ASKING_URL,
+  METHODOLOGY_FILE,
   NEAR_LIMIT_MIN,
   QUARTIERS_DOWNLOADED,
   type SourceId,
@@ -204,7 +206,17 @@ describe("/sources: sources match DATA_SOURCES.md and the manifest", () => {
     const md = repo("DATA_SOURCES.md");
     const row = (n: number) => md.split("\n").find((l) => l.startsWith(`| ${n} |`))!;
     // The DATA_SOURCES.md table row each source comes from.
-    const ROW: Record<SourceId, number> = { quartiers: 1, stm: 3, rem: 4, exo: 5, osm: 6, census: 7, cmhc: 8, statcanRent: 9 };
+    const ROW: Record<SourceId, number> = {
+      quartiers: 1,
+      stm: 3,
+      rem: 4,
+      exo: 5,
+      osm: 6,
+      census: 7,
+      cmhc: 8,
+      statcanRent: 9,
+      cmhcTables: 12,
+    };
     for (const s of SOURCES) {
       const name = strings.sources.list.licence[s.licence];
       expect(row(ROW[s.id]), s.id).toContain(name);
@@ -229,6 +241,14 @@ describe("/sources: sources match DATA_SOURCES.md and the manifest", () => {
     ]);
   });
 
+  it("the data tables' credit (M6c.3) is CMHC's required wording, with the product's name", () => {
+    const [credit] = JSON.parse(repo("web/public/data/vacant_check.json")).meta.sources;
+    expect(credit.en).toBe(
+      "Adapted from Canada Mortgage and Housing Corporation, Rental Market Survey Data Tables, October 2025. This does not constitute an endorsement by Canada Mortgage and Housing Corporation of this product.",
+    );
+    expect(credit.fr).toContain("Tableaux de données tirés de l’Enquête sur les logements locatifs, octobre 2025.");
+  });
+
   it("the schedule feeds the page dates are in commute.json", () => {
     const meta = JSON.parse(repo("web/public/data/commute.json")).meta;
     expect(meta.gtfs_feeds.map((f: { name: string }) => f.name)).toEqual(["stm", "rem", "exo_trains"]);
@@ -237,5 +257,11 @@ describe("/sources: sources match DATA_SOURCES.md and the manifest", () => {
   it("the Ville de Montréal download date is the manifest's", () => {
     const row = csv(repo("data/manifest.csv")).find((r) => r.file.endsWith("quartierreferencehabitation.geojson"))!;
     expect(row.downloaded_on).toBe(QUARTIERS_DOWNLOADED);
+  });
+
+  it("the asking-rents link points at the methodology's section (M6c.3)", () => {
+    expect(repo(METHODOLOGY_FILE)).toContain("\n### Checked against asking rents (M6c.3)\n");
+    // GitHub's anchor for that heading: lower case, spaces to hyphens, "." and "()" dropped.
+    expect(METHODOLOGY_ASKING_URL.endsWith(`${METHODOLOGY_FILE}#checked-against-asking-rents-m6c3`)).toBe(true);
   });
 });
