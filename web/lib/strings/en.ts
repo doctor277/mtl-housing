@@ -227,8 +227,10 @@ export const en = {
      * never on the first screen (owner). */
     building: {
       legend: (campus: string) => `${campus} building`,
-      hint: "Fastest: each home’s time is to whichever building it reaches first.",
-      fastest: "Fastest",
+      hint: "Either building: each home’s time is to whichever building it reaches first.",
+      /** The default (URL value "fastest"). Not "Fastest": the sort right below says "Fastest
+       * commute" (owner, #27). */
+      fastest: "Either building",
     },
     size: {
       legend: "Size",
@@ -283,8 +285,9 @@ export const en = {
     groups: {
       /** Screen-reader heading for the one list (no budget, or rooms). */
       all: "Shortlist",
-      fits: "Within your budget",
-      over: "Above your budget",
+      // "Estimated": the rents are estimates, not listings (owner, #27).
+      fits: "Estimated within your budget",
+      over: "Estimated above your budget",
       noData: "Too little data to compare",
     },
     groupHint: {
@@ -598,7 +601,7 @@ export const en = {
     /** The popup's first line for a result, by budget group; "over" is the owner's wording
      * (M6c.2). */
     groupLine: {
-      fits: "Within your budget",
+      fits: "Estimated within budget",
       over: "Estimated above budget",
       noData: "Too little data to compare",
     },

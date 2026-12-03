@@ -274,7 +274,7 @@ Every quartier gets a row for each of the four bedroom types CMHC and StatCan sh
 StatCan gives a Greater Montréal (Montréal CMA) average asking rent for a room ($720, 2026 Q2). CMHC has no room data, so there is no estimate per neighbourhood. The site shows the room figure once, rounded like the rest (≈ $725). The wording is under "What the site shows".
 
 ### What the site shows
-**Rounding.** Every rent is rounded **half up to the nearest $25** in the export, rooms included ($1,612.50 → $1,625, $1,604 → $1,600), and shown with "≈": "≈ $1,600". The site, its budget groups and the shortlist all use the rounded value, so a rent shown as ≈ $1,475 goes in "Within your budget" at a $1,475 budget (the budget only groups; since M6c.2 it never hides a neighbourhood). "Not enough data" is `null` in `rent.json`, never a number.
+**Rounding.** Every rent is rounded **half up to the nearest $25** in the export, rooms included ($1,612.50 → $1,625, $1,604 → $1,600), and shown with "≈": "≈ $1,600". The site, its budget groups and the shortlist all use the rounded value, so a rent shown as ≈ $1,475 goes in "Estimated within your budget" at a $1,475 budget (the budget only groups; since M6c.2 it never hides a neighbourhood). "Not enough data" is `null` in `rent.json`, never a number.
 
 **Words.** The city's quartiers are "neighbourhoods" on the site. CMHC's areas are always "CMHC area" and "CMHC zone", so the two are never confused. CMHC's grade is shown in words, never as a letter: a "excellent", b "very good", c "good", d "use with caution".
 

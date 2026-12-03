@@ -13,7 +13,7 @@ import {
 } from "@/lib/commute";
 import { inLang } from "@/lib/localized";
 import { isLowReliability, type RentEntry, type RentMeta } from "@/lib/rent";
-import type { ShortlistItem } from "@/lib/shortlist";
+import { cardBadge, type GroupKey, type ShortlistItem } from "@/lib/shortlist";
 import type { Strings } from "@/lib/strings";
 
 export interface CardContext {
@@ -134,12 +134,16 @@ function Badge({ label, s }: { label: RentEntry["label"]; s: Strings }) {
 
 export default function HoodCard({
   item,
+  group,
   commute,
   rentEntry,
   ctx,
   open = false,
 }: {
   item: ShortlistItem;
+  /** The card's group: under "Too little data to compare" the "Not enough data" badge would
+   * repeat the heading (owner, #27). */
+  group: GroupKey;
   commute: CampusResult;
   rentEntry: RentEntry | null;
   ctx: CardContext;
@@ -147,6 +151,7 @@ export default function HoodCard({
   open?: boolean;
 }) {
   const { s } = ctx;
+  const badge = ctx.room ? null : cardBadge(item.label, group);
   return (
     <li id={`hood-${item.id}`} className="scroll-mt-4">
       <details className="group rounded-control border border-control bg-surface" open={open}>
@@ -164,9 +169,9 @@ export default function HoodCard({
           </svg>
           <span className="min-w-0 text-sm text-ink-muted">{item.borough !== item.name ? item.borough : ""}</span>
           <span className="text-right tabular-nums">{!ctx.room && item.rent !== null ? s.format.rent(item.rent) : ""}</span>
-          {!ctx.room && item.label && item.label !== "neighbourhood" && (
+          {badge && (
             <span className="col-span-2 justify-self-end">
-              <Badge label={item.label} s={s} />
+              <Badge label={badge} s={s} />
             </span>
           )}
         </summary>

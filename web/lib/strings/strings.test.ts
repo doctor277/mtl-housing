@@ -45,11 +45,13 @@ describe("strings", () => {
 
   it("names the three budget groups and the map popup's line in the owner's words (M6c.2)", () => {
     expect(strings.results.groups).toMatchObject({
-      fits: "Within your budget",
-      over: "Above your budget",
+      fits: "Estimated within your budget",
+      over: "Estimated above your budget",
       noData: "Too little data to compare",
     });
     expect(strings.resultsMap.groupLine.over).toBe("Estimated above budget");
+    // Not "Fastest": the sort toggle right below says "Fastest commute" (owner, #27).
+    expect(strings.form.building.fastest).toBe("Either building");
     expect(strings.results.noneFitsBudget(30)).toBe("No neighbourhood within 30 min has an estimated rent within your budget.");
     expect(strings.resultsMap.notInResults(45)).toBe("Over 45 min");
   });

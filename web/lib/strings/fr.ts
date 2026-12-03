@@ -282,8 +282,8 @@ export const fr: Strings = {
     campus: { legend: "Campus" },
     building: {
       legend: (campus: string) => `Pavillon ${de(inText(campus))}`,
-      hint: `Le plus rapide${NB}: le temps de chaque logement est celui du pavillon atteint en premier.`,
-      fastest: "Le plus rapide",
+      hint: `L’un ou l’autre${NB}: le temps de chaque logement est celui du pavillon atteint en premier.`,
+      fastest: "L’un ou l’autre",
     },
     size: {
       legend: "Taille",
@@ -333,8 +333,8 @@ export const fr: Strings = {
       "Les quartiers d’un même secteur de la SCHL partagent la même estimation de loyer; plusieurs peuvent donc afficher le même montant.",
     groups: {
       all: "Sélection",
-      fits: "Dans votre budget",
-      over: "Au-dessus de votre budget",
+      fits: "Estimé dans votre budget",
+      over: "Estimé au-dessus de votre budget",
       noData: "Trop peu de données pour comparer",
     },
     groupHint: {
@@ -616,7 +616,7 @@ export const fr: Strings = {
     pin: `Épingle${NB}: le pavillon du campus vers lequel les temps sont mesurés`,
     notInResults: (max: number) => `Plus de ${max}${NB}min`,
     groupLine: {
-      fits: "Dans votre budget",
+      fits: "Loyer estimé dans le budget",
       over: "Loyer estimé au-dessus du budget",
       noData: "Trop peu de données pour comparer",
     },

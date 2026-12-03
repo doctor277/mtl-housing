@@ -70,13 +70,15 @@ evening; then reading a shortlist. Light only: daytime use, and the map's data c
   M5.3b). View and sort stack on phones and sit side by side from `sm`; "Change search" and
   "Copy link" share one row (design review DR5-1, owner, M5.3b), so the first card stays in
   the first phone viewport. Don't add controls or space above the first card.
-  One owner exception (M6c.2): UdeM results put the building choice (Fastest, Roger-Gaudry,
-  Jean-Brillant) above the view toggle, as one row of three equal links whose labels wrap
+  One owner exception (M6c.2): UdeM results put the building choice (Either building,
+  Roger-Gaudry, Jean-Brillant; not "Fastest", which the sort uses, owner #27) above the view toggle, as one row of three equal links whose labels wrap
   inside the button, like the form's choices. "Change search" shows the same choice only
   while UdeM is picked (CSS `:has`, like the room note); the first screen never does.
-- **Budget groups (M6c.2, owner):** "Within your budget", "Above your budget", "Too little data
-  to compare". Rent never hides a neighbourhood or greys it on the map; its popup says
-  "Estimated above budget". Only the max commute (and missing commute data) greys one.
+- **Budget groups (M6c.2, owner):** "Estimated within your budget", "Estimated above your
+  budget", "Too little data to compare" (owner, #27: the headings say "Estimated"). Rent never
+  hides a neighbourhood or greys it on the map; its popup says "Estimated above budget". Only
+  the max commute (and missing commute data) greys one. Cards under "Too little data to
+  compare" drop the "Not enough data" badge, which would repeat the heading; other badges stay.
 - **Reduced motion:** under `prefers-reduced-motion: reduce`, no transitions or animations
   (DR5-4).
 - **Short hints:** items joined with " · ", each kept on one line (non-breaking spaces), so

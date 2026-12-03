@@ -258,10 +258,11 @@ async function ResultsBody({ lang, searchParams }: { lang: Lang; searchParams: P
     sizeLabel,
     room: list.mode === "room",
   };
-  const card = (item: ShortlistItem) => (
+  const card = (group: GroupKey) => (item: ShortlistItem) => (
     <HoodCard
       key={item.id}
       item={item}
+      group={group}
       commute={commute.results[item.id]![search.campus]!}
       rentEntry={search.size === "room" ? null : (rent.results[item.id]?.[search.size] ?? null)}
       ctx={ctx}
@@ -399,7 +400,7 @@ async function ResultsBody({ lang, searchParams }: { lang: Lang; searchParams: P
             visualHeading={g.key !== "all"}
             hint={g.key === "all" ? undefined : hints[g.key]}
             items={g.items}
-            card={card}
+            card={card(g.key)}
             openId={openId}
             s={s}
           />

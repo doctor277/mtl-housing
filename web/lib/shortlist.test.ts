@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { CampusResult, CommuteFile } from "./commute";
 import type { BedroomType, LabelKey, RentEntry, RentFile } from "./rent";
 import type { Search } from "./search";
-import { type Hood, buildShortlist, outLegend, rentGroup } from "./shortlist";
+import { type Hood, buildShortlist, cardBadge, outLegend, rentGroup } from "./shortlist";
 
 // Clearly fake fixtures (CLAUDE.md): quartiers "A", "B", …; campus "z".
 const CAMPUS = "z";
@@ -232,6 +232,18 @@ describe("buildShortlist", () => {
     const { hoods, commute, rent } = fixture([["A", 31.6, 1375]]);
     const [item] = buildShortlist(hoods, commute, rent, search(), "commute").groups[0].items;
     expect(item).toMatchObject({ id: "A", name: "Quartier A", minutes: 32, rent: 1375, label: "neighbourhood" });
+  });
+});
+
+describe("cardBadge (owner, #27: only badges that add information)", () => {
+  it("drops the plain estimate, and 'not enough data' under the group that already says it", () => {
+    expect(cardBadge("neighbourhood", "fits")).toBeNull();
+    expect(cardBadge(null, "all")).toBeNull();
+    expect(cardBadge("none", "noData")).toBeNull();
+    // Elsewhere "not enough data" is news: without a budget there is no such group.
+    expect(cardBadge("none", "all")).toBe("none");
+    expect(cardBadge("zone", "over")).toBe("zone");
+    expect(cardBadge("neighbourhood_low", "fits")).toBe("neighbourhood_low");
   });
 });
 

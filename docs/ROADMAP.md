@@ -66,8 +66,8 @@ Decided by the owner (2026-11-23), on top of the M4 row above:
    ≈ $1,400 with a $1,400 budget is within budget (rounded rent ≤ budget). "Slightly over
    budget" means up to 10% above the budget (budget < rounded rent ≤ budget × 1.10); those
    are shown under that heading, below the ones that fit. Above that, hidden.
-   *Changed in M6c.2 (owner):* nothing is hidden for rent. Three groups: within your budget,
-   above your budget (however far), too little data to compare.
+   *Changed in M6c.2 (owner):* nothing is hidden for rent. Three groups: estimated within your
+   budget, estimated above your budget (however far), too little data to compare.
 3. **No rent data:** still shown, at the bottom, marked **"Not enough data"**, the same label
    as on the map (one name for one thing). Unknown rent only means the budget can't be
    checked.
@@ -112,7 +112,7 @@ Added by the owner (2026-11-24), reviewing M4.2:
 14. **First 5 per group,** then "Show N more", for every group.
 15. **Over budget by more than 10%:** hidden, with a count line ("N more neighbourhoods are
     more than 10% over your budget."). If nothing is left, name the cheapest one.
-    *Replaced in M6c.2 (owner):* never hidden; they are in "Above your budget", and the map
+    *Replaced in M6c.2 (owner):* never hidden; they are in "Estimated above your budget", and the map
     keeps their colours with "Estimated above budget" in the popup.
 16. **Reliability on cards:** one line above the list ("All rents are estimates."); badges
     only for real caveats (wider-area estimate, low reliability, not enough data). Plain

@@ -49,6 +49,9 @@ describe("French strings", () => {
       "Aucun quartier n’est à moins de 20 min de l’UdeM (Roger-Gaudry).",
     );
     expect(fr.form.building.legend("UdeM")).toBe("Pavillon de l’UdeM");
+    expect(fr.form.building.fastest).toBe("L’un ou l’autre");
+    expect(fr.results.groups).toMatchObject({ fits: "Estimé dans votre budget", over: "Estimé au-dessus de votre budget" });
+    expect(fr.resultsMap.groupLine.over).toBe("Loyer estimé au-dessus du budget");
     expect(fr.results.noneFitsBudget(30)).toBe("Aucun quartier à moins de 30 min n’a un loyer estimé dans votre budget.");
     expect(fr.map.popup.signedMin(1.9)).toBe("+1,9 min");
     expect(fr.map.popup.signedMin(-2.4)).toBe("−2,4 min");

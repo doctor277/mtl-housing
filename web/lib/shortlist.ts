@@ -57,6 +57,14 @@ export interface Shortlist {
   roomWarning: boolean;
 }
 
+/** The reliability badge a card shows, or null: only real caveats (owner, M4.2), and never
+ * "not enough data" under "Too little data to compare", which already says it (owner, #27). */
+export function cardBadge(label: LabelKey | null, group: GroupKey): LabelKey | null {
+  if (label === null || label === "neighbourhood") return null;
+  if (label === "none" && group === "noData") return null;
+  return label;
+}
+
 /** Where a rent goes against a budget (decision 2). `rent` is the rounded rent the user sees.
  * Anything above the budget is "over", however far (M6c.2: never hidden). */
 export function rentGroup(rent: number | null, budget: number): "fits" | "over" | "noData" {
