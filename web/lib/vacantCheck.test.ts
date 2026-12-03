@@ -7,7 +7,8 @@ const cell = (result: "agree" | "higher" | "lower" | "no_data", gap: number | nu
   vacant_ratio: gap === null ? null : 1,
   all_ratio: gap === null ? null : 1,
   gap,
-  margin: gap === null ? null : 0.2,
+  margin_low: gap === null ? null : -0.15,
+  margin_high: gap === null ? null : 0.2,
   result,
   ours: { min: null, max: null, n: 0 },
 });
@@ -39,8 +40,8 @@ const file = {
 describe("vacant-unit check (M6c.3)", () => {
   it("lists the zones that differ once each, by CMHC zone number, with their neighbourhoods", () => {
     expect(findings(file, "lower")).toEqual([
-      { zone: "Z", quartiers: ["A", "C"], cells: [{ unit: "2br", gap: -0.25, margin: 0.2 }] },
-      { zone: "Y", quartiers: ["B"], cells: [{ unit: "studio", gap: -0.3, margin: 0.2 }] },
+      { zone: "Z", quartiers: ["A", "C"], cells: [{ unit: "2br", gap: -0.25, low: -0.15, high: 0.2 }] },
+      { zone: "Y", quartiers: ["B"], cells: [{ unit: "studio", gap: -0.3, low: -0.15, high: 0.2 }] },
     ]);
     expect(findings(file, "higher").map((f) => [f.zone, f.cells.map((c) => c.unit)])).toEqual([["Z", ["1br"]]]);
   });
@@ -67,5 +68,17 @@ describe("vacant-unit check (M6c.3)", () => {
     }
     const t = totals(real);
     expect(t.agree + t.higher + t.lower + t.no_data).toBe(real.zones.length * CHECK_UNITS.length);
+    // Each result on the right side of its bounds, which aren't symmetric (review, M6c.3).
+    for (const z of real.zones) {
+      for (const unit of CHECK_UNITS) {
+        const c = z.by_unit[unit];
+        if (c.result === "no_data") continue;
+        const [gap, low, high] = [c.gap!, c.margin_low!, c.margin_high!];
+        expect(low < 0 && high > 0 && -low < high, `${z.zone} ${unit}`).toBe(true);
+        const side = gap < low ? "lower" : gap > high ? "higher" : "agree";
+        // Rounded to 3 decimals: a gap equal to its bound may sit either side of it.
+        if (gap !== low && gap !== high) expect(c.result, `${z.zone} ${unit}`).toBe(side);
+      }
+    }
   });
 });

@@ -247,8 +247,7 @@ export const fr: Strings = {
     dollars,
     rent: rentAbout,
     colon: `${NB}: `,
-    /** "18 %"; signé : "+18 %", "−24 %" (vrai signe moins). */
-    pct: (share: number) => `${Math.round(Math.abs(share) * 100)}${NB}%`,
+    /** Signé : "+18 %", "−24 %" (vrai signe moins). */
     signedPct: (share: number) => `${share < 0 ? "−" : "+"}${Math.round(Math.abs(share) * 100)}${NB}%`,
     /** "7 h 30". */
     clock: (minutes: number) => `${Math.floor(minutes / 60)}${NB}h${NB}${String(minutes % 60).padStart(2, "0")}`,
@@ -352,8 +351,8 @@ export const fr: Strings = {
       n === 1
         ? `1 quartier n’est pas affiché${NB}: il n’y a pas de temps de trajet vers ${inText(campus)} pour ce quartier.`
         : `${n} quartiers ne sont pas affichés${NB}: il n’y a pas de temps de trajet vers ${inText(campus)} pour ces quartiers.`,
-    checkListingLead: "Vous avez trouvé un logement?",
-    checkListingLink: "Vérifier l’annonce avant de signer",
+    checkListingLead: `Avant de signer un bail${NB}:`,
+    checkListingLink: "Vérifier une annonce",
     noneWithin: (max: number, campus: string) => `Aucun quartier n’est à moins de ${max} min ${de(inText(campus))}.`,
     tryMax: (min: MaxCommute) => `Essayer ${min}${NB}min`,
     noCommuteData: (campus: string) => `Il n’y a pas de temps de trajet vers ${inText(campus)} pour ces quartiers.`,
@@ -462,8 +461,10 @@ export const fr: Strings = {
         "L’annonce devrait donner l’adresse, et le propriétaire devrait répondre au téléphone, pas seulement par courriel. Une offre qui semble trop belle pour être vraie est probablement une fraude.",
         "Si vous êtes victime de fraude, portez plainte au poste de police de votre quartier ou appelez le 911.",
       ],
-      deposit:
-        "Un propriétaire ne peut pas exiger de dépôt, pour les clés ou autre chose, et ne peut exiger d’avance que le premier mois de loyer. Une clause du bail qui prévoit plus est sans effet.",
+    },
+    deposit: {
+      heading: "Aucun dépôt, seulement le premier mois",
+      text: "Un propriétaire ne peut pas exiger de dépôt, pour les clés ou autre chose, et ne peut exiger d’avance que le premier mois de loyer. Une clause du bail qui prévoit plus est sans effet.",
     },
     previousRent: {
       heading: "Demander le loyer précédent",
@@ -603,18 +604,17 @@ export const fr: Strings = {
         `Dans l’ensemble de Montréal, les logements vacants étaient offerts plus cher que la moyenne de tous les logements${NB}: ${studio} pour un studio, ${oneBed} pour un 3½, ${twoBed} pour un 4½. Nos estimations sont déjà ajustées aux loyers demandés actuels pour l’ensemble de Montréal; cette comparaison porte sur les écarts entre les secteurs.`,
       summary: (total: number, zones: number, compared: number, agree: number) =>
         `Sur ${total} comparaisons (${zones} zones, 3 tailles), ${compared} avaient assez de données, et ${agree} d’entre elles concordent compte tenu de la marge d’erreur de l’enquête.`,
-      higherLead: (n: number) =>
+      higherLead: (n: number, zones: number) =>
         n === 0
-          ? "Dans aucune, les loyers demandés ne sont relativement plus élevés que ce qu’indiquent les loyers moyens."
-          : `Dans ${n}, les loyers demandés sont relativement plus élevés; nos estimations y sont donc probablement basses${NB}:`,
-      lowerLead: (n: number) =>
+          ? "Aucune comparaison ne montre des loyers demandés relativement plus élevés que ce qu’indiquent les loyers moyens."
+          : `Dans ${n} ${n === 1 ? "comparaison" : "comparaisons"} (${zones} ${zones === 1 ? "zone" : "zones"}), les loyers demandés sont relativement plus élevés, au-delà de la marge; nos estimations y sont donc probablement basses${NB}:`,
+      lowerLead: (n: number, zones: number) =>
         n === 0
-          ? "Dans aucune, ils ne sont relativement plus bas."
-          : `Dans ${n}, les loyers demandés sont relativement plus bas; nos estimations y sont donc peut-être élevées${NB}:`,
+          ? "Aucune ne les montre relativement plus bas."
+          : `Dans ${n} ${n === 1 ? "comparaison" : "comparaisons"} (${zones} ${zones === 1 ? "zone" : "zones"}), les loyers demandés sont relativement plus bas, au-delà de la marge; nos estimations y sont donc peut-être élevées${NB}:`,
       finding: (zone: string, neighbourhoods: string[], cells: string[]) =>
         `Zone de la SCHL ${zone} (${andList(neighbourhoods)})${NB}: ${cells.join(", ")}`,
-      cell: (size: string, gap: string, margin: string, first: boolean) =>
-        `${size} ${gap} (${first ? "marge " : ""}±${margin})`,
+      cell: (size: string, gap: string, low: string, high: string) => `${size} ${gap} (marge de ${low} à ${high})`,
       sizes: { studio: "studio", "1br": "3½", "2br": "4½" },
       noData: (n: number) =>
         `Les ${n} autres ont trop peu de données${NB}: la SCHL ne publie pas le loyer des logements vacants d’une zone quand trop peu de logements étaient vacants.`,

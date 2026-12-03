@@ -223,7 +223,7 @@ Our estimate is StatCan's CMA asking rent × the all-unit ratio (of the neighbou
 - **Relatively lower** (our estimates likely high there): Sud-Ouest/Verdun studio (−27%); Montréal-Nord 1 bedroom (−24%); Pointe-aux-Trembles/Montréal-Est 1 and 2 bedrooms (−21%, −25%); LaSalle, Notre-Dame-de-Grâce/Côte-Saint-Luc and Sainte-Geneviève/Senneville 2 bedrooms (−20%, −20%, −25%).
 
 **Limits.**
-- **Few vacant units.** With 2.9% of units vacant (CMA, October 2025, table 3.1.1 of the same workbook), many cells are suppressed (19 of 54 here) and the rest are often graded c or d, so the margins are wide (±14% to ±35%). "Agrees" means "no difference the survey can see", not "equal".
+- **Few vacant units.** With 2.9% of units vacant (CMA, October 2025, table 3.1.1 of the same workbook), many cells are suppressed (19 of 54 here) and the rest are often graded c or d, so the margins are wide: from −12% to +14% for the narrowest to −26% to +35% for the widest (symmetric on the log scale, so not around the gap; `vacant_check.json` gives each cell's `margin_low` and `margin_high`). "Agrees" means "no difference the survey can see", not "equal".
 - **Zones, not neighbourhoods.** A zone groups several of CMHC's neighbourhoods; a pattern inside a zone (old stock on one side, new buildings on the other) can't show.
 - **Where units are vacant.** The CMA vacant average is weighted by where units are vacant, which favours zones and buildings with more turnover or new construction; StatCan's asking rent, which sets our level, is weighted by listings in a similar way. The comparison assumes the two weightings are alike; they come from different surveys.
 - **October, not July.** The survey counts units vacant in the first two weeks of October, not the July 1 moving season.

@@ -54,8 +54,9 @@ def compare(
     z: float = config.VACANT_CHECK_Z,
 ) -> dict:
     """One zone and size: zone vacant (vz), CMA vacant (vc), zone all units (az), CMA all
-    units (ac), each with its CMHC grade. `gap` = vacant ratio / all-unit ratio - 1;
-    `margin` = the largest gap the grades allow, as a share (upper side)."""
+    units (ac), each with its CMHC grade. `gap` = vacant ratio / all-unit ratio - 1. The gaps
+    that agree run from `margin_low` to `margin_high`, as shares: the margin is symmetric on a
+    log scale, so not on this one (e.g. -26% to +35%)."""
     vacant = round(vz / vc, DECIMALS) if _known(vz, vz_grade) and _known(vc, vc_grade) else None
     every = round(az / ac, DECIMALS) if _known(az, az_grade) and _known(ac, ac_grade) else None
     if vacant is None or every is None:
@@ -63,7 +64,8 @@ def compare(
             "vacant_ratio": vacant,
             "all_ratio": every,
             "gap": None,
-            "margin": None,
+            "margin_low": None,
+            "margin_high": None,
             "result": "no_data",
         }
     cv = cmhc_vacant.GRADE_MAX_CV
@@ -74,7 +76,8 @@ def compare(
         "vacant_ratio": vacant,
         "all_ratio": every,
         "gap": round(math.exp(d) - 1, DECIMALS),
-        "margin": round(math.exp(m) - 1, DECIMALS),
+        "margin_low": round(math.exp(-m) - 1, DECIMALS),
+        "margin_high": round(math.exp(m) - 1, DECIMALS),
         "result": result,
     }
 

@@ -172,8 +172,7 @@ export const en = {
     rent: rentAbout,
     /** A colon between a bold term and its text: ": " (French: non-breaking space before). */
     colon: ": ",
-    /** A share as a whole percent: "18%"; signed: "+18%", "−24%" (a true minus sign). */
-    pct: (share: number) => `${Math.round(Math.abs(share) * 100)}%`,
+    /** A share as a signed whole percent: "+18%", "−24%" (a true minus sign). */
     signedPct: (share: number) => `${share < 0 ? "−" : "+"}${Math.round(Math.abs(share) * 100)}%`,
     /** "7:30" from minutes after midnight (commute.json departure window). */
     clock: (minutes: number) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`,
@@ -305,8 +304,8 @@ export const en = {
     hiddenNoCommute: (n: number, campus: string) =>
       `${n} ${n === 1 ? "neighbourhood is" : "neighbourhoods are"} not shown: there is no commute data to ${campus} for ${n === 1 ? "it" : "them"}.`,
     /** Under the results (M6c.3): the lead, then a link to the listing page. */
-    checkListingLead: "Found an apartment?",
-    checkListingLink: "How to check the listing before you sign",
+    checkListingLead: "Before you sign a lease:",
+    checkListingLink: "How to check a listing",
     noneWithin: (max: number, campus: string) => `No neighbourhood is within ${max} min of ${campus}.`,
     /** The button under "no neighbourhood within" (M6c.1): the same search, next max commute. */
     tryMax: (min: MaxCommute) => `Try ${min} min`,
@@ -419,7 +418,7 @@ export const en = {
     trip: {
       heading: "Check the trip from the address",
       text: (day: string) =>
-        `Our times are for a neighbourhood’s homes, on one morning (${day}). Your trip depends on the exact address and on when your classes start. In the STM’s trip planner, enter the address, choose “Arrival” and the time your first class starts, and try each day you have class. The planner can include the REM and exo trains.`,
+        `Our times are for homes across a neighbourhood, on one morning (${day}). Your trip depends on the exact address and on when your classes start. In the STM’s trip planner, enter the address, choose “Arrival” and the time your first class starts, and try each day you have class. The planner can include the REM and exo trains.`,
     },
     included: {
       heading: "Ask what the rent includes",
@@ -433,8 +432,12 @@ export const en = {
         "The ad should give the address, and the landlord should answer by phone, not only by email. An offer that looks too good to be true is probably a scam.",
         "If you’ve been defrauded, file a complaint at your neighbourhood police station or call 911.",
       ],
-      deposit:
-        "A landlord can’t ask for a deposit, for the keys or anything else, and can ask in advance only for the first month’s rent. A clause in the lease that asks for more is invalid.",
+    },
+    /** Its own section, so the rule that protects the money isn't a trailing paragraph
+     * (Impeccable, M6c.3). */
+    deposit: {
+      heading: "No deposit, only the first month",
+      text: "A landlord can’t ask for a deposit, for the keys or anything else, and can ask in advance only for the first month’s rent. A clause in the lease that asks for more is invalid.",
     },
     previousRent: {
       heading: "Ask for the previous rent",
@@ -588,20 +591,21 @@ export const en = {
         `Across Montréal, vacant units asked more than the average of all units: ${studio} for a studio, ${oneBed} for a 3½, ${twoBed} for a 4½. Our estimates already scale to today’s asking rents across Montréal; this check is about the differences between areas.`,
       summary: (total: number, zones: number, compared: number, agree: number) =>
         `Of ${total} comparisons (${zones} zones, 3 sizes), ${compared} had enough data, and ${agree} of those agree within the survey’s margin of error.`,
-      higherLead: (n: number) =>
+      /** n comparisons (zone and size) in `zones` zones; the bullets are one line per zone. */
+      higherLead: (n: number, zones: number) =>
         n === 0
-          ? "In none are asking rents relatively higher than the average rents suggest."
-          : `In ${n}, asking rents are relatively higher, so our estimates there are likely low:`,
-      lowerLead: (n: number) =>
+          ? "No comparison shows asking rents relatively higher than the average rents suggest."
+          : `In ${n} ${n === 1 ? "comparison" : "comparisons"} (${zones} ${zones === 1 ? "zone" : "zones"}), asking rents are relatively higher, beyond the margin, so our estimates there are likely low:`,
+      lowerLead: (n: number, zones: number) =>
         n === 0
-          ? "In none are they relatively lower."
-          : `In ${n}, asking rents are relatively lower, so our estimates there may be high:`,
-      /** "CMHC zone <zone> (<its neighbourhoods>): 3½ −21% (margin ±17%), 4½ −25% (±19%)" */
+          ? "None shows them relatively lower."
+          : `In ${n} ${n === 1 ? "comparison" : "comparisons"} (${zones} ${zones === 1 ? "zone" : "zones"}), asking rents are relatively lower, beyond the margin, so our estimates there may be high:`,
+      /** "CMHC zone <zone> (<its neighbourhoods>): 3½ −24% (margin −16% to +19%), …" */
       finding: (zone: string, neighbourhoods: string[], cells: string[]) =>
         `CMHC zone ${zone} (${andList(neighbourhoods)}): ${cells.join(", ")}`,
-      /** One size in a finding; the first says "margin", the others only "±". */
-      cell: (size: string, gap: string, margin: string, first: boolean) =>
-        `${size} ${gap} (${first ? "margin " : ""}±${margin})`,
+      /** One size in a finding, with the range of gaps that would agree: not the same on each
+       * side, so no "±" (review, M6c.3). */
+      cell: (size: string, gap: string, low: string, high: string) => `${size} ${gap} (margin ${low} to ${high})`,
       sizes: { studio: "studio", "1br": "3½", "2br": "4½" },
       noData: (n: number) =>
         `The other ${n} have too little data: CMHC doesn’t publish a zone’s vacant-unit rent when too few units were vacant.`,

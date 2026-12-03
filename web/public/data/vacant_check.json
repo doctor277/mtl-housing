@@ -72,7 +72,8 @@
      "vacant_ratio": 1.304,
      "all_ratio": 1.262,
      "gap": 0.034,
-     "margin": 0.168,
+     "margin_low": -0.144,
+     "margin_high": 0.168,
      "result": "agree",
      "ours": {
       "min": 1.088,
@@ -84,7 +85,8 @@
      "vacant_ratio": 1.427,
      "all_ratio": 1.413,
      "gap": 0.01,
-     "margin": 0.168,
+     "margin_low": -0.144,
+     "margin_high": 0.168,
      "result": "agree",
      "ours": {
       "min": 1.231,
@@ -96,7 +98,8 @@
      "vacant_ratio": 1.445,
      "all_ratio": 1.554,
      "gap": -0.07,
-     "margin": 0.193,
+     "margin_low": -0.162,
+     "margin_high": 0.193,
      "result": "agree",
      "ours": {
       "min": 1.155,
@@ -144,7 +147,8 @@
      "vacant_ratio": 0.766,
      "all_ratio": 1.056,
      "gap": -0.274,
-     "margin": 0.347,
+     "margin_low": -0.258,
+     "margin_high": 0.347,
      "result": "lower",
      "ours": {
       "min": 0.792,
@@ -156,7 +160,8 @@
      "vacant_ratio": 1.281,
      "all_ratio": 1.062,
      "gap": 0.206,
-     "margin": 0.231,
+     "margin_low": -0.188,
+     "margin_high": 0.231,
      "result": "agree",
      "ours": {
       "min": 0.977,
@@ -168,7 +173,8 @@
      "vacant_ratio": null,
      "all_ratio": 0.999,
      "gap": null,
-     "margin": null,
+     "margin_low": null,
+     "margin_high": null,
      "result": "no_data",
      "ours": {
       "min": 0.904,
@@ -196,7 +202,8 @@
      "vacant_ratio": null,
      "all_ratio": 0.858,
      "gap": null,
-     "margin": null,
+     "margin_low": null,
+     "margin_high": null,
      "result": "no_data",
      "ours": {
       "min": 0.858,
@@ -208,7 +215,8 @@
      "vacant_ratio": 0.939,
      "all_ratio": 0.96,
      "gap": -0.022,
-     "margin": 0.209,
+     "margin_low": -0.173,
+     "margin_high": 0.209,
      "result": "agree",
      "ours": {
       "min": 0.96,
@@ -220,7 +228,8 @@
      "vacant_ratio": 0.798,
      "all_ratio": 1.002,
      "gap": -0.204,
-     "margin": 0.231,
+     "margin_low": -0.188,
+     "margin_high": 0.231,
      "result": "lower",
      "ours": {
       "min": 1.002,
@@ -268,7 +277,8 @@
      "vacant_ratio": 0.915,
      "all_ratio": 0.867,
      "gap": 0.056,
-     "margin": 0.138,
+     "margin_low": -0.122,
+     "margin_high": 0.138,
      "result": "agree",
      "ours": {
       "min": 0.842,
@@ -280,7 +290,8 @@
      "vacant_ratio": 0.961,
      "all_ratio": 0.994,
      "gap": -0.033,
-     "margin": 0.138,
+     "margin_low": -0.122,
+     "margin_high": 0.138,
      "result": "agree",
      "ours": {
       "min": 0.903,
@@ -292,7 +303,8 @@
      "vacant_ratio": 0.873,
      "all_ratio": 1.088,
      "gap": -0.197,
-     "margin": 0.168,
+     "margin_low": -0.144,
+     "margin_high": 0.168,
      "result": "lower",
      "ours": {
       "min": 0.968,
@@ -336,7 +348,8 @@
      "vacant_ratio": null,
      "all_ratio": 0.971,
      "gap": null,
-     "margin": null,
+     "margin_low": null,
+     "margin_high": null,
      "result": "no_data",
      "ours": {
       "min": 0.955,
@@ -348,7 +361,8 @@
      "vacant_ratio": 1.005,
      "all_ratio": 1.013,
      "gap": -0.008,
-     "margin": 0.193,
+     "margin_low": -0.162,
+     "margin_high": 0.193,
      "result": "agree",
      "ours": {
       "min": 0.993,
@@ -360,7 +374,8 @@
      "vacant_ratio": 0.914,
      "all_ratio": 1.051,
      "gap": -0.131,
-     "margin": 0.193,
+     "margin_low": -0.162,
+     "margin_high": 0.193,
      "result": "agree",
      "ours": {
       "min": 1.002,
@@ -404,7 +419,8 @@
      "vacant_ratio": 0.989,
      "all_ratio": 1.078,
      "gap": -0.082,
-     "margin": 0.193,
+     "margin_low": -0.162,
+     "margin_high": 0.193,
      "result": "agree",
      "ours": {
       "min": 1.078,
@@ -416,7 +432,8 @@
      "vacant_ratio": 0.975,
      "all_ratio": 1.148,
      "gap": -0.15,
-     "margin": 0.231,
+     "margin_low": -0.188,
+     "margin_high": 0.231,
      "result": "agree",
      "ours": {
       "min": 1.148,
@@ -428,7 +445,8 @@
      "vacant_ratio": null,
      "all_ratio": null,
      "gap": null,
-     "margin": null,
+     "margin_low": null,
+     "margin_high": null,
      "result": "no_data",
      "ours": {
       "min": null,
@@ -476,7 +494,8 @@
      "vacant_ratio": null,
      "all_ratio": 0.798,
      "gap": null,
-     "margin": null,
+     "margin_low": null,
+     "margin_high": null,
      "result": "no_data",
      "ours": {
       "min": 0.733,
@@ -488,7 +507,8 @@
      "vacant_ratio": 0.955,
      "all_ratio": 0.823,
      "gap": 0.161,
-     "margin": 0.231,
+     "margin_low": -0.188,
+     "margin_high": 0.231,
      "result": "agree",
      "ours": {
       "min": 0.823,
@@ -500,7 +520,8 @@
      "vacant_ratio": null,
      "all_ratio": 1.039,
      "gap": null,
-     "margin": null,
+     "margin_low": null,
+     "margin_high": null,
      "result": "no_data",
      "ours": {
       "min": 1.039,
@@ -536,7 +557,8 @@
      "vacant_ratio": 0.927,
      "all_ratio": 0.941,
      "gap": -0.015,
-     "margin": 0.231,
+     "margin_low": -0.188,
+     "margin_high": 0.231,
      "result": "agree",
      "ours": {
       "min": 0.897,
@@ -548,7 +570,8 @@
      "vacant_ratio": null,
      "all_ratio": 1.039,
      "gap": null,
-     "margin": null,
+     "margin_low": null,
+     "margin_high": null,
      "result": "no_data",
      "ours": {
       "min": 1.01,
@@ -560,7 +583,8 @@
      "vacant_ratio": null,
      "all_ratio": 0.976,
      "gap": null,
-     "margin": null,
+     "margin_low": null,
+     "margin_high": null,
      "result": "no_data",
      "ours": {
       "min": 0.969,
@@ -608,7 +632,8 @@
      "vacant_ratio": 0.836,
      "all_ratio": 1.005,
      "gap": -0.168,
-     "margin": 0.209,
+     "margin_low": -0.173,
+     "margin_high": 0.209,
      "result": "agree",
      "ours": {
       "min": 1.005,
@@ -620,7 +645,8 @@
      "vacant_ratio": 0.964,
      "all_ratio": 0.933,
      "gap": 0.033,
-     "margin": 0.278,
+     "margin_low": -0.217,
+     "margin_high": 0.278,
      "result": "agree",
      "ours": {
       "min": 0.933,
@@ -632,7 +658,8 @@
      "vacant_ratio": null,
      "all_ratio": 1.001,
      "gap": null,
-     "margin": null,
+     "margin_low": null,
+     "margin_high": null,
      "result": "no_data",
      "ours": {
       "min": 1.001,
@@ -664,7 +691,8 @@
      "vacant_ratio": 0.792,
      "all_ratio": 0.687,
      "gap": 0.154,
-     "margin": 0.308,
+     "margin_low": -0.235,
+     "margin_high": 0.308,
      "result": "agree",
      "ours": {
       "min": 0.687,
@@ -676,7 +704,8 @@
      "vacant_ratio": null,
      "all_ratio": 0.746,
      "gap": null,
-     "margin": null,
+     "margin_low": null,
+     "margin_high": null,
      "result": "no_data",
      "ours": {
       "min": 0.676,
@@ -688,7 +717,8 @@
      "vacant_ratio": 0.775,
      "all_ratio": 0.831,
      "gap": -0.067,
-     "margin": 0.231,
+     "margin_low": -0.188,
+     "margin_high": 0.231,
      "result": "agree",
      "ours": {
       "min": 0.831,
@@ -724,7 +754,8 @@
      "vacant_ratio": 0.743,
      "all_ratio": 0.797,
      "gap": -0.068,
-     "margin": 0.193,
+     "margin_low": -0.162,
+     "margin_high": 0.193,
      "result": "agree",
      "ours": {
       "min": 0.797,
@@ -736,7 +767,8 @@
      "vacant_ratio": 0.703,
      "all_ratio": 0.928,
      "gap": -0.243,
-     "margin": 0.193,
+     "margin_low": -0.162,
+     "margin_high": 0.193,
      "result": "lower",
      "ours": {
       "min": 0.928,
@@ -748,7 +780,8 @@
      "vacant_ratio": 0.71,
      "all_ratio": 0.837,
      "gap": -0.151,
-     "margin": 0.193,
+     "margin_low": -0.162,
+     "margin_high": 0.193,
      "result": "agree",
      "ours": {
       "min": 0.837,
@@ -792,7 +825,8 @@
      "vacant_ratio": 0.835,
      "all_ratio": 0.764,
      "gap": 0.093,
-     "margin": 0.193,
+     "margin_low": -0.162,
+     "margin_high": 0.193,
      "result": "agree",
      "ours": {
       "min": 0.726,
@@ -804,7 +838,8 @@
      "vacant_ratio": 0.877,
      "all_ratio": 0.825,
      "gap": 0.063,
-     "margin": 0.193,
+     "margin_low": -0.162,
+     "margin_high": 0.193,
      "result": "agree",
      "ours": {
       "min": 0.815,
@@ -816,7 +851,8 @@
      "vacant_ratio": 0.829,
      "all_ratio": 0.938,
      "gap": -0.116,
-     "margin": 0.231,
+     "margin_low": -0.188,
+     "margin_high": 0.231,
      "result": "agree",
      "ours": {
       "min": 0.82,
@@ -856,7 +892,8 @@
      "vacant_ratio": null,
      "all_ratio": 0.899,
      "gap": null,
-     "margin": null,
+     "margin_low": null,
+     "margin_high": null,
      "result": "no_data",
      "ours": {
       "min": 0.899,
@@ -868,7 +905,8 @@
      "vacant_ratio": 1.219,
      "all_ratio": 1.028,
      "gap": 0.185,
-     "margin": 0.209,
+     "margin_low": -0.173,
+     "margin_high": 0.209,
      "result": "agree",
      "ours": {
       "min": 1.028,
@@ -880,7 +918,8 @@
      "vacant_ratio": 1.054,
      "all_ratio": 1.014,
      "gap": 0.039,
-     "margin": 0.209,
+     "margin_low": -0.173,
+     "margin_high": 0.209,
      "result": "agree",
      "ours": {
       "min": 1.014,
@@ -912,7 +951,8 @@
      "vacant_ratio": null,
      "all_ratio": 0.876,
      "gap": null,
-     "margin": null,
+     "margin_low": null,
+     "margin_high": null,
      "result": "no_data",
      "ours": {
       "min": 0.812,
@@ -924,7 +964,8 @@
      "vacant_ratio": 0.781,
      "all_ratio": 0.865,
      "gap": -0.097,
-     "margin": 0.209,
+     "margin_low": -0.173,
+     "margin_high": 0.209,
      "result": "agree",
      "ours": {
       "min": 0.799,
@@ -936,7 +977,8 @@
      "vacant_ratio": null,
      "all_ratio": 0.845,
      "gap": null,
-     "margin": null,
+     "margin_low": null,
+     "margin_high": null,
      "result": "no_data",
      "ours": {
       "min": 0.809,
@@ -976,7 +1018,8 @@
      "vacant_ratio": null,
      "all_ratio": 0.847,
      "gap": null,
-     "margin": null,
+     "margin_low": null,
+     "margin_high": null,
      "result": "no_data",
      "ours": {
       "min": 0.83,
@@ -988,7 +1031,8 @@
      "vacant_ratio": null,
      "all_ratio": 1.272,
      "gap": null,
-     "margin": null,
+     "margin_low": null,
+     "margin_high": null,
      "result": "no_data",
      "ours": {
       "min": 0.99,
@@ -1000,7 +1044,8 @@
      "vacant_ratio": 1.157,
      "all_ratio": 1.307,
      "gap": -0.114,
-     "margin": 0.193,
+     "margin_low": -0.162,
+     "margin_high": 0.193,
      "result": "agree",
      "ours": {
       "min": 0.999,
@@ -1040,7 +1085,8 @@
      "vacant_ratio": 0.794,
      "all_ratio": 0.925,
      "gap": -0.142,
-     "margin": 0.231,
+     "margin_low": -0.188,
+     "margin_high": 0.231,
      "result": "agree",
      "ours": {
       "min": 0.907,
@@ -1052,7 +1098,8 @@
      "vacant_ratio": 0.864,
      "all_ratio": 0.939,
      "gap": -0.08,
-     "margin": 0.193,
+     "margin_low": -0.162,
+     "margin_high": 0.193,
      "result": "agree",
      "ours": {
       "min": 0.892,
@@ -1064,7 +1111,8 @@
      "vacant_ratio": 0.8,
      "all_ratio": 1.064,
      "gap": -0.248,
-     "margin": 0.209,
+     "margin_low": -0.173,
+     "margin_high": 0.209,
      "result": "lower",
      "ours": {
       "min": 1.048,
@@ -1108,7 +1156,8 @@
      "vacant_ratio": null,
      "all_ratio": 0.815,
      "gap": null,
-     "margin": null,
+     "margin_low": null,
+     "margin_high": null,
      "result": "no_data",
      "ours": {
       "min": 0.815,
@@ -1120,7 +1169,8 @@
      "vacant_ratio": 1.095,
      "all_ratio": null,
      "gap": null,
-     "margin": null,
+     "margin_low": null,
+     "margin_high": null,
      "result": "no_data",
      "ours": {
       "min": null,
@@ -1132,7 +1182,8 @@
      "vacant_ratio": null,
      "all_ratio": 0.9,
      "gap": null,
-     "margin": null,
+     "margin_low": null,
+     "margin_high": null,
      "result": "no_data",
      "ours": {
       "min": 0.9,
@@ -1168,7 +1219,8 @@
      "vacant_ratio": null,
      "all_ratio": 0.759,
      "gap": null,
-     "margin": null,
+     "margin_low": null,
+     "margin_high": null,
      "result": "no_data",
      "ours": {
       "min": 0.759,
@@ -1180,7 +1232,8 @@
      "vacant_ratio": 0.686,
      "all_ratio": 0.864,
      "gap": -0.206,
-     "margin": 0.168,
+     "margin_low": -0.144,
+     "margin_high": 0.168,
      "result": "lower",
      "ours": {
       "min": 0.862,
@@ -1192,7 +1245,8 @@
      "vacant_ratio": 0.657,
      "all_ratio": 0.876,
      "gap": -0.25,
-     "margin": 0.193,
+     "margin_low": -0.162,
+     "margin_high": 0.193,
      "result": "lower",
      "ours": {
       "min": 0.785,

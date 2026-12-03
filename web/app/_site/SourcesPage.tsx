@@ -82,7 +82,9 @@ export default async function SourcesPage({ lang }: { lang: Lang }) {
     a.finding(
       f.zone,
       f.quartiers,
-      f.cells.map((c, i) => a.cell(a.sizes[c.unit], s.format.signedPct(c.gap), s.format.pct(c.margin), i === 0)),
+      f.cells.map((c) =>
+        a.cell(a.sizes[c.unit], s.format.signedPct(c.gap), s.format.signedPct(c.low), s.format.signedPct(c.high)),
+      ),
     );
   const [higher, lower] = [findings(check, "higher"), findings(check, "lower")];
   const premium = CHECK_UNITS.map((u) => s.format.signedPct(check.cma[u].premium)) as [string, string, string];
@@ -181,15 +183,16 @@ export default async function SourcesPage({ lang }: { lang: Lang }) {
       </Section>
 
       <Section heading={a.heading} id="asking-rents">
+        {/* What is compared, then the answer; the citywide premium after it (Impeccable, M6c.3). */}
         <p>{a.what(check.meta.survey)}</p>
-        <p>{a.citywide(...premium)}</p>
         <p>{a.summary(check.zones.length * CHECK_UNITS.length, check.zones.length, compared, counts.agree)}</p>
-        {/* The leads count comparisons (zone and size), the bullets one line per zone. */}
-        <p>{a.higherLead(counts.higher)}</p>
+        {/* The leads count comparisons (zone and size) and zones; the bullets one line per zone. */}
+        <p>{a.higherLead(counts.higher, higher.length)}</p>
         {higher.length > 0 && <Bullets items={higher.map(findingLine)} />}
-        <p>{a.lowerLead(counts.lower)}</p>
+        <p>{a.lowerLead(counts.lower, lower.length)}</p>
         {lower.length > 0 && <Bullets items={lower.map(findingLine)} />}
         <p>{a.noData(counts.no_data)}</p>
+        <p>{a.citywide(...premium)}</p>
         <p>{a.limitsLead}</p>
         <Bullets items={a.limits} />
         <p className="text-sm text-ink-muted">

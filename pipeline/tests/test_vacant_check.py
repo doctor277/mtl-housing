@@ -13,9 +13,19 @@ def test_agrees_within_the_margin_cmhc_grades_allow():
     r = vacant_check.compare(1100, "b", 1000, "b", 1050, "a", 1000, "a")
     assert r["vacant_ratio"] == 1.1 and r["all_ratio"] == 1.05
     assert r["gap"] == pytest.approx(0.048, abs=1e-3)
-    # 1.96 * sqrt(.05² + .05² + .025² + .025²) = 0.155 on a log scale
-    assert r["margin"] == pytest.approx(math.exp(0.155) - 1, abs=1e-3)
+    # 1.96 * sqrt(.05² + .05² + .025² + .025²) = 0.155 on a log scale, so the gaps that agree
+    # run from exp(-0.155) - 1 to exp(0.155) - 1: not the same distance on each side.
+    assert r["margin_low"] == pytest.approx(math.exp(-0.155) - 1, abs=1e-3)
+    assert r["margin_high"] == pytest.approx(math.exp(0.155) - 1, abs=1e-3)
     assert r["result"] == "agree"
+
+
+def test_a_lower_gap_is_beyond_the_lower_bound_not_the_upper_one():
+    # A gap of -27% with a log margin of 0.30: inside ±35% (the upper side), but beyond the
+    # lower bound, exp(-0.30) - 1 = -26%, so "lower". The bounds say which side holds.
+    r = vacant_check.compare(730, "d", 1000, "a", 1000, "d", 1000, "a", z=0.30 / math.sqrt(0.02 + 0.000625 * 2))
+    assert r["result"] == "lower"
+    assert r["gap"] < r["margin_low"] < 0 < -r["gap"] < r["margin_high"]
 
 
 def test_higher_and_lower_beyond_the_margin():
@@ -41,7 +51,7 @@ def test_a_grade_d_value_widens_the_margin():
 def test_no_comparison_without_both_values(args):
     r = vacant_check.compare(*args)
     assert r["result"] == "no_data"
-    assert r["gap"] is None and r["margin"] is None
+    assert r["gap"] is None and r["margin_low"] is None and r["margin_high"] is None
 
 
 def _inputs(hmip_studio=1000.0):

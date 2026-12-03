@@ -16,8 +16,10 @@ export interface ZoneUnitCheck {
   all_ratio: number | null;
   /** vacant_ratio ÷ all_ratio − 1, as a share; null without both. */
   gap: number | null;
-  /** The largest gap CMHC's grades allow (about 95%), as a share. */
-  margin: number | null;
+  /** The gaps CMHC's grades allow (about 95%) run from margin_low to margin_high, as shares:
+   * not the same distance on each side (the margin is symmetric on a log scale). */
+  margin_low: number | null;
+  margin_high: number | null;
   result: CheckResult;
   /** The range of the ratios our estimates in this zone use, and how many have one. */
   ours: { min: number | null; max: number | null; n: number };
@@ -46,7 +48,7 @@ export interface Finding {
   /** The city's neighbourhoods in that zone. */
   quartiers: string[];
   /** The sizes with that result, in the site's order. */
-  cells: { unit: CheckUnit; gap: number; margin: number }[];
+  cells: { unit: CheckUnit; gap: number; low: number; high: number }[];
 }
 
 /** The zones where asking rents are relatively higher (or lower) than the average rents our
@@ -57,8 +59,8 @@ export function findings(file: VacantCheckFile, result: "higher" | "lower"): Fin
     .flatMap((z) => {
       const cells = CHECK_UNITS.flatMap((unit) => {
         const c = z.by_unit[unit];
-        return c.result === result && c.gap !== null && c.margin !== null
-          ? [{ unit, gap: c.gap, margin: c.margin }]
+        return c.result === result && c.gap !== null && c.margin_low !== null && c.margin_high !== null
+          ? [{ unit, gap: c.gap, low: c.margin_low, high: c.margin_high }]
           : [];
       });
       return cells.length ? [{ zone: z.zone, quartiers: z.quartiers.map((q) => q.name), cells }] : [];

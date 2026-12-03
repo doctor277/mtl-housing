@@ -419,7 +419,7 @@ def step_vacant_check() -> None:
             if r["result"] == "no_data":
                 cells.append(f"{unit} --")
             else:
-                cells.append(f"{unit} {r['result']} {r['gap']:+.0%} (±{r['margin']:.0%})")
+                cells.append(f"{unit} {r['result']} {r['gap']:+.0%} ({r['margin_low']:+.0%} to {r['margin_high']:+.0%})")
         print(f"  {z['number']:2d} {z['zone'][:34]:34s} " + " | ".join(cells))
 
 
