@@ -26,7 +26,16 @@ export const LICENCE_URLS: Record<Lang, Record<LicenceKey, string>> = {
   },
 };
 
-export type SourceId = "stm" | "rem" | "exo" | "osm" | "quartiers" | "census" | "cmhc" | "statcanRent";
+export type SourceId =
+  | "stm"
+  | "rem"
+  | "exo"
+  | "osm"
+  | "quartiers"
+  | "census"
+  | "cmhc"
+  | "cmhcTables"
+  | "statcanRent";
 
 export interface Source {
   id: SourceId;
@@ -61,6 +70,14 @@ export const SOURCES: Source[] = [
     licence: "cmhcData",
   },
   {
+    // M6c.3: rents of vacant units by zone, for the check against asking rents only.
+    id: "cmhcTables",
+    url: "https://www.cmhc-schl.gc.ca/professionals/housing-markets-data-and-research/housing-data/data-tables/rental-market/rental-market-report-data-tables",
+    urlFr:
+      "https://www.cmhc-schl.gc.ca/professionnels/marche-du-logement-donnees-et-recherche/donnees-sur-le-logement/tableaux-de-donnees/donnees-sur-le-marche-locatif/tableaux-de-donnees-tires-de-lenquete-sur-les-logements-locatifs",
+    licence: "cmhcData",
+  },
+  {
     id: "statcanRent",
     url: "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=4610009201",
     urlFr: "https://www150.statcan.gc.ca/t1/tbl1/fr/tv.action?pid=4610009201",
@@ -76,6 +93,10 @@ export const QUARTIERS_DOWNLOADED = "2026-11-20";
 export const VALIDATION_FILE = "pipeline/validation/VALIDATION.md";
 /** The same file in the public repository (owner, M6a: /sources links it). */
 export const VALIDATION_URL = `https://github.com/doctor277/mtl-housing/blob/main/${VALIDATION_FILE}`;
+
+/** The methodology's section on the check against asking rents (M6c.3), in the public repository. */
+export const METHODOLOGY_FILE = "docs/methodology.md";
+export const METHODOLOGY_ASKING_URL = `https://github.com/doctor277/mtl-housing/blob/main/${METHODOLOGY_FILE}#checked-against-asking-rents-m6c3`;
 
 /** R5 against Google Maps, transit trips only (the platform walks are calibration). Pass rule:
  * |R5 − Google| ≤ max(5 min, 15% of Google). */

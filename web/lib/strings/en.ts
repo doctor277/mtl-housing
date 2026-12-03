@@ -172,6 +172,8 @@ export const en = {
     rent: rentAbout,
     /** A colon between a bold term and its text: ": " (French: non-breaking space before). */
     colon: ": ",
+    /** A share as a signed whole percent: "+18%", "−24%" (a true minus sign). */
+    signedPct: (share: number) => `${share < 0 ? "−" : "+"}${Math.round(Math.abs(share) * 100)}%`,
     /** "7:30" from minutes after midnight (commute.json departure window). */
     clock: (minutes: number) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`,
     /** "Tuesday, December 1, 2026" from "2026-12-01" (noon UTC avoids a day shift). */
@@ -301,6 +303,9 @@ export const en = {
       `Typical room rent (${rent}) is above your budget, and we can’t tell where cheaper rooms are.`,
     hiddenNoCommute: (n: number, campus: string) =>
       `${n} ${n === 1 ? "neighbourhood is" : "neighbourhoods are"} not shown: there is no commute data to ${campus} for ${n === 1 ? "it" : "them"}.`,
+    /** Under the results (M6c.3): the lead, then a link to the listing page. */
+    checkListingLead: "Before you sign a lease:",
+    checkListingLink: "How to check a listing",
     noneWithin: (max: number, campus: string) => `No neighbourhood is within ${max} min of ${campus}.`,
     /** The button under "no neighbourhood within" (M6c.1): the same search, next max commute. */
     tryMax: (min: MaxCommute) => `Try ${min} min`,
@@ -395,6 +400,54 @@ export const en = {
     howItWorks: "How it works",
     /** Points to /sources (M5 decision 13). */
     sources: "Sources",
+    checkListing: "How to check a listing",
+  },
+  /** How to check a listing (M6c.3): advice from the official pages it links, nothing more. */
+  checkListing: {
+    title: "How to check a listing",
+    lead: "Our trip times and rents are estimates for a neighbourhood, not for an apartment. Before you sign, check the apartment itself. Each point comes from an official page, linked below it.",
+    sourceLabel: "Source:",
+    /** The linked pages, as their publishers title them. */
+    links: {
+      stmPlanner: "STM: Plan a trip",
+      talLease: "Tribunal administratif du logement: What is a lease?",
+      talRent: "Tribunal administratif du logement: Paying the rent",
+      talNewLessee: "Tribunal administratif du logement: Notice to a new lessee",
+      spvmFraud: "Montréal police (SPVM): Fraud – Apartment rental",
+    },
+    trip: {
+      heading: "Check the trip from the address",
+      text: (day: string) =>
+        `Our times are for homes across a neighbourhood, on one morning (${day}). Your trip depends on the exact address and on when your classes start. In the STM’s trip planner, enter the address, choose “Arrival” and the time your first class starts, and try each day you have class. The planner can include the REM and exo trains.`,
+    },
+    included: {
+      heading: "Ask what the rent includes",
+      text: "Ask whether the rent includes heating, hot water and electricity, and check that the lease says so. Leases are made on the Tribunal administratif du logement’s mandatory form.",
+    },
+    visit: {
+      heading: "Visit before you pay anything",
+      items: [
+        "Visit the apartment itself before you sign, not a neighbouring or similar one.",
+        "A common scam: a landlord who is abroad, or doesn’t want to waste time, asks for a deposit by e-transfer before the visit.",
+        "The ad should give the address, and the landlord should answer by phone, not only by email. An offer that looks too good to be true is probably a scam.",
+        "If you’ve been defrauded, file a complaint at your neighbourhood police station or call 911.",
+      ],
+    },
+    /** Its own section, so the rule that protects the money isn't a trailing paragraph
+     * (Impeccable, M6c.3). */
+    deposit: {
+      heading: "No deposit, only the first month",
+      text: "A landlord can’t ask for a deposit, for the keys or anything else, and can ask in advance only for the first month’s rent. A clause in the lease that asks for more is invalid.",
+    },
+    previousRent: {
+      heading: "Ask for the previous rent",
+      notice:
+        "When you sign, the landlord must give you a written notice of the lowest rent paid for the apartment in the 12 months before your lease starts, or of the rent the Tribunal fixed (section G of the lease form).",
+      deadlines:
+        "If you pay more than that, you have 10 days after signing to ask the Tribunal to fix your rent. If you didn’t get the notice, you have two months from the start of the lease; if the notice was false, two months from when you find out.",
+    },
+    closing:
+      "This page sums up the official pages it links; it isn’t legal advice. Where they differ, the official pages count.",
   },
   /** /how-it-works (M4.3). Numbers come from the data files; sources, credits and limitations
    * are on /sources (M5.2). */
@@ -423,7 +476,7 @@ export const en = {
       method: (cmhcPeriod: string, statcanQuarter: string) =>
         `Each neighbourhood’s rent is CMHC’s average rent there (${cmhcPeriod}) divided by CMHC’s Montréal average, times Statistics Canada’s current Montréal asking rent (${statcanQuarter}).`,
       oldLeases:
-        "CMHC’s averages include long-time tenants, who usually pay less than a new tenant. Rents in neighbourhoods with older buildings may look lower than what you’ll find in listings.",
+        "CMHC’s averages include long-time tenants, who usually pay less than a new tenant. How that pattern compares with what landlords ask, zone by zone, is on the sources page.",
       rounding: (step: number) => `Rents are rounded to the nearest $${step} and shown with ≈.`,
       labelsLead: "When CMHC’s figure for a neighbourhood is missing or less reliable, the rent says so:",
       labels: {
@@ -453,9 +506,20 @@ export const en = {
     lead: "Where every number on this site comes from, how well it holds up, and what it can’t tell you.",
     limits: {
       heading: "Known limitations",
+      /** The old-lease limitation with what the check found (owner, #28): zone counts from
+       * vacant_check.json. */
       oldLeases: {
-        heading: "Rents in older areas may look low",
-        text: "CMHC’s average rents include long-time tenants, who usually pay less than someone signing a lease today. So neighbourhoods with many older buildings, such as the Plateau-Mont-Royal or Rosemont, likely look cheaper than their listings, and areas with more new buildings, such as the West Island, likely look pricier. Scaling to Statistics Canada’s current asking rents fixes the citywide level, not this pattern. How large the effect is in each neighbourhood hasn’t been measured yet.",
+        heading: "Rents include old leases",
+        text: (period: string, higherZones: number, lowerZones: number) =>
+          `CMHC’s average rents include long-time tenants, who usually pay less than someone signing a lease today, so the pattern between neighbourhoods reflects existing leases, not only new ones. Scaling to Statistics Canada’s current asking rents fixes the citywide level, not this pattern. Checked against what landlords asked for vacant units in ${period}, zone by zone: ${
+            higherZones === 0
+              ? "no zone has asking rents relatively higher than our pattern"
+              : `in ${higherZones} ${higherZones === 1 ? "zone" : "zones"}, asking rents are relatively higher than our pattern, so our estimates there are likely low`
+          }; ${
+            lowerZones === 0
+              ? "none has them relatively lower"
+              : `in ${lowerZones} ${lowerZones === 1 ? "zone" : "zones"}, they’re relatively lower, so our estimates there may be high`
+          }. Details under “Checked against asking rents” below.`,
       },
       concordiaEast: {
         heading: "Concordia: trips arriving from the east",
@@ -528,6 +592,43 @@ export const en = {
       /** A note about one neighbourhood: "Baie-D'Urfé: Linked to …" (text from rent.json). */
       crosswalkNote: (neighbourhood: string | undefined, text: string) => (neighbourhood ? `${neighbourhood}: ${text}` : text),
     },
+    /** The zone check against CMHC's asking rents (M6c.3, owner: ratios compared, published
+     * with its limits). Numbers from vacant_check.json. */
+    asking: {
+      heading: "Checked against asking rents",
+      what: (period: string) =>
+        `CMHC also publishes the average rent of units that were vacant in ${period}: what their owners were asking. For each CMHC zone on the island, we compared how its asking rent stands against Montréal’s with how its average rent does, which is what our estimates use. This check changes no estimate.`,
+      citywide: (studio: string, oneBed: string, twoBed: string) =>
+        `Across Montréal, vacant units asked more than the average of all units: ${studio} for a studio, ${oneBed} for a 3½, ${twoBed} for a 4½. Our estimates already scale to today’s asking rents across Montréal; this check is about the differences between areas.`,
+      summary: (total: number, zones: number, compared: number, agree: number) =>
+        `Of ${total} comparisons (${zones} zones, 3 sizes), ${compared} had enough data, and ${agree} of those agree within the survey’s margin of error.`,
+      /** n comparisons (zone and size) in `zones` zones; the bullets are one line per zone. */
+      higherLead: (n: number, zones: number) =>
+        n === 0
+          ? "No comparison shows asking rents relatively higher than the average rents suggest."
+          : `In ${n} ${n === 1 ? "comparison" : "comparisons"} (${zones} ${zones === 1 ? "zone" : "zones"}), asking rents are relatively higher, beyond the margin, so our estimates there are likely low:`,
+      lowerLead: (n: number, zones: number) =>
+        n === 0
+          ? "None shows them relatively lower."
+          : `In ${n} ${n === 1 ? "comparison" : "comparisons"} (${zones} ${zones === 1 ? "zone" : "zones"}), asking rents are relatively lower, beyond the margin, so our estimates there may be high:`,
+      /** "CMHC zone <zone> (<its neighbourhoods>): 3½ −24% (margin −16% to +19%), …" */
+      finding: (zone: string, neighbourhoods: string[], cells: string[]) =>
+        `CMHC zone ${zone} (${andList(neighbourhoods)}): ${cells.join(", ")}`,
+      /** One size in a finding, with the range of gaps that would agree: not the same on each
+       * side, so no "±" (review, M6c.3). */
+      cell: (size: string, gap: string, low: string, high: string) => `${size} ${gap} (margin ${low} to ${high})`,
+      sizes: { studio: "studio", "1br": "3½", "2br": "4½" },
+      noData: (n: number) =>
+        `The other ${n} have too little data: for that zone and size, CMHC didn’t publish the vacant-unit rent, the average rent, or both.`,
+      limitsLead: "What this check can’t tell you:",
+      limits: [
+        "“Agree” means no difference the survey can see, not an equal rent. With few vacant units, the margins are wide.",
+        "A zone groups several neighbourhoods, so a difference inside a zone doesn’t show.",
+        "Montréal’s vacant-unit average leans toward the zones and buildings with the most vacant units. The comparison assumes Statistics Canada’s asking rents, which set our level, lean the same way.",
+        "The survey counts units vacant in early October, not during the July 1 moves, and an asking rent isn’t always the rent signed.",
+      ],
+      methodLink: "How the check works, in the project’s methodology on GitHub",
+    },
     list: {
       heading: "Sources",
       lead: "All the data is free and open. No listing sites are used.",
@@ -562,6 +663,11 @@ export const en = {
           publisher: "Statistics Canada",
         },
         cmhc: { name: "Rental Market Survey: average rents and rental-unit counts by area", publisher: "CMHC" },
+        cmhcTables: {
+          name: "Rental Market Survey Data Tables: rents of vacant units by zone (table 3.1.9)",
+          publisher: "CMHC",
+          note: "Used only for the check above, never to compute a rent.",
+        },
         statcanRent: {
           name: "Asking rents, table 46-10-0092-01 (experimental estimates)",
           publisher: "Statistics Canada",
@@ -573,6 +679,7 @@ export const en = {
         downloaded: (date: string) => `Downloaded ${date}.`,
         census: "2021 Census.",
         cmhc: (period: string) => `${period} survey.`,
+        cmhcTables: (period: string, published: string) => `${period} survey, published ${published}.`,
         statcanRent: (quarter: string, released: string) => `${quarter}, released ${released}.`,
       },
       creditsLead: "Credits, as the publishers ask:",

@@ -247,6 +247,8 @@ export const fr: Strings = {
     dollars,
     rent: rentAbout,
     colon: `${NB}: `,
+    /** Signé : "+18 %", "−24 %" (vrai signe moins). */
+    signedPct: (share: number) => `${share < 0 ? "−" : "+"}${Math.round(Math.abs(share) * 100)}${NB}%`,
     /** "7 h 30". */
     clock: (minutes: number) => `${Math.floor(minutes / 60)}${NB}h${NB}${String(minutes % 60).padStart(2, "0")}`,
     /** "mardi 1er décembre 2026". */
@@ -349,6 +351,8 @@ export const fr: Strings = {
       n === 1
         ? `1 quartier n’est pas affiché${NB}: il n’y a pas de temps de trajet vers ${inText(campus)} pour ce quartier.`
         : `${n} quartiers ne sont pas affichés${NB}: il n’y a pas de temps de trajet vers ${inText(campus)} pour ces quartiers.`,
+    checkListingLead: `Avant de signer un bail${NB}:`,
+    checkListingLink: "Vérifier une annonce",
     noneWithin: (max: number, campus: string) => `Aucun quartier n’est à moins de ${max} min ${de(inText(campus))}.`,
     tryMax: (min: MaxCommute) => `Essayer ${min}${NB}min`,
     noCommuteData: (campus: string) => `Il n’y a pas de temps de trajet vers ${inText(campus)} pour ces quartiers.`,
@@ -427,6 +431,50 @@ export const fr: Strings = {
     navLabel: "À propos de ce site",
     howItWorks: "Comment ça marche",
     sources: "Sources",
+    checkListing: "Vérifier une annonce",
+  },
+  checkListing: {
+    title: "Vérifier une annonce",
+    lead: "Nos temps de trajet et nos loyers sont des estimations pour un quartier, pas pour un logement. Avant de signer, vérifiez le logement lui-même. Chaque point vient d’une page officielle, en lien sous le point.",
+    sourceLabel: `Source${NB}:`,
+    links: {
+      stmPlanner: `STM${NB}: Planifier un trajet`,
+      talLease: `Tribunal administratif du logement${NB}: Qu’est-ce qu’un bail?`,
+      talRent: `Tribunal administratif du logement${NB}: Paiement du loyer`,
+      talNewLessee: `Tribunal administratif du logement${NB}: Avis au nouveau locataire`,
+      spvmFraud: `Service de police de la Ville de Montréal (SPVM)${NB}: Fraude – Location d’un logement`,
+    },
+    trip: {
+      heading: "Vérifier le trajet depuis l’adresse",
+      text: (day: string) =>
+        `Nos temps sont ceux des logements d’un quartier, pour un seul matin (${day}). Votre trajet dépend de l’adresse exacte et de l’heure de vos cours. Dans le planificateur de la STM, entrez l’adresse, choisissez «${NB}Arrivée${NB}» et l’heure de votre premier cours, et essayez chaque jour où vous avez des cours. Le planificateur peut inclure le REM et les trains d’exo.`,
+    },
+    included: {
+      heading: "Demander ce que le loyer comprend",
+      text: "Demandez si le loyer comprend le chauffage, l’eau chaude et l’électricité, et vérifiez que le bail le dit. Le bail se fait sur le formulaire obligatoire du Tribunal administratif du logement.",
+    },
+    visit: {
+      heading: "Visiter avant de payer quoi que ce soit",
+      items: [
+        "Visitez le logement lui-même avant de signer, pas un logement voisin ou semblable.",
+        `Une fraude courante${NB}: un propriétaire qui est à l’étranger, ou qui ne veut pas se déplacer pour rien, demande un dépôt par virement avant la visite.`,
+        "L’annonce devrait donner l’adresse, et le propriétaire devrait répondre au téléphone, pas seulement par courriel. Une offre qui semble trop belle pour être vraie est probablement une fraude.",
+        "Si vous êtes victime de fraude, portez plainte au poste de police de votre quartier ou appelez le 911.",
+      ],
+    },
+    deposit: {
+      heading: "Aucun dépôt, seulement le premier mois",
+      text: "Un propriétaire ne peut pas exiger de dépôt, pour les clés ou autre chose, et ne peut exiger d’avance que le premier mois de loyer. Une clause du bail qui prévoit plus est sans effet.",
+    },
+    previousRent: {
+      heading: "Demander le loyer précédent",
+      notice:
+        "À la signature, le propriétaire doit vous remettre un avis écrit du loyer le plus bas payé pour ce logement dans les 12 mois avant le début de votre bail, ou du loyer fixé par le Tribunal (section G du formulaire de bail).",
+      deadlines:
+        "Si vous payez plus, vous avez 10 jours après la signature pour demander au Tribunal de fixer votre loyer. Si vous n’avez pas reçu l’avis, vous avez deux mois à partir du début du bail; si l’avis est faux, deux mois à partir du moment où vous l’apprenez.",
+    },
+    closing:
+      "Cette page résume les pages officielles en lien; ce n’est pas un avis juridique. En cas de différence, ce sont les pages officielles qui comptent.",
   },
   howItWorks: {
     title: "Comment ça marche",
@@ -450,7 +498,7 @@ export const fr: Strings = {
       method: (cmhcPeriod: string, statcanQuarter: string) =>
         `Le loyer de chaque quartier est le loyer moyen de la SCHL dans ce quartier (${period(cmhcPeriod)}) divisé par la moyenne de la SCHL pour Montréal, multiplié par le loyer demandé actuel à Montréal selon Statistique Canada (${quarter(statcanQuarter)}).`,
       oldLeases:
-        "Les moyennes de la SCHL comprennent les locataires de longue date, qui paient généralement moins qu’un nouveau locataire. Dans les quartiers aux immeubles plus anciens, les loyers peuvent sembler plus bas que ceux des annonces.",
+        "Les moyennes de la SCHL comprennent les locataires de longue date, qui paient généralement moins qu’un nouveau locataire. La comparaison de cet écart avec ce que demandent les propriétaires, zone par zone, se trouve sur la page des sources.",
       rounding: (step: number) => `Les loyers sont arrondis aux ${step}${NB}$ près et affichés avec ≈.`,
       labelsLead: `Quand la donnée de la SCHL pour un quartier manque ou est moins fiable, le loyer l’indique${NB}:`,
       labels: {
@@ -477,8 +525,17 @@ export const fr: Strings = {
     limits: {
       heading: "Limites connues",
       oldLeases: {
-        heading: "Les loyers des quartiers plus anciens peuvent sembler bas",
-        text: "Les loyers moyens de la SCHL comprennent les locataires de longue date, qui paient généralement moins qu’une personne qui signe un bail aujourd’hui. Les quartiers où les immeubles anciens sont nombreux, comme le Plateau-Mont-Royal ou Rosemont, paraissent donc probablement moins chers que leurs annonces, et les secteurs aux immeubles plus récents, comme l’Ouest-de-l’Île, probablement plus chers. L’ajustement aux loyers demandés actuels de Statistique Canada corrige le niveau de l’ensemble de la ville, pas cet écart. Son ampleur dans chaque quartier n’a pas encore été mesurée.",
+        heading: "Les loyers comprennent les anciens baux",
+        text: (p: string, higherZones: number, lowerZones: number) =>
+          `Les loyers moyens de la SCHL comprennent les locataires de longue date, qui paient généralement moins qu’une personne qui signe un bail aujourd’hui; l’écart entre les quartiers reflète donc les baux en cours, pas seulement les nouveaux. L’ajustement aux loyers demandés actuels de Statistique Canada corrige le niveau de l’ensemble de la ville, pas cet écart. Comparaison, zone par zone, avec ce que les propriétaires demandaient pour les logements vacants en ${period(p)}${NB}: ${
+            higherZones === 0
+              ? "aucune zone n’a des loyers demandés relativement plus élevés que ne le supposent nos estimations"
+              : `dans ${higherZones} ${higherZones === 1 ? "zone" : "zones"}, les loyers demandés sont relativement plus élevés que ne le supposent nos estimations, qui y sont donc probablement basses`
+          }; ${
+            lowerZones === 0
+              ? "aucune ne les a relativement plus bas"
+              : `dans ${lowerZones} ${lowerZones === 1 ? "zone" : "zones"}, ils sont relativement plus bas; nos estimations y sont donc peut-être élevées`
+          }. Les détails sont plus bas, sous «${NB}Comparaison avec les loyers demandés${NB}».`,
       },
       concordiaEast: {
         heading: `Concordia${NB}: trajets arrivant de l’est`,
@@ -548,6 +605,37 @@ export const fr: Strings = {
       crosswalkNote: (neighbourhood: string | undefined, text: string) =>
         neighbourhood ? `${neighbourhood}${NB}: ${text}` : text,
     },
+    asking: {
+      heading: "Comparaison avec les loyers demandés",
+      what: (p: string) =>
+        `La SCHL publie aussi le loyer moyen des logements qui étaient vacants en ${period(p)}${NB}: ce que leurs propriétaires demandaient. Pour chaque zone de la SCHL sur l’île, on a comparé l’écart entre son loyer demandé et celui de Montréal à l’écart entre son loyer moyen et celui de Montréal, qui est ce qu’utilisent nos estimations. Cette comparaison ne change aucune estimation.`,
+      citywide: (studio: string, oneBed: string, twoBed: string) =>
+        `Dans l’ensemble de Montréal, les logements vacants étaient offerts plus cher que la moyenne de tous les logements${NB}: ${studio} pour un studio, ${oneBed} pour un 3½, ${twoBed} pour un 4½. Nos estimations sont déjà ajustées aux loyers demandés actuels pour l’ensemble de Montréal; cette comparaison porte sur les écarts entre les secteurs.`,
+      summary: (total: number, zones: number, compared: number, agree: number) =>
+        `Sur ${total} comparaisons (${zones} zones, 3 tailles), ${compared} avaient assez de données, et ${agree} d’entre elles concordent compte tenu de la marge d’erreur de l’enquête.`,
+      higherLead: (n: number, zones: number) =>
+        n === 0
+          ? "Aucune comparaison ne montre des loyers demandés relativement plus élevés que ce qu’indiquent les loyers moyens."
+          : `Dans ${n} ${n === 1 ? "comparaison" : "comparaisons"} (${zones} ${zones === 1 ? "zone" : "zones"}), les loyers demandés sont relativement plus élevés, au-delà de la marge; nos estimations y sont donc probablement basses${NB}:`,
+      lowerLead: (n: number, zones: number) =>
+        n === 0
+          ? "Aucune ne les montre relativement plus bas."
+          : `Dans ${n} ${n === 1 ? "comparaison" : "comparaisons"} (${zones} ${zones === 1 ? "zone" : "zones"}), les loyers demandés sont relativement plus bas, au-delà de la marge; nos estimations y sont donc peut-être élevées${NB}:`,
+      finding: (zone: string, neighbourhoods: string[], cells: string[]) =>
+        `Zone de la SCHL ${zone} (${andList(neighbourhoods)})${NB}: ${cells.join(", ")}`,
+      cell: (size: string, gap: string, low: string, high: string) => `${size} ${gap} (marge de ${low} à ${high})`,
+      sizes: { studio: "studio", "1br": "3½", "2br": "4½" },
+      noData: (n: number) =>
+        `Les ${n} autres ont trop peu de données${NB}: pour cette zone et cette taille, la SCHL n’a pas publié le loyer des logements vacants, le loyer moyen, ou aucun des deux.`,
+      limitsLead: `Ce que cette comparaison ne peut pas dire${NB}:`,
+      limits: [
+        `«${NB}Concordent${NB}» veut dire qu’on ne voit pas d’écart dans l’enquête, pas que les loyers sont égaux. Avec peu de logements vacants, les marges sont larges.`,
+        "Une zone regroupe plusieurs quartiers; un écart à l’intérieur d’une zone n’apparaît donc pas.",
+        "La moyenne des logements vacants de Montréal penche vers les zones et les immeubles qui ont le plus de logements vacants. La comparaison suppose que les loyers demandés de Statistique Canada, qui fixent notre niveau, penchent de la même façon.",
+        "L’enquête compte les logements vacants au début d’octobre, pas pendant les déménagements du 1er juillet, et un loyer demandé n’est pas toujours le loyer signé.",
+      ],
+      methodLink: "Le fonctionnement de la comparaison, dans la méthodologie du projet sur GitHub (en anglais)",
+    },
     list: {
       heading: "Sources",
       lead: "Toutes les données sont gratuites et ouvertes. Aucun site d’annonces n’est utilisé.",
@@ -583,6 +671,11 @@ export const fr: Strings = {
           name: `Enquête sur les logements locatifs${NB}: loyers moyens et nombre de logements locatifs par secteur`,
           publisher: "SCHL",
         },
+        cmhcTables: {
+          name: `Tableaux de données tirés de l’Enquête sur les logements locatifs${NB}: loyers des logements vacants par zone (tableau 3.1.9)`,
+          publisher: "SCHL",
+          note: "Sert seulement à la comparaison ci-dessus, jamais à calculer un loyer.",
+        },
         statcanRent: {
           name: "Loyers demandés, tableau 46-10-0092-01 (estimations expérimentales)",
           publisher: "Statistique Canada",
@@ -594,6 +687,7 @@ export const fr: Strings = {
         downloaded: (date: string) => `Téléchargé le ${date}.`,
         census: "Recensement de 2021.",
         cmhc: (p: string) => `Enquête ${de(period(p))}.`,
+        cmhcTables: (p: string, published: string) => `Enquête ${de(period(p))}, publiée le ${published}.`,
         statcanRent: (q: string, released: string) => `${quarter(q)}, publié le ${released}.`,
       },
       creditsLead: `Mentions de source, comme les éditeurs les demandent${NB}:`,

@@ -161,6 +161,7 @@ python -m mtlhousing access-check --campus udem   :: R5 platform -> building wal
 python -m mtlhousing crosswalk-check  :: quartier -> CMHC neighbourhood -> zone, checked against CMHC unit counts (exit 1 on a problem)
 python -m mtlhousing rent             :: rent estimate per quartier and bedroom type -> data/interim/rent_by_quartier.csv
 python -m mtlhousing rent-export      :: re-checks the crosswalk, rounds to $25 -> web/public/data/rent.json (committed)
+python -m mtlhousing vacant-check     :: after `rent`: CMHC asking (vacant-unit) rent ratios vs all-unit ratios per island zone -> web/public/data/vacant_check.json (committed; changes no estimate)
 python -m mtlhousing og-image         :: link-preview map (UdeM commute colours) -> web/app/(fr)/ and (en)/en/opengraph-image.png; the commute ripple's picture and data -> web/public/images/commute-udem-hero.png, web/public/data/hero.json
 python -m mtlhousing validate-out-of-sample --batch 2   :: a committed out-of-sample batch -> its results file, written once
 python -m mtlhousing validate-out-of-sample --batch 1 --route O3 --out data\interim\o3.csv   :: one route, reference only
@@ -204,6 +205,7 @@ same page in the other language, keeping the search. There is no automatic redir
 | Results | `/resultats` | `/en/results` |
 | How it works | `/comment-ca-marche` | `/en/how-it-works` |
 | Sources and limitations | `/sources` | `/en/sources` |
+| How to check a listing | `/verifier-une-annonce` | `/en/check-a-listing` |
 
 The shared page code is in `web/app/_site/`; `web/app/(fr)` and `web/app/(en)` are the two root
 layouts and their thin route files. All UI text is in `web/lib/strings/` (`en.ts`, `fr.ts`, same
@@ -226,11 +228,16 @@ shape, Québec formats in French); the design system is described in `web/DESIGN
     search's own title and description.
 - How it works: where the commute times and rents come from, and the shortlist rules.
 - Sources and limitations: The known limitations, how the commute times were
-  checked against Google Maps, the commute and rent limits, every source with its link, licence
+  checked against Google Maps, the commute and rent limits, the check of the rents against
+  CMHC's asking rents by zone (`vacant_check.json`), every source with its link, licence
   and date, the credits, and an About block. Its typed facts (`web/lib/sources.ts`) are tested
   against `pipeline/validation/`, `DATA_SOURCES.md` and `data/manifest.csv`.
+- How to check a listing: checking the trip from the exact address, what the rent includes,
+  visiting before paying, the previous rent. Each point links the official page it comes from
+  (STM, Tribunal administratif du logement, SPVM; `web/lib/listingCheck.ts`). The results link
+  to it in one line under the list.
 - Footer on the site's pages: the data line (schedule day, CMHC period, StatCan quarter) and
-  links to How it works and Sources.
+  links to How it works, Sources and How to check a listing.
 
 They read `web/public/data/neighbourhoods.geojson`, `commute.json` and `rent.json` (written by
 the pipeline's `export` and `rent-export` steps and committed), and the ripple reads

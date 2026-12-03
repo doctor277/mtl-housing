@@ -42,6 +42,8 @@ describe("pages in two languages (owner, M5 decision 7)", () => {
     expect(switchPath("/", "")).toBe("/en");
     expect(switchPath("/en/how-it-works", "")).toBe("/comment-ca-marche");
     expect(switchPath("/sources", "?x=1")).toBe("/en/sources");
+    expect(switchPath("/verifier-une-annonce", "")).toBe("/en/check-a-listing");
+    expect(switchPath("/en/check-a-listing", "")).toBe("/verifier-une-annonce");
     expect(switchPath("/en/unknown", "")).toBe("/");
   });
 
