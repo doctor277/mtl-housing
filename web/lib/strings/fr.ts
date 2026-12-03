@@ -63,9 +63,16 @@ const CAMPUS_SHORT: Record<string, string> = {
   concordia_sgw: "Concordia SGW",
 };
 
+/** A building on its own, for the building choice (M6c.2), the same in both languages. */
+const BUILDING_SHORT: Record<string, string> = {
+  udem_roger_gaudry: "Roger-Gaudry",
+  udem_jean_brillant: "Jean-Brillant",
+};
+
 /** A campus name inside a sentence: French says "l’UdeM" (de l’UdeM, vers l’UdeM) but
- * "McGill" and "Concordia" without an article. */
-const inText = (campus: string) => (campus === "UdeM" ? "l’UdeM" : campus);
+ * "McGill" and "Concordia" without an article. "UdeM (Roger-Gaudry)" too, with a picked
+ * building (M6c.2). */
+const inText = (campus: string) => (/^UdeM\b/.test(campus) ? `l’${campus}` : campus);
 
 /** Short items joined with " · ", each kept on one line: lines break only between items,
  * never inside "1½–2½" (design review, M5.3b). */
@@ -273,6 +280,11 @@ export const fr: Strings = {
   },
   form: {
     campus: { legend: "Campus" },
+    building: {
+      legend: (campus: string) => `Pavillon ${de(inText(campus))}`,
+      hint: `L’un ou l’autre${NB}: le temps de chaque logement est celui du pavillon atteint en premier.`,
+      fastest: "L’un ou l’autre",
+    },
     size: {
       legend: "Taille",
       /** Owner's short form (design review DR5-5, M5.3b). */
@@ -321,12 +333,11 @@ export const fr: Strings = {
       "Les quartiers d’un même secteur de la SCHL partagent la même estimation de loyer; plusieurs peuvent donc afficher le même montant.",
     groups: {
       all: "Sélection",
-      fits: "Dans votre budget",
-      over: "Un peu au-dessus du budget",
-      noData: "Données insuffisantes",
+      fits: "Estimé dans votre budget",
+      over: "Estimé au-dessus de votre budget",
+      noData: "Trop peu de données pour comparer",
     },
     groupHint: {
-      over: (p: number) => `Jusqu’à ${pct(p)} au-dessus de votre budget.`,
       noData: `Impossible de comparer ces quartiers à votre budget${NB}: il n’y a pas assez de données de loyer pour cette taille.`,
     },
     showMore: (n: number) => `Afficher ${n} de plus`,
@@ -341,19 +352,7 @@ export const fr: Strings = {
     noneWithin: (max: number, campus: string) => `Aucun quartier n’est à moins de ${max} min ${de(inText(campus))}.`,
     tryMax: (min: MaxCommute) => `Essayer ${min}${NB}min`,
     noCommuteData: (campus: string) => `Il n’y a pas de temps de trajet vers ${inText(campus)} pour ces quartiers.`,
-    noneFits: (n: number, max: number, p: number) =>
-      n === 1
-        ? `Le seul quartier à moins de ${max} min dépasse votre budget de plus de ${pct(p)}.`
-        : `Les ${n} quartiers à moins de ${max} min dépassent tous votre budget de plus de ${pct(p)}.`,
-    cheapest: (name: string, rent: string) => `Le moins cher${NB}: ${name}, ${rent}.`,
-    hiddenOverBudget: (n: number, p: number) =>
-      n === 1
-        ? `1 autre quartier dépasse votre budget de plus de ${pct(p)}.`
-        : `${n} autres quartiers dépassent votre budget de plus de ${pct(p)}.`,
-    tryBudget: (n: number) =>
-      n === 1
-        ? "Essayez un budget plus élevé, ou laissez-le vide pour le voir."
-        : "Essayez un budget plus élevé, ou laissez-le vide pour tous les voir.",
+    noneFitsBudget: (max: number) => `Aucun quartier à moins de ${max} min n’a un loyer estimé dans votre budget.`,
     invalidTitle: "Cette recherche ne peut pas être utilisée",
     invalid: {
       campus: "Choisissez un des campus.",
@@ -400,6 +399,8 @@ export const fr: Strings = {
   },
   commute: {
     campusShort: (id: string, fullName: string) => CAMPUS_SHORT[id] ?? fullName,
+    buildingShort: (id: string, fullName: string) => BUILDING_SHORT[id] ?? fullName,
+    withBuilding: (campus: string, building: string) => `${campus} (${building})`,
     classLabels: commuteClassLabels,
   },
   share: {
@@ -439,7 +440,7 @@ export const fr: Strings = {
       walking: (kmh: number) =>
         `La marche est comptée à ${decimal(kmh)} km/h, comme les temps de marche de Google Maps.`,
       closest: (campus: string, buildings: string) =>
-        `Pour ${inText(campus)}, le temps de chaque logement est celui du pavillon atteint en premier${NB}: ${buildings}. Un cours dans un autre pavillon peut ajouter quelques minutes.`,
+        `Pour ${inText(campus)}, le temps de chaque logement est celui du pavillon atteint en premier${NB}: ${buildings}. Un cours dans un autre pavillon peut ajouter quelques minutes. Dans les résultats, vous pouvez plutôt choisir un pavillon.`,
       adjustmentsLead: `Les temps vers ces pavillons comprennent une petite correction fixe pour la marche entre le quai du métro et l’entrée du pavillon, que le planificateur de trajets calcule mal. Elle a été fixée en comparant avec Google Maps${NB}:`,
       adjustment: (building: string, signed: string) => `${cap(building)}${NB}: ${signed}`,
       limits: "Les horaires ne tiennent pas compte des retards, des détours ni des pannes.",
@@ -461,8 +462,7 @@ export const fr: Strings = {
     shortlist: {
       heading: "La sélection",
       maxCommute: "Seuls les quartiers à l’intérieur de votre trajet maximal sont affichés.",
-      budget: (p: number) =>
-        `Avec un budget, ils sont regroupés${NB}: dans votre budget, un peu au-dessus (jusqu’à ${pct(p)} de plus) et données insuffisantes. Les quartiers à plus de ${pct(p)} au-dessus sont exclus, et la page indique combien. Le loyer comparé est le loyer arrondi que vous voyez.`,
+      budget: `Avec un budget, ils sont regroupés${NB}: dans votre budget, au-dessus, et trop peu de données pour comparer. Le loyer ne retire jamais un quartier de la liste. Le loyer comparé est le loyer arrondi que vous voyez.`,
       noBudget: "Sans budget, ils sont classés selon le trajet.",
       rooms: `Les chambres ont une seule donnée pour le Grand Montréal${NB}: elles sont donc classées selon le trajet et le budget ne les filtre pas.`,
     },
@@ -614,19 +614,18 @@ export const fr: Strings = {
     rentLegend: (size: string) => `Loyer d’un ${size.toLowerCase()}, comparé au loyer demandé à Montréal`,
     inResults: `Dans vos résultats${NB}: contour foncé`,
     pin: `Épingle${NB}: le pavillon du campus vers lequel les temps sont mesurés`,
-    notInResults: (max: number, kind: "tooFar" | "overBudget" | "both") =>
-      kind === "both"
-        ? `Plus de ${max}${NB}min, ou au-dessus du budget`
-        : kind === "tooFar"
-          ? `Plus de ${max}${NB}min`
-          : "Au-dessus du budget",
+    notInResults: (max: number) => `Plus de ${max}${NB}min`,
+    groupLine: {
+      fits: "Loyer estimé dans le budget",
+      over: "Loyer estimé au-dessus du budget",
+      noData: "Trop peu de données pour comparer",
+    },
     noCommuteData: "Pas de données de trajet",
     showDetails: "Voir les détails",
     numbers: (minutes: string, rent: string | null) => (rent ? `${minutes} · ${rent}` : minutes),
     out: {
       tooFar: (max: number, campus: string) =>
         `Hors de vos résultats${NB}: à plus de ${max} min ${de(inText(campus))}.`,
-      overBudget: (p: number) => `Hors de vos résultats${NB}: plus de ${pct(p)} au-dessus de votre budget.`,
       noCommute: (campus: string) => `Hors de vos résultats${NB}: pas de temps de trajet vers ${inText(campus)}.`,
       unknown: "Hors de vos résultats.",
     },

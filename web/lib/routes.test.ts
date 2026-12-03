@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alternates, pageAt, PATHS, switchPath } from "./routes";
+import { alternates, KEEP_QUERY_SCRIPT, keepsQuery, pageAt, PATHS, switchPath } from "./routes";
 
 describe("pages in two languages (owner, M5 decision 7)", () => {
   it("French is at the root, English under /en", () => {
@@ -20,6 +20,22 @@ describe("pages in two languages (owner, M5 decision 7)", () => {
     const q = "?campus=a&size=1br&max=45&sort=rent&view=map";
     expect(switchPath("/resultats", q)).toBe(`/en/results${q}`);
     expect(switchPath("/en/results", q)).toBe(`/resultats${q}`);
+  });
+
+  it("keeps the search on a switch tapped before the page loads (M6c.2, owner)", () => {
+    expect(keepsQuery("/resultats")).toBe(true);
+    expect(keepsQuery("/en/results")).toBe(true);
+    expect(keepsQuery("/en")).toBe(false);
+    // The inline script, run as the browser would, before any JavaScript bundle.
+    const run = (link: { search: string } | null, search: string) =>
+      new Function("document", "location", KEEP_QUERY_SCRIPT)({ querySelector: () => link }, { search });
+    const link = { search: "" };
+    run(link, "?campus=udem&max=45");
+    expect(link.search).toBe("?campus=udem&max=45");
+    const already = { search: "?campus=a" };
+    run(already, "?campus=b");
+    expect(already.search).toBe("?campus=a");
+    expect(() => run(null, "?campus=a")).not.toThrow();
   });
 
   it("switching the other pages goes to their twin", () => {

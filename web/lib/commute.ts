@@ -16,7 +16,10 @@ export interface TimeBlock {
 
 export interface DestinationResult extends TimeBlock {
   n_unreachable: number;
+  /** The building's own share of homes it can't reach in time, and its own flags (M6c.2). */
+  unreachable_share: number | null;
   fastest_share: number | null;
+  flags: string[];
 }
 
 export interface CampusResult extends TimeBlock {
@@ -60,22 +63,58 @@ export interface CommuteFile {
 }
 
 /** Flat properties for the map layer: numbers only where they exist. */
-export function featureProps(result: CampusResult | undefined): Record<string, unknown> {
+export function featureProps(result: TimeBlock | undefined): Record<string, unknown> {
   if (!result) return { status: "no_data" };
   if (result.median !== null) return { status: "ok", median: result.median };
   return { status: result.over_max.includes("median") ? "over_max" : "no_data" };
 }
 
-/** Per-campus properties for one quartier: status_<campus> and median_<campus>. */
+/** Per-campus properties for one quartier: status_<campus> and median_<campus>, and the same
+ * for each of its buildings, keyed by building id (status_<building>, M6c.2). */
 export function campusFeatureProps(
   results: Record<string, CampusResult | undefined> | undefined,
   campusIds: string[],
 ): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const c of campusIds) {
-    for (const [k, v] of Object.entries(featureProps(results?.[c]))) out[`${k}_${c}`] = v;
+    const r = results?.[c];
+    for (const [k, v] of Object.entries(featureProps(r))) out[`${k}_${c}`] = v;
+    for (const [d, b] of Object.entries(r?.by_destination ?? {})) {
+      for (const [k, v] of Object.entries(featureProps(b))) out[`${k}_${d}`] = v;
+    }
   }
   return out;
+}
+
+/** A building as the results' building choice names it in the URL (M6c.2): its id without
+ * the campus prefix, dashes for underscores ("udem_roger_gaudry" -> "roger-gaudry"). */
+export function buildingSlug(campus: string, destinationId: string): string {
+  const own = destinationId.startsWith(`${campus}_`) ? destinationId.slice(campus.length + 1) : destinationId;
+  return own.replaceAll("_", "-");
+}
+
+export interface BuildingOption {
+  slug: string;
+  id: string;
+  name: Localized;
+}
+
+/** The buildings a search can pick for a campus, in file order (M6c.2: UdeM's two). A campus
+ * with one building has no choice: empty. */
+export function buildingOptions(meta: CommuteFile["meta"], campus: string): BuildingOption[] {
+  const dests = meta.campuses?.[campus]?.destinations ?? [];
+  if (dests.length < 2) return [];
+  return dests.map((d) => ({ slug: buildingSlug(campus, d.id), id: d.id, name: d.name }));
+}
+
+/** The times a search uses for one neighbourhood: the picked building's own (M6c.2), else the
+ * campus's, which are to whichever building each home reaches first. */
+export function searchTimes(
+  result: CampusResult | undefined,
+  buildingId: string | null,
+): CampusResult | DestinationResult | undefined {
+  if (!result || buildingId === null) return result;
+  return result.by_destination[buildingId];
 }
 
 /** Every neighbourhood's median to one campus, for the first screen's commute ripple and its

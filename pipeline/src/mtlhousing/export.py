@@ -87,7 +87,10 @@ def campus_result(stats: pd.DataFrame, destination_ids: list[str]) -> dict:
         result["by_destination"][d] = {
             **time_block(r),
             "n_unreachable": int(r["n_unreachable"]),
+            "unreachable_share": share_value(r["unreachable_share"]),
             "fastest_share": share_value(r["fastest_share"]),
+            # The building's own flags (M6c.2: the results can show one building's times).
+            "flags": list(r["flags"]),
         }
     return result
 

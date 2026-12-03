@@ -75,10 +75,14 @@ def test_build_commute_shape_and_values():
     assert set(u["by_destination"]) == {RG, JB}
     assert u["by_destination"][RG]["median"] == 22.2
     assert u["by_destination"][JB]["fastest_share"] == 0.3
+    # Each building's own reach and flags, for the results' building choice (M6c.2).
+    assert u["by_destination"][RG]["unreachable_share"] == 0.0
+    assert u["by_destination"][RG]["flags"] == []
     far = r["02"]["udem"]
     assert far["p90"] is None and far["over_max"] == ["p90"]
     assert far["flags"] == ["many_unreachable"]
     assert far["by_destination"][JB]["over_max"] == ["p90"]
+    assert far["by_destination"][JB]["flags"] == ["many_unreachable"]
 
 
 @pytest.mark.parametrize(

@@ -2,14 +2,15 @@
 
 // The results' map view (M4.3): the same neighbourhoods as the list, coloured by commute or
 // rent; everything else is grey (light grey over the max, the no-data grey without commute data,
-// M6c.1) and its popup says why. The map is
-// never the default view (M4 decision 9); the list stays one tap away. Wording: lib/strings.
+// M6c.1) and its popup says why. Rent never greys one (M6c.2): above the budget keeps its
+// colours and its popup says "Estimated above budget". The map is never the default view
+// (M4 decision 9); the list stays one tap away. Wording: lib/strings.
 
 import { useMemo, useState } from "react";
 import { BIN_UPPER_MIN, COMMUTE_COLOURS, NO_DATA_COLOUR, NO_RESIDENTS_COLOUR, NOT_IN_RESULTS_COLOUR } from "@/lib/legend";
 import { BIN_PCT, binEdges, type LabelKey, RENT_COLOURS, RENT_FILL_OPACITY, RENT_NO_DATA_COLOUR, type ShownSize } from "@/lib/rent";
 import type { Lang } from "@/lib/localized";
-import { type ExcludedReason, type GroupKey, outLegend, SLIGHTLY_OVER_PCT } from "@/lib/shortlist";
+import { type ExcludedReason, type GroupKey, outLegend } from "@/lib/shortlist";
 import { getStrings } from "@/lib/strings";
 import QuartierMap, { CAMPUS_MARKER_COLOUR, escapeHtml, type Mode } from "../../QuartierMap";
 
@@ -57,6 +58,7 @@ function LegendRow({ swatch, label, wide = false }: { swatch: React.ReactNode; l
 export default function ResultsMap({
   lang,
   campus,
+  building,
   campusLabel,
   size,
   maxCommute,
@@ -71,6 +73,9 @@ export default function ResultsMap({
 }: {
   lang: Lang;
   campus: string;
+  /** The picked building's id (M6c.2), or null for the fastest building per home. */
+  building: string | null;
+  /** "UdeM", or "UdeM (Roger-Gaudry)" with a picked building. */
   campusLabel: string;
   /** null for rooms: one Greater Montréal figure, so the map colours by commute only. */
   size: ShownSize | null;
@@ -105,15 +110,13 @@ export default function ResultsMap({
           const line =
             why === "tooFar"
               ? t.out.tooFar(maxCommute, campusLabel)
-              : why === "overBudget"
-                ? t.out.overBudget(SLIGHTLY_OVER_PCT)
-                : why === "noCommute"
-                  ? t.out.noCommute(campusLabel)
-                  : t.out.unknown;
+              : why === "noCommute"
+                ? t.out.noCommute(campusLabel)
+                : t.out.unknown;
           return escapeHtml(line);
         }
         const lines: string[] = [];
-        if (item.group !== "all") lines.push(escapeHtml(strings.results.groups[item.group]));
+        if (item.group !== "all") lines.push(escapeHtml(t.groupLine[item.group]));
         lines.push(
           `<b>${escapeHtml(
             t.numbers(strings.card.minutes(item.minutes), item.rent === null ? null : strings.format.rent(item.rent)),
@@ -168,7 +171,7 @@ export default function ResultsMap({
         <p className="absolute inset-0 flex items-center justify-center text-sm text-ink-muted">
           {strings.map.loadingMap}
         </p>
-        <QuartierMap lang={lang} mode={mode} size={size ?? "1br"} campus={campus} results={results} />
+        <QuartierMap lang={lang} mode={mode} size={size ?? "1br"} campus={campus} building={building} results={results} />
       </div>
       <p className="mt-3 text-sm text-ink-muted">{t.hint}</p>
 
@@ -207,9 +210,7 @@ export default function ResultsMap({
             wide
           />
           {/* Over the max apart from no commute data (M6c.1), each only when the map has some. */}
-          {out.light && (
-            <LegendRow swatch={<Swatch colour={NOT_IN_RESULTS_COLOUR} />} label={t.notInResults(maxCommute, out.light)} />
-          )}
+          {out.tooFar && <LegendRow swatch={<Swatch colour={NOT_IN_RESULTS_COLOUR} />} label={t.notInResults(maxCommute)} />}
           {out.noCommute && (
             <LegendRow
               swatch={<Swatch colour={NO_DATA_COLOUR} opacity={mode === "rent" && size ? RENT_FILL_OPACITY : 0.6} />}

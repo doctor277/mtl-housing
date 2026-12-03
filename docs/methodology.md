@@ -153,7 +153,7 @@ UdeM result (4.0 km/h, adjustments +1.9 / −2.4):
   - the fastest-building `median`, `p10` and `p90`;
   - `n_points`, `n_unreachable`, `unreachable_share` and `flags`;
   - `rule: "fastest_destination"`;
-  - `by_destination`: each building's own `median`, `p10` and `p90`, `n_unreachable` and `fastest_share`.
+  - `by_destination`: each building's own `median`, `p10` and `p90`, `n_unreachable`, `unreachable_share`, `fastest_share` and `flags` (same rules as above, for that building alone). The results use them when a UdeM building is picked (`building=roger-gaudry` or `jean-brillant`; M6c.2); the default is the fastest building for each home.
 - **Missing values are JSON `null`, never `NaN`.** The writer refuses NaN/Infinity.
   - A time over 120 min is `null` **and** its name is listed in `over_max`, so the site shows "more than 2 h".
   - A `null` not listed in `over_max` means no data.
@@ -274,7 +274,7 @@ Every quartier gets a row for each of the four bedroom types CMHC and StatCan sh
 StatCan gives a Greater Montréal (Montréal CMA) average asking rent for a room ($720, 2026 Q2). CMHC has no room data, so there is no estimate per neighbourhood. The site shows the room figure once, rounded like the rest (≈ $725). The wording is under "What the site shows".
 
 ### What the site shows
-**Rounding.** Every rent is rounded **half up to the nearest $25** in the export, rooms included ($1,612.50 → $1,625, $1,604 → $1,600), and shown with "≈": "≈ $1,600". The site, its budget filter and the shortlist all use the rounded value, so a rent shown as ≈ $1,475 is never excluded at a $1,475 budget. "Not enough data" is `null` in `rent.json`, never a number.
+**Rounding.** Every rent is rounded **half up to the nearest $25** in the export, rooms included ($1,612.50 → $1,625, $1,604 → $1,600), and shown with "≈": "≈ $1,600". The site, its budget groups and the shortlist all use the rounded value, so a rent shown as ≈ $1,475 goes in "Estimated within your budget" at a $1,475 budget (the budget only groups; since M6c.2 it never hides a neighbourhood). "Not enough data" is `null` in `rent.json`, never a number.
 
 **Words.** The city's quartiers are "neighbourhoods" on the site. CMHC's areas are always "CMHC area" and "CMHC zone", so the two are never confused. CMHC's grade is shown in words, never as a letter: a "excellent", b "very good", c "good", d "use with caution".
 
