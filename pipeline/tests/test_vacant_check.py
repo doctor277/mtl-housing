@@ -146,6 +146,15 @@ def test_build_cross_checks_only_the_zones_it_uses():
     assert vacant_check.build(vacant, vcma, allz, acma, hmip, zm, qm, rent)["zones"]
 
 
+def test_build_refuses_a_citywide_premium_at_or_below_zero():
+    # /sources says vacant units "asked more" across Montréal; a later survey where they
+    # don't must stop the export until that text is looked at again (review, M6c.3).
+    vacant, vcma, allz, acma, hmip, zm, qm, rent = _inputs()
+    vcma.loc[vcma["unit"] == "studio", "vacant"] = 900.0  # below the CMA average, 950
+    with pytest.raises(ValueError, match="premium"):
+        vacant_check.build(vacant, vcma, allz, acma, hmip, zm, qm, rent)
+
+
 def test_build_refuses_a_crosswalk_zone_missing_from_the_table():
     vacant, vcma, allz, acma, hmip, zm, qm, rent = _inputs()
     zm.loc[2, "cmhc_zone"] = "X"

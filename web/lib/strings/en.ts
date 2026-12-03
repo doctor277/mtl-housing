@@ -608,7 +608,7 @@ export const en = {
       cell: (size: string, gap: string, low: string, high: string) => `${size} ${gap} (margin ${low} to ${high})`,
       sizes: { studio: "studio", "1br": "3½", "2br": "4½" },
       noData: (n: number) =>
-        `The other ${n} have too little data: CMHC doesn’t publish a zone’s vacant-unit rent when too few units were vacant.`,
+        `The other ${n} have too little data: for that zone and size, CMHC didn’t publish the vacant-unit rent, the average rent, or both.`,
       limitsLead: "What this check can’t tell you:",
       limits: [
         "“Agree” means no difference the survey can see, not an equal rent. With few vacant units, the margins are wide.",

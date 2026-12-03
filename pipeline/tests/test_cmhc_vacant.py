@@ -27,7 +27,9 @@ def _col(i: int) -> str:
     return s
 
 
-def _sheet_xml(rows: list[list]) -> str:
+def _sheet_xml(rows: list[list], shared: list[str] | None = None) -> str:
+    """Text cells inline, or, with `shared`, as indexes into sharedStrings.xml like Excel
+    writes them (the list is filled as cells are written)."""
     out = []
     for n, row in enumerate(rows, start=1):
         cells = []
@@ -37,6 +39,9 @@ def _sheet_xml(rows: list[list]) -> str:
             ref = f"{_col(i)}{n}"
             if isinstance(v, (int, float)):
                 cells.append(f'<c r="{ref}"><v>{v}</v></c>')
+            elif shared is not None:
+                shared.append(v)
+                cells.append(f'<c r="{ref}" t="s"><v>{len(shared) - 1}</v></c>')
             else:
                 cells.append(f'<c r="{ref}" t="inlineStr"><is><t>{escape(v)}</t></is></c>')
         out.append(f'<row r="{n}">{"".join(cells)}</row>')
@@ -46,8 +51,9 @@ def _sheet_xml(rows: list[list]) -> str:
     )
 
 
-def _xlsx(path, sheets: dict[str, list[list]]):
-    """A minimal workbook: only what cmhc_vacant reads (clearly fake data)."""
+def _xlsx(path, sheets: dict[str, list[list]], shared_strings: bool = False):
+    """A minimal workbook: only what cmhc_vacant reads (clearly fake data). With
+    `shared_strings`, text goes in xl/sharedStrings.xml, as in a workbook saved by Excel."""
     main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
     rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
     names = list(sheets)
@@ -70,8 +76,16 @@ def _xlsx(path, sheets: dict[str, list[list]]):
             )
             + "</Relationships>",
         )
+        shared: list[str] | None = [] if shared_strings else None
         for i, n in enumerate(names):
-            z.writestr(f"xl/worksheets/sheet{i + 1}.xml", _sheet_xml(sheets[n]))
+            z.writestr(f"xl/worksheets/sheet{i + 1}.xml", _sheet_xml(sheets[n], shared))
+        if shared is not None:
+            z.writestr(
+                "xl/sharedStrings.xml",
+                f'<sst xmlns="{main}">'
+                + "".join(f"<si><t>{escape(s)}</t></si>" for s in shared)
+                + "</sst>",
+            )
     return path
 
 
@@ -236,6 +250,20 @@ def test_reads_vacant_rents_by_zone_without_aggregates(book):
     assert math.isnan(s["vacant"]) and pd.isna(s["vacant_grade"])
     assert z.loc[("Y", "1br"), "vacant_grade"] == "d"
     assert cma.set_index("unit").loc["2br", "vacant"] == 1600
+
+
+def test_reads_text_from_shared_strings_as_excel_saves_it(tmp_path):
+    # The real workbook keeps its text in sharedStrings.xml (review, M6c.3).
+    path = _xlsx(
+        tmp_path / "s.xlsx",
+        {"Table 3.1.2": _all_sheet(), "Table 3.1.9": _vacant_sheet()},
+        shared_strings=True,
+    )
+    zones, cma = cmhc_vacant.read_vacant(path, "October 2025")
+    assert set(zones["zone"]) == {"Z", "Y"}
+    assert zones.set_index(["zone", "unit"]).loc[("Z", "1br"), "vacant_grade"] == "c"
+    all_zones, _ = cmhc_vacant.read_all_units(path)
+    assert all_zones.set_index(["zone", "unit"]).loc[("Z", "1br"), "rent"] == 1150
 
 
 def test_reads_all_unit_rents_of_the_survey_period(book):

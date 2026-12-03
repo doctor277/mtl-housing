@@ -617,7 +617,7 @@ export const fr: Strings = {
       cell: (size: string, gap: string, low: string, high: string) => `${size} ${gap} (marge de ${low} à ${high})`,
       sizes: { studio: "studio", "1br": "3½", "2br": "4½" },
       noData: (n: number) =>
-        `Les ${n} autres ont trop peu de données${NB}: la SCHL ne publie pas le loyer des logements vacants d’une zone quand trop peu de logements étaient vacants.`,
+        `Les ${n} autres ont trop peu de données${NB}: pour cette zone et cette taille, la SCHL n’a pas publié le loyer des logements vacants, le loyer moyen, ou aucun des deux.`,
       limitsLead: `Ce que cette comparaison ne peut pas dire${NB}:`,
       limits: [
         `«${NB}Concordent${NB}» veut dire qu’on ne voit pas d’écart dans l’enquête, pas que les loyers sont égaux. Avec peu de logements vacants, les marges sont larges.`,

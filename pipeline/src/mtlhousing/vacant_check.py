@@ -184,6 +184,11 @@ def build(
         }
         for unit in UNITS
     }
+    # /sources says vacant units "asked more" than the average across Montréal: a survey
+    # where they don't needs that text looked at again before it's published.
+    low = [unit for unit in UNITS if cma[unit]["premium"] <= 0]
+    if low:
+        raise ValueError(f"vacant-unit premium at or below zero for {low}: reword /sources first")
     return {"cma": cma, "zones": zones, "summary": summary}
 
 
