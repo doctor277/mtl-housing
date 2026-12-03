@@ -258,17 +258,21 @@ async function ResultsBody({ lang, searchParams }: { lang: Lang; searchParams: P
     sizeLabel,
     room: list.mode === "room",
   };
-  const card = (group: GroupKey) => (item: ShortlistItem) => (
-    <HoodCard
-      key={item.id}
-      item={item}
-      group={group}
-      commute={commute.results[item.id]![search.campus]!}
-      rentEntry={search.size === "room" ? null : (rent.results[item.id]?.[search.size] ?? null)}
-      ctx={ctx}
-      open={item.id === openId}
-    />
-  );
+  // One group's card renderer; a named function, not a component (react/display-name).
+  const card = (group: GroupKey) =>
+    function renderCard(item: ShortlistItem) {
+      return (
+        <HoodCard
+          key={item.id}
+          item={item}
+          group={group}
+          commute={commute.results[item.id]![search.campus]!}
+          rentEntry={search.size === "room" ? null : (rent.results[item.id]?.[search.size] ?? null)}
+          ctx={ctx}
+          open={item.id === openId}
+        />
+      );
+    };
   // Cheapest first only with a budget and something to sort (decisions 1, 8).
   const sortable = list.mode === "budget" && list.groups.some((g) => g.key !== "noData");
   // No results: one tap to the same search with the next max commute (M6c.1). None at the
