@@ -209,30 +209,44 @@ export default async function SourcesPage({ lang }: { lang: Lang }) {
         {groups.map(([heading, ids]) => (
           <div key={heading}>
             <h3 className="font-semibold">{heading}</h3>
-            <ul role="list" className="mt-2 flex flex-col gap-4">
+            {/* 32 px between sources: more than the 21 px the hit areas need (12 below a
+                small link, 9 above the next name), and more than inside a source. */}
+            <ul role="list" className="mt-2 flex flex-col gap-8">
               {ids.map((id) => {
                 const src = SOURCES.find((x) => x.id === id)!;
                 const item: { name: string; publisher: string; publisherUrl?: string; note?: string } =
                   t.list.items[id];
+                const licence = (
+                  <>
+                    {t.list.licenceLabel}{" "}
+                    <a href={LICENCE_URLS[lang][src.licence]} className={hitAreaLinkSmall}>
+                      {t.list.licence[src.licence]}
+                    </a>
+                    .
+                  </>
+                );
                 return (
                   <li key={id}>
                     <a href={sourceUrl(src, lang)} className={hitAreaLink}>
                       {item.name}
                     </a>
-                    <span className="block text-sm text-ink-muted">
+                    {/* Its links have the 44 px hit area of small text (owner, after #28). The
+                        name's band reaches 9 px below its line and these reach 12 px above
+                        theirs, so 24 px apart neither covers the other. */}
+                    <span className="mt-6 block text-sm text-ink-muted">
                       {item.publisherUrl ? (
-                        <a href={item.publisherUrl} className="text-link underline">
+                        <a href={item.publisherUrl} className={hitAreaLinkSmall}>
                           {item.publisher}
                         </a>
                       ) : (
                         item.publisher
                       )}
-                      . {dates[id]} {t.list.licenceLabel}{" "}
-                      <a href={LICENCE_URLS[lang][src.licence]} className="text-link underline">
-                        {t.list.licence[src.licence]}
-                      </a>
-                      .
+                      . {dates[id]}
+                      {!item.publisherUrl && <> {licence}</>}
                     </span>
+                    {/* With a publisher link, the licence link gets its own line 24 px lower:
+                        wrapped under it at 20 px, their hit areas would overlap. */}
+                    {item.publisherUrl && <span className="mt-6 block text-sm text-ink-muted">{licence}</span>}
                     {item.note && <span className="block text-sm text-ink-muted">{item.note}</span>}
                   </li>
                 );
